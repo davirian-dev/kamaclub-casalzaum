@@ -815,7 +815,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Swing • Troca de Casais & Voyeurismo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.webp',
+    illustrationUrl: '/assets/art/art-mirror-couples-bed.webp',
     description: 'Dois casais dividem a mesma cama grande ou colchões próximos, mantendo contato visual e trocando carícias ou parceiros.',
     instructions: [
       'Antes de começar, todos alinham os limites (soft swap só preliminares ou full swap completo).',
@@ -955,7 +955,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Passivo • Prazer & Ritmo Próprio',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-lean.webp',
+    illustrationUrl: '/assets/art/art-venus-sit.webp',
     description: 'Ideal para o papel passivo assumir o protagonismo sem pressa, escolhendo exatamente o ângulo de maior prazer.',
     instructions: [
       'O ativo deita-se relaxado com as mãos livres para acariciar coxas, seios/peito e glúteos.',
@@ -1006,7 +1006,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ponto G / Próstata • Controle Visual',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-reverse.webp',
+    illustrationUrl: '/assets/art/art-reverse-lean-back.webp',
     description: 'Quem está por cima senta de costas para o rosto do par, criando um ângulo de curvatura natural super estimulante.',
     instructions: [
       'O ativo deita-se de costas com as pernas estendidas ou levemente dobradas.',
@@ -1948,7 +1948,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Clitóris / Próstata • Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-lean.webp',
+    illustrationUrl: '/assets/art/art-venus-sit.webp',
     description: 'Uma das posições mais famosas do diretório Sexpositions.club: quem está por cima apoia os pés para trás inclinando o tronco.',
     instructions: [
       'O ativo deita de costas com as pernas levemente dobradas formando apoio.',
@@ -2047,7 +2047,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Verão • Relaxamento',
     rating: 4,
-    illustrationUrl: '/assets/art/art-sofa-recline.webp',
+    illustrationUrl: '/assets/art/art-sun-lounger.webp',
     description: 'Posição descontraída em espreguiçadeira ou sofá reclinado para preliminares longas ao ar livre privativo.',
     instructions: [
       'Recline a espreguiçadeira com uma toalha grande por baixo.',
@@ -2143,7 +2143,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Mestre • Flexibilidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-acrobatic.webp',
+    illustrationUrl: '/assets/art/art-scorpion-kneel.webp',
     description: 'Quem recebe apoia o peso em um joelho e nas mãos, elevando a outra perna para trás como a cauda de um escorpião.',
     instructions: [
       'Quem recebe fica de joelhos apoiado nas mãos.',
@@ -2503,7 +2503,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Clássica • Manhã Preguiçosa',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning.webp',
+    illustrationUrl: '/assets/art/art-morning-blanket.webp',
     description: 'Movimentos curtos e sonolentos debaixo do edredom para começar o dia com prazer lento.',
     instructions: [
       'Permaneçam deitados de lado em Conchinha ainda debaixo das cobertas.',
@@ -2746,7 +2746,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Ménage • Adrenalina em Pé',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.webp',
+    illustrationUrl: '/assets/art/art-menage-sandwich-stand.webp',
     description: 'Quem está no centro fica entre os dois parceiros em pé, recebendo penetração por trás e beijos/estímulo frontal intenso.',
     instructions: [
       'Apoiem-se próximos a uma parede ou pia firme.',
@@ -2770,7 +2770,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Troca de Casais • Ritmo em Par',
     rating: 5,
-    illustrationUrl: '/assets/art/art-group-train.webp',
+    illustrationUrl: '/assets/art/art-mirror-couples-bed.webp',
     description: 'Dois casais ficam lado a lado na posição Cachorrinho de frente para um espelho ou voltados uns para os outros para troca de toques.',
     instructions: [
       'Os dois casais posicionam-se paralelamente sobre a cama grande.',
@@ -2986,7 +2986,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Passivo • Controle Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-reverse.webp',
+    illustrationUrl: '/assets/art/art-reverse-lean-back.webp',
     description: 'Quem recebe senta de costas por cima e apoia as mãos nas coxas do ativo para subir, descer e girar no seu próprio tempo.',
     instructions: [
       'O ativo deita relaxado com os joelhos levemente dobrados.',
@@ -3229,7 +3229,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade • Ritmo Forte',
     rating: 5,
-    illustrationUrl: '/assets/art/art-puppy-arch.webp',
+    illustrationUrl: '/assets/art/art-kneel-cushion-arch.webp',
     description: 'Quem recebe apoia cotovelos e joelhos bem firmes enquanto o ativo entra por cima com pegada intensa.',
     instructions: [
       'Quem recebe apoia antebraços e joelhos bem afastados na cama.',
@@ -3277,7 +3277,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade • Conforto',
     rating: 5,
-    illustrationUrl: '/assets/art/art-puppy-arch.webp',
+    illustrationUrl: '/assets/art/art-kneel-cushion-arch.webp',
     description: 'Versão mais baixa e íntima do Cachorrinho, com os corpos mais colados e ritmo cadenciado.',
     instructions: [
       'Quem recebe abaixa o tronco quase rente ao colchão.',
