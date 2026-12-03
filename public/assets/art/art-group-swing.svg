@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#2A040B"/>
+      <stop offset="100%" stop-color="#150104"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7E2A5"/>
+      <stop offset="50%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B88B24"/>
+    </linearGradient>
+    <filter id="glow" x="-15%" y="-15%" width="130%" height="130%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect x="18" y="18" width="476" height="476" rx="24" fill="none" stroke="url(#gold)" stroke-opacity="0.22" stroke-width="1.5"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+    
+    <circle cx="186" cy="168" r="22"/>
+    <path d="M176 192 C164 236 172 278 206 304"/>
+    <circle cx="232" cy="174" r="21"/>
+    <path d="M224 196 C214 238 222 278 246 304"/>
+    <circle cx="280" cy="174" r="21"/>
+    <path d="M288 196 C298 238 290 278 266 304"/>
+    <circle cx="326" cy="168" r="22"/>
+    <path d="M336 192 C348 236 340 278 306 304"/>
+    <path d="M168 232 C214 256 298 256 344 232"/>
+    <circle cx="256" cy="256" r="160" stroke-opacity="0.2" stroke-width="2"/>
+  
+  </g>
+</svg>
