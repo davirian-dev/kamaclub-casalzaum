@@ -31,6 +31,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const [activeAuthor, setActiveAuthor] = useState<Participant | null>(null);
   const [activeTarget, setActiveTarget] = useState<Participant | null>(null);
   const [chosenChallenge, setChosenChallenge] = useState<Challenge | null>(null);
+  const [bottleStats, setBottleStats] = useState<Record<string, { done: number; drinks: number }>>({});
   const spinTimerRef = useRef<number | null>(null);
 
   // Limpeza de timeout em caso de desmontagem rápida do componente
@@ -519,6 +520,15 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
             <div className="grid grid-cols-3 gap-2 pt-1">
               <button
                 onClick={() => {
+                  if (activeTarget) {
+                    setBottleStats((prev) => ({
+                      ...prev,
+                      [activeTarget.id]: {
+                        done: (prev[activeTarget.id]?.done || 0) + 1,
+                        drinks: prev[activeTarget.id]?.drinks || 0
+                      }
+                    }));
+                  }
                   onAddScore(chosenChallenge.points);
                   setActiveTarget(null);
                   setActiveAuthor(null);
@@ -533,6 +543,15 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
 
               <button
                 onClick={() => {
+                  if (activeTarget) {
+                    setBottleStats((prev) => ({
+                      ...prev,
+                      [activeTarget.id]: {
+                        done: prev[activeTarget.id]?.done || 0,
+                        drinks: (prev[activeTarget.id]?.drinks || 0) + 1
+                      }
+                    }));
+                  }
                   setActiveTarget(null);
                   setActiveAuthor(null);
                   setChosenChallenge(null);
@@ -553,6 +572,30 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
               >
                 <span>⏭️ Pular</span>
               </button>
+            </div>
+          </div>
+        )}
+
+        {/* Mini Placar da Garrafa (Cumpridos e Bebidas) */}
+        {Object.keys(bottleStats).length > 0 && (
+          <div className="mt-4 bg-[#1C0307]/95 border border-[#D4AF37]/35 rounded-xl p-3 text-left space-y-2">
+            <div className="text-[11px] font-cinzel font-bold text-[#FFDF78]">
+              🏆 PLACAR DA GARRAFA
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {wheelParticipants
+                .filter((p) => bottleStats[p.id])
+                .map((p) => {
+                  const st = bottleStats[p.id];
+                  return (
+                    <span
+                      key={p.id}
+                      className="text-[11px] bg-[#2A050B] border border-[#D4AF37]/30 text-[#F6EAD2] px-2.5 py-1 rounded-lg"
+                    >
+                      <strong className="text-[#FFDF78]">{p.name.split(' ')[0]}</strong>: ✅ {st.done} • 🍺 {st.drinks}
+                    </span>
+                  );
+                })}
             </div>
           </div>
         )}
