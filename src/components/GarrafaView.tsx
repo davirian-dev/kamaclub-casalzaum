@@ -248,11 +248,11 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
 
       {/* Arena Circular da Garrafa com os Jogadores em Volta */}
       <div className="card-pergaminho p-4 border-2 border-[#D4AF37]/60 text-center relative overflow-hidden shadow-2xl">
-        <div className="relative w-[270px] h-[270px] mx-auto my-1 flex items-center justify-center">
-          {/* Círculo Guia da Roda */}
-          <div className="absolute inset-4 rounded-full border border-dashed border-[#D4AF37]/35 flex items-center justify-center pointer-events-none">
-            <div className="w-full h-px bg-[#D4AF37]/15 absolute" />
-            <div className="h-full w-px bg-[#D4AF37]/15 absolute" />
+        <div className="relative w-[276px] h-[276px] mx-auto my-1 flex items-center justify-center">
+          {/* Mesa / Medalhão Dourado de Luxo da Roda */}
+          <div className="absolute inset-3 rounded-full bg-[radial-gradient(circle_at_center,_#3A0611_0%,_#1C0207_62%,_#110104_100%)] border-2 border-[#D4AF37]/65 shadow-[inset_0_0_28px_rgba(0,0,0,0.85),0_8px_24px_rgba(0,0,0,0.45)] flex items-center justify-center pointer-events-none">
+            <div className="absolute inset-2.5 rounded-full border border-dashed border-[#D4AF37]/30" />
+            <div className="w-14 h-14 rounded-full border border-[#D4AF37]/25 bg-[#2A040B]/70" />
           </div>
 
           {/* Renderização Polar dos Participantes na Roda */}
