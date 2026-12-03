@@ -69,6 +69,38 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
       icon: '🌟',
       unlocked: score >= 350 && donePositionsCount >= 3,
       reward: 'Casal/Grupo Lendário'
+    },
+    {
+      id: 'c-7',
+      title: 'Seleção Profissional',
+      desc: 'Completou 10 posições diferentes do catálogo',
+      icon: '🔥',
+      unlocked: donePositionsCount >= 10,
+      reward: 'Nível Profissional'
+    },
+    {
+      id: 'c-8',
+      title: 'Seleção de Mestre',
+      desc: 'Completou 25 posições diferentes do catálogo',
+      icon: '🏆',
+      unlocked: donePositionsCount >= 25,
+      reward: 'Título Mestre Kama'
+    },
+    {
+      id: 'c-9',
+      title: 'Maratona Sem Tabus',
+      desc: 'Acumulou 1.000 pontos ou mais no app',
+      icon: '⚡',
+      unlocked: score >= 1000,
+      reward: '1000+ Pts'
+    },
+    {
+      id: 'c-10',
+      title: 'Colecionador de Lugares',
+      desc: 'Marcou pelo menos 8 lugares diferentes realizados',
+      icon: '📍',
+      unlocked: donePlacesCount >= 8,
+      reward: 'Sem Limites'
     }
   ];
 

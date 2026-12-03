@@ -36,6 +36,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [activeRoleView, setActiveRoleView] = useState<'ativo' | 'passivo' | 'versatil'>('ativo');
   const [selectedCategory, setSelectedCategory] = useState<string>('todas');
   const [selectedComplexity, setSelectedComplexity] = useState<string>('todas');
+  const [selectedLocation, setSelectedLocation] = useState<string>('todos');
   const [selectedRole, setSelectedRole] = useState<'todos' | 'ativo' | 'passivo' | 'versatil'>('todos');
 
   // Sliders de preferência (Intimidade, Complexidade)
@@ -76,6 +77,10 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
   if (selectedComplexity !== 'todas') {
     filtered = filtered.filter((p) => p.complexity === selectedComplexity);
+  }
+
+  if (selectedLocation !== 'todos') {
+    filtered = filtered.filter((p) => p.location === selectedLocation);
   }
 
   if (selectedRole !== 'todos') {
@@ -416,6 +421,30 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             }`}
           >
             {roleItem.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Filtro por Local */}
+      <div className="flex gap-1 overflow-x-auto pb-1 text-[10px] font-sans">
+        {[
+          { id: 'todos', label: '📍 Todos Locais' },
+          { id: 'Cama', label: '🛏️ Cama' },
+          { id: 'Sofá', label: '🛋️ Sofá' },
+          { id: 'Chuveiro', label: '🚿 Chuveiro' },
+          { id: 'Em Pé', label: '🧍 Em Pé' },
+          { id: 'Chão / Tapete', label: '🧘 Chão / Tapete' }
+        ].map((loc) => (
+          <button
+            key={loc.id}
+            onClick={() => setSelectedLocation(loc.id)}
+            className={`px-2 py-1 rounded-full whitespace-nowrap border transition ${
+              selectedLocation === loc.id
+                ? 'bg-[#D4AF37] text-[#1F0307] border-[#FFDF78] font-bold shadow-xs'
+                : 'bg-[#1F0307] text-[#F6EAD2]/70 border-[#D4AF37]/30 hover:text-white'
+            }`}
+          >
+            {loc.label}
           </button>
         ))}
       </div>

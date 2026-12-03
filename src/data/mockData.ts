@@ -1961,6 +1961,633 @@ export const INITIAL_POSITIONS: Position[] = [
     versatileTip: 'Facilmente alternável com a Vaqueira Clássica.',
     roleFocus: 'passivo',
     isVip: false
+  },
+  // ==========================================
+  // SELEÇÃO DE VERÃO, MESTRE, ANTIGA & PROFISSIONAL (POS-85 A POS-110)
+  // ==========================================
+  {
+    id: 'pos-85',
+    title: 'Borda da Piscina (Seleção de Verão)',
+    subtitle: 'Sentada na borda da piscina com água refrescante',
+    category: 'profundidade',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Em Pé',
+    focus: 'Verão • Água & Profundidade',
+    rating: 5,
+    illustrationUrl: '/assets/pos-portas_paraiso.webp',
+    description: 'Quem recebe senta na borda da piscina enquanto o ativo permanece dentro da água na altura exata do quadril.',
+    instructions: [
+      'Estenda uma toalha macia na borda da piscina para sentar confortavelmente.',
+      'O ativo entra na água rasa de frente e ajusta a altura dobrando levemente os joelhos.',
+      'Segurem-se pelos ombros e cintura mantendo ritmo suave.'
+    ],
+    comfortTip: 'Use lubrificante à base de silicone, pois a água lava a lubrificação natural.',
+    activeTip: 'Aproveite a leveza da água para sustentar as pernas do par.',
+    passiveTip: 'Apoie as mãos atrás do corpo na borda para inclinar o quadril.',
+    versatileTip: 'Ótima em piscinas aquecidas à noite ou hidromassagem.',
+    roleFocus: 'ativo',
+    isVip: true
+  },
+  {
+    id: 'pos-86',
+    title: 'Rede Balançante (Seleção de Verão)',
+    subtitle: 'Balanço natural da rede multiplicando o ritmo',
+    category: 'controle',
+    complexity: 'Intermediário',
+    intensity: 'Alta',
+    location: 'Sofá',
+    focus: 'Verão • Balanço Contínuo',
+    rating: 5,
+    illustrationUrl: '/assets/pos-danca_colo.webp',
+    description: 'O ativo senta-se atravessado na rede firme enquanto quem recebe senta no colo de frente, usando o embalo natural.',
+    instructions: [
+      'Verifique se os ganchos da rede suportam bem o peso de ambos.',
+      'O ativo senta no centro da rede com pés no chão para dar impulso.',
+      'Quem recebe monta de frente abraçando o pescoço e aproveitando o balanço.'
+    ],
+    comfortTip: 'Mantenham os pés do ativo próximos ao chão para estabilidade.',
+    activeTip: 'Use o impulso dos pés para criar movimento sem esforço.',
+    passiveTip: 'Incline-se para trás segurando nas bordas laterais da rede.',
+    versatileTip: 'Pode ser feita também deitada de lado em redes largas.',
+    roleFocus: 'passivo',
+    isVip: true
+  },
+  {
+    id: 'pos-87',
+    title: 'Banco Traseiro (Seleção de Verão)',
+    subtitle: 'Vaqueira compacta com adrenalina dentro do carro',
+    category: 'controle',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Sofá',
+    focus: 'Carro • Adrenalina & Rapidinha',
+    rating: 5,
+    illustrationUrl: '/assets/pos-vaqueira.webp',
+    description: 'Adaptação perfeita para o banco de trás do carro: banco dianteiro empurrado para frente e controle total por cima.',
+    instructions: [
+      'Empurre os bancos da frente ao máximo para ganhar espaço.',
+      'O ativo senta ou recosta no banco traseiro.',
+      'Quem recebe monta de frente ou de costas apoiando as mãos no encosto.'
+    ],
+    comfortTip: 'Estacione em local seguro e discreto; leve lenços umedecidos.',
+    activeTip: 'Guie o quadril do par para evitar bater a cabeça no teto.',
+    passiveTip: 'Mantenha o tronco levemente inclinado para frente.',
+    versatileTip: 'Também funciona no banco do carona bem reclinado.',
+    roleFocus: 'passivo',
+    isVip: false
+  },
+  {
+    id: 'pos-88',
+    title: 'Espreguiçadeira ao Sol (Verão)',
+    subtitle: 'De costas com pernas apoiadas nos braços da cadeira',
+    category: 'classicas',
+    complexity: 'Iniciante',
+    intensity: 'Média',
+    location: 'Sofá',
+    focus: 'Verão • Relaxamento',
+    rating: 4,
+    illustrationUrl: '/assets/pos-conchinha.webp',
+    description: 'Posição descontraída em espreguiçadeira ou sofá reclinado para preliminares longas ao ar livre privativo.',
+    instructions: [
+      'Recline a espreguiçadeira com uma toalha grande por baixo.',
+      'Quem recebe senta na ponta enquanto o ativo ajoelha ou encaixa de frente.',
+      'Mantenham movimentos lentos e mãos livres.'
+    ],
+    comfortTip: 'Evite exposição direta ao sol forte por muito tempo.',
+    activeTip: 'Segure na cintura para manter o encaixe firme.',
+    passiveTip: 'Relaxe os ombros e aproveite o vento.',
+    versatileTip: 'Ideal para férias em chalé ou varanda privativa.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-89',
+    title: 'Lótus Invertida (Seleção de Mestre)',
+    subtitle: 'Sentado de costas no colo com abertura profunda',
+    category: 'controle',
+    complexity: 'Avançado',
+    intensity: 'Intensa',
+    location: 'Chão / Tapete',
+    focus: 'Mestre • Equilíbrio & Profundidade',
+    rating: 5,
+    illustrationUrl: '/assets/pos-flor_lotus.webp',
+    description: 'O ativo senta com pernas cruzadas ou estendidas e quem recebe senta de costas no colo inclinando o tronco para frente.',
+    instructions: [
+      'O ativo senta-se confortavelmente apoiado em almofadas.',
+      'Quem recebe senta de costas no colo, apoiando as mãos nos tornozelos do par.',
+      'Movimente o quadril em círculos lentos.'
+    ],
+    comfortTip: 'Mantenha a coluna alongada para não perder o equilíbrio.',
+    activeTip: 'Apoie as mãos nas coxas ou seios/peito do par.',
+    passiveTip: 'Controle a descida usando a força das panturrilhas.',
+    versatileTip: 'Variação avançada da Lótus tradicional.',
+    roleFocus: 'passivo',
+    isVip: true
+  },
+  {
+    id: 'pos-90',
+    title: 'Pêndulo (Seleção de Mestre)',
+    subtitle: 'Balanço alternado em pé com apoio nos braços',
+    category: 'acrobaticas',
+    complexity: 'Acrobático',
+    intensity: 'Intensa',
+    location: 'Em Pé',
+    focus: 'Mestre • Ritmo Pendular',
+    rating: 4,
+    illustrationUrl: '/assets/pos-bailarina.webp',
+    description: 'Ambos em pé frente a frente; quem recebe eleva uma perna por vez alternando como um pêndulo.',
+    instructions: [
+      'Encostem-se próximos a uma parede ou móvel.',
+      'Quem recebe apoia uma perna no quadril do ativo e troca de perna após alguns minutos.',
+      'O ativo acompanha o balanço lateral.'
+    ],
+    comfortTip: 'Descanse as pernas trocando de lado sempre que sentir fadiga.',
+    activeTip: 'Mantenha a base firme com os pés afastados.',
+    passiveTip: 'Use os ombros do par como ponto de apoio.',
+    versatileTip: 'Dinâmica excelente para manter o ritmo vivo.',
+    roleFocus: 'ativo',
+    isVip: true
+  },
+  {
+    id: 'pos-91',
+    title: 'Roda-Gigante (Seleção de Mestre)',
+    subtitle: 'Giro completo de 360 graus mantendo o encaixe',
+    category: 'acrobaticas',
+    complexity: 'Avançado',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Mestre • Transição Contínua',
+    rating: 5,
+    illustrationUrl: '/assets/pos-parafuso.webp',
+    description: 'Sequência fluida onde o casal gira da Vaqueira Clássica para Lateral, depois Invertida e volta sem desencaixar.',
+    instructions: [
+      'Comecem na Vaqueira Clássica com boa lubrificação.',
+      'Quem está por cima gira 90 graus para cada lado a cada 1 minuto.',
+      'Completem a volta inteira sentindo cada ângulo interno.'
+    ],
+    comfortTip: 'Faça os giros bem devagar para não torcer ou desconectar.',
+    activeTip: 'Ajude guiando o quadril do par a cada quarto de volta.',
+    passiveTip: 'Mantenha a pressão para baixo durante a rotação.',
+    versatileTip: 'Transforma uma única posição em quatro sensações diferentes.',
+    roleFocus: 'versatil',
+    isVip: true
+  },
+  {
+    id: 'pos-92',
+    title: 'Escorpião (Seleção de Mestre)',
+    subtitle: 'Apoio elevado sobre uma perna dobrada e tronco arqueado',
+    category: 'acrobaticas',
+    complexity: 'Acrobático',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Mestre • Flexibilidade',
+    rating: 4,
+    illustrationUrl: '/assets/pos-arco.webp',
+    description: 'Quem recebe apoia o peso em um joelho e nas mãos, elevando a outra perna para trás como a cauda de um escorpião.',
+    instructions: [
+      'Quem recebe fica de joelhos apoiado nas mãos.',
+      'Ergue uma das pernas esticada para trás enquanto o ativo entra por trás segurando a coxa.',
+      'Mantenham o ritmo controlado.'
+    ],
+    comfortTip: 'Exige bom alongamento posterior de coxa; aqueça antes.',
+    activeTip: 'Segure a perna elevada para ajudar no equilíbrio.',
+    passiveTip: 'Mantenha o abdômen firme para proteger a lombar.',
+    versatileTip: 'Troque a perna elevada após 1 minuto.',
+    roleFocus: 'passivo',
+    isVip: true
+  },
+  {
+    id: 'pos-93',
+    title: 'Serpente (Seleção Antiga)',
+    subtitle: 'Ondulação lenta de corpo inteiro deitados de bruços',
+    category: 'profundidade',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Antiga • Sensualidade',
+    rating: 5,
+    illustrationUrl: '/assets/pos-tartaruga.webp',
+    description: 'Posição clássica do Kamasutra antigo onde os corpos deslizam em ondas suaves da cabeça aos pés.',
+    instructions: [
+      'Quem recebe deita de bruços com as pernas relaxadas.',
+      'O ativo deita por cima alinhando coluna com coluna e encaixando o quadril.',
+      'Façam movimentos ondulantes com a pelve sem levantar o peito.'
+    ],
+    comfortTip: 'A fricção corporal integral libera muito calor e intimidade.',
+    activeTip: 'Beije a nuca e os ombros durante todo o movimento.',
+    passiveTip: 'Relaxe os glúteos para permitir entrada suave e profunda.',
+    versatileTip: 'Perfeita para noites românticas e lentas.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-94',
+    title: 'Concha Aberta (Seleção Antiga)',
+    subtitle: 'Pernas dobradas ao peito no Papai e Mamãe profundo',
+    category: 'profundidade',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Antiga • Ponto G Profundo',
+    rating: 5,
+    illustrationUrl: '/assets/pos-portas_paraiso.webp',
+    description: 'Clássica do Kamasutra onde quem recebe traz os joelhos bem próximos ao peito, expondo o ângulo máximo.',
+    instructions: [
+      'Quem recebe deita de costas e abraça os próprios joelhos em direção ao peito.',
+      'O ativo entra ajoelhado inclinando o tronco suavemente para frente.',
+      'Avance devagar respeitando o limite confortável de profundidade.'
+    ],
+    comfortTip: 'Ideal para quem gosta de penetração bem profunda com contato visual.',
+    activeTip: 'Controle a força para não pressionar demais o abdômen do par.',
+    passiveTip: 'Ajuste o quanto dobra os joelhos para dosar a profundidade.',
+    versatileTip: 'Pode ser suavizada apoiando os pés no peito do ativo.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-95',
+    title: 'Fênix (Seleção Antiga)',
+    subtitle: 'Elevação pélvica lateral com apoio no cotovelo',
+    category: 'classicas',
+    complexity: 'Intermediário',
+    intensity: 'Média',
+    location: 'Cama',
+    focus: 'Antiga • Lateral Suave',
+    rating: 4,
+    illustrationUrl: '/assets/pos-abraco-sol.jpg',
+    description: 'Variante antiga de lado onde ambos se apoiam parcialmente nos cotovelos mantendo olhar fixo e mãos livres.',
+    instructions: [
+      'Deitem de lado frente a frente com as pernas entrelaçadas.',
+      'Apoiem o tronco levemente nos antebraços para ganhar amplitude no quadril.',
+      'Mantenham o ritmo sincronizado com beijos constantes.'
+    ],
+    comfortTip: 'Coloque um travesseiro entre os joelhos se preferir mais altura.',
+    activeTip: 'Use a mão livre para acariciar a face e pescoço.',
+    passiveTip: 'Envolva a perna superior na cintura do par.',
+    versatileTip: 'Muito confortável para manter a conversa e provocação.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-96',
+    title: 'Esfinge (Seleção Profissional)',
+    subtitle: 'De bruços apoiado nos cotovelos em arco firme',
+    category: 'profundidade',
+    complexity: 'Intermediário',
+    intensity: 'Alta',
+    location: 'Chão / Tapete',
+    focus: 'Profissional • Arco Lombar',
+    rating: 4,
+    illustrationUrl: '/assets/pos-avanco.webp',
+    description: 'Quem recebe apoia os antebraços no tapete ou cama olhando para frente, criando curvatura acentuada na lombar.',
+    instructions: [
+      'Quem recebe deita de bruços e ergue o peito apoiando os cotovelos.',
+      'O ativo ajoelha-se por trás segurando firme nos quadris.',
+      'Movimentos ritmados mantêm pressão constante na parede frontal.'
+    ],
+    comfortTip: 'Use tapete macio ou edredom dobrado sob os cotovelos.',
+    activeTip: 'Incline-se levemente para frente para variar o ângulo.',
+    passiveTip: 'Mantenha o peito aberto e respiração fluida.',
+    versatileTip: 'Ótima transição para o Cachorrinho tradicional.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-97',
+    title: 'Leque (Seleção Profissional)',
+    subtitle: 'Pernas abertas em leque apoiadas na cabeceira',
+    category: 'profundidade',
+    complexity: 'Intermediário',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Profissional • Amplitude',
+    rating: 5,
+    illustrationUrl: '/assets/pos-bambole.webp',
+    description: 'Quem recebe apoia os pés abertos na parede ou cabeceira da cama enquanto o ativo entra por cima em ângulo amplo.',
+    instructions: [
+      'Deitem com os pés voltados para a parede ou cabeceira firme.',
+      'Quem recebe apoia os pés afastados na superfície vertical.',
+      'O ativo ajoelha-se entre as pernas conduzindo o ritmo.'
+    ],
+    comfortTip: 'Apoiar os pés na parede dá muito mais impulso para quem está por baixo.',
+    activeTip: 'Aproveite a abertura para estimular o clitóris/base com o polegar.',
+    passiveTip: 'Empurre suavemente a parede para controlar a contra-pressão.',
+    versatileTip: 'Excelente para intensificar o ritmo final.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-98',
+    title: 'Trono Real (Seleção Profissional)',
+    subtitle: 'Sentado na beira da cama com pernas penduradas',
+    category: 'controle',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Profissional • Beira da Cama',
+    rating: 5,
+    illustrationUrl: '/assets/pos-de_joelhos.webp',
+    description: 'O ativo senta na beira da cama com os pés firmes no chão e quem recebe senta no colo de costas ou frente.',
+    instructions: [
+      'O ativo senta na borda da cama mantendo a coluna apoiada ou ereta.',
+      'Quem recebe senta no colo apoiando os pés no chão para impulsionar.',
+      'Usem o colchão como amortecedor natural para saltos suaves.'
+    ],
+    comfortTip: 'Muito menos cansativa para os joelhos do que na cama plana.',
+    activeTip: 'Segure na cintura ou nádegas para ajudar a erguer o par.',
+    passiveTip: 'Use a força das coxas apoiadas no chão para ditar a velocidade.',
+    versatileTip: 'Fácil de alternar entre frente e costas.',
+    roleFocus: 'passivo',
+    isVip: false
+  },
+  {
+    id: 'pos-99',
+    title: 'Sussurro Lateral (Seleção Profissional)',
+    subtitle: 'Oral ou penetração lateral com rosto colado no ouvido',
+    category: 'classicas',
+    complexity: 'Iniciante',
+    intensity: 'Média',
+    location: 'Cama',
+    focus: 'Profissional • Dirty Talk',
+    rating: 4,
+    illustrationUrl: '/assets/pos-conchinha.webp',
+    description: 'Encaixe lateral próximo onde o ativo mantém os lábios junto ao ouvido do par para provocar com palavras ousadas.',
+    instructions: [
+      'Deitem em Conchinha ajustando o quadril para encaixe firme.',
+      'O ativo aproxima o rosto do pescoço e orelha do par.',
+      'Combine movimentos lentos e profundos com dirty talk no ouvido.'
+    ],
+    comfortTip: 'Ideal para casais que adoram estímulo auditivo junto com o toque.',
+    activeTip: 'Sussurre o que está sentindo e dê comandos leves.',
+    passiveTip: 'Incline a cabeça para trás apoiando no ombro do par.',
+    versatileTip: 'Funciona perfeitamente tanto em Esquenta quanto em Kama +18.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-100',
+    title: 'Lâmina (Seleção Profissional)',
+    subtitle: 'Pernas fechadas para cima apoiadas no peito do ativo',
+    category: 'profundidade',
+    complexity: 'Avançado',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Profissional • Fricção Justa',
+    rating: 5,
+    illustrationUrl: '/assets/pos-frango_assado.webp',
+    description: 'Quem recebe estica as pernas juntas para cima apoiando os tornozelos no peito ou ombros do ativo.',
+    instructions: [
+      'Quem recebe deita de costas e eleva as duas pernas juntas a 90 graus.',
+      'O ativo ajoelha-se colado, segurando as panturrilhas juntas.',
+      'O canal fica mais estreito e a penetração super intensa.'
+    ],
+    comfortTip: 'Use bastante lubrificante pois a posição gera atrito máximo.',
+    activeTip: 'Mantenha ritmo curto e firme sem dobrar demais o par.',
+    passiveTip: 'Apoie as mãos nas próprias coxas ou no lençol.',
+    versatileTip: 'Uma das favoritas para atingir o clímax rapidamente.',
+    roleFocus: 'ativo',
+    isVip: true
+  },
+  {
+    id: 'pos-101',
+    title: 'Triângulo Pélvico (Seleção Profissional)',
+    subtitle: 'Travesseiro sob o quadril elevando o ângulo exato',
+    category: 'classicas',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Profissional • Alinhamento Pélvico',
+    rating: 5,
+    illustrationUrl: '/assets/pos-papai_mamae.webp',
+    description: 'Ajuste técnico simples com um travesseiro firme sob os glúteos que transforma o Papai e Mamãe em uma máquina de prazer.',
+    instructions: [
+      'Coloque um travesseiro firme sob o quadril de quem está deitado de costas.',
+      'O ativo entra por cima em ângulo ligeiramente inclinado para baixo.',
+      'A elevação alinha diretamente o contato com o ponto G/próstata.'
+    ],
+    comfortTip: 'Quanto mais firme o travesseiro, melhor o ângulo.',
+    activeTip: 'Mantenha o corpo próximo para estimular a região externa.',
+    passiveTip: 'Balance levemente o quadril acompanhando cada entrada.',
+    versatileTip: 'Funciona para literalmente qualquer casal.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-102',
+    title: 'Arco Invertido (Seleção de Mestre)',
+    subtitle: 'Vaqueira reclinada apoiada nas canelas do ativo',
+    category: 'acrobaticas',
+    complexity: 'Avançado',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Mestre • Curvatura Invertida',
+    rating: 4,
+    illustrationUrl: '/assets/pos-rodeio.webp',
+    description: 'Na Vaqueira Clássica, quem está por cima inclina o corpo todo para trás apoiando as mãos nos tornozelos do par.',
+    instructions: [
+      'Comecem na Vaqueira Clássica.',
+      'Quem está por cima inclina-se para trás devagar apoiando as mãos nas canelas do ativo.',
+      'Movam o quadril para frente e para trás criando pressão frontal intensa.'
+    ],
+    comfortTip: 'Não faça se sentir desconforto nos joelhos; apoie com almofadas.',
+    activeTip: 'Segure na cintura do par para dar segurança durante a inclinação.',
+    passiveTip: 'Mantenha o pescoço alinhado olhando para o teto ou para frente.',
+    versatileTip: 'Proporciona uma visão incrível para quem está por baixo.',
+    roleFocus: 'passivo',
+    isVip: true
+  },
+  {
+    id: 'pos-103',
+    title: 'Abraço da Pantera (Seleção Profissional)',
+    subtitle: 'Ajoelhados frente a frente com abraço apertado',
+    category: 'controle',
+    complexity: 'Intermediário',
+    intensity: 'Alta',
+    location: 'Chão / Tapete',
+    focus: 'Profissional • Contato Total',
+    rating: 5,
+    illustrationUrl: '/assets/pos-macaco.webp',
+    description: 'Ambos ficam de joelhos frente a frente abraçados, movendo o quadril em ritmo curto e intenso.',
+    instructions: [
+      'Ajoelhem-se frente a frente sobre um tapete macio ou cama.',
+      'Quem recebe abre levemente os joelhos encaixando os quadris.',
+      'Abracem-se firme pelos ombros e nuca movimentando apenas a pelve.'
+    ],
+    comfortTip: 'Coloque almofadas sob os joelhos se fizerem no chão.',
+    activeTip: 'Segure as nádegas para puxar o par contra você.',
+    passiveTip: 'Apoie o rosto no pescoço do ativo.',
+    versatileTip: 'Muito intensa emocional e fisicamente.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-104',
+    title: 'Mola (Spring — Seleção de Mestre)',
+    subtitle: 'Agachamento profundo sobre o ativo para controle vertical',
+    category: 'controle',
+    complexity: 'Avançado',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Mestre • Força nas Pernas',
+    rating: 5,
+    illustrationUrl: '/assets/pos-amazona.webp',
+    description: 'Em vez de apoiar os joelhos na Vaqueira, quem está por cima apoia os pés inteiros na cama em agachamento.',
+    instructions: [
+      'O ativo deita de costas com as mãos na cintura do par.',
+      'Quem está por cima agacha apoiando a planta dos pés no colchão ao lado dos quadris do par.',
+      'Suba e desça usando a força das coxas como uma mola.'
+    ],
+    comfortTip: 'Descanse apoiando os joelhos sempre que as coxas cansarem.',
+    activeTip: 'Ajude sustentando parte do peso pelos quadris.',
+    passiveTip: 'Proporciona o controle vertical mais rápido e intenso da Vaqueira.',
+    versatileTip: 'Ótima para acelerar o clímax nos minutos finais.',
+    roleFocus: 'passivo',
+    isVip: true
+  },
+  {
+    id: 'pos-105',
+    title: 'Balé na Barra (Pia / Balcão)',
+    subtitle: 'Sentada no balcão da cozinha ou pia do banheiro',
+    category: 'acrobaticas',
+    complexity: 'Iniciante',
+    intensity: 'Intensa',
+    location: 'Em Pé',
+    focus: 'Profissional • Balcão / Pia',
+    rating: 5,
+    illustrationUrl: '/assets/pos-bailarina.webp',
+    description: 'Quem recebe senta na altura perfeita de um balcão ou pia firme enquanto o ativo fica em pé entre as pernas.',
+    instructions: [
+      'Escolha uma bancada firme e limpa (toalha por baixo garante conforto).',
+      'Quem recebe senta na borda e envolve a cintura do ativo com as pernas.',
+      'O ativo fica em pé com postura reta e ritmo firme.'
+    ],
+    comfortTip: 'Altura ideal dispensa qualquer esforço de sustentação.',
+    activeTip: 'Segure nas coxas ou apoie as mãos na bancada.',
+    passiveTip: 'Incline-se para trás apoiando as mãos na pedra.',
+    versatileTip: 'Clássica espontânea fora do quarto.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-106',
+    title: 'Travesseiro Mágico (Oral Passivo)',
+    subtitle: 'Oral relaxante com quadril elevado em almofada',
+    category: 'oral',
+    complexity: 'Iniciante',
+    intensity: 'Média',
+    location: 'Cama',
+    focus: 'Oral • Conforto Total',
+    rating: 5,
+    illustrationUrl: '/assets/pos-bebedouro.webp',
+    description: 'Quem recebe deita totalmente relaxado com um travesseiro sob o quadril, deixando o ângulo perfeito para o oral sem cansar o pescoço do par.',
+    instructions: [
+      'Coloque um travesseiro sob os quadris de quem recebe.',
+      'Quem faz o oral acomoda-se de bruços entre as pernas.',
+      'Combine língua suave, sucção leve e dedos sincronizados.'
+    ],
+    comfortTip: 'Elimina tensão cervical e permite sessões longas de preliminar.',
+    activeTip: 'Mantenha ritmo constante quando notar que o par está perto do clímax.',
+    passiveTip: 'Relaxe completamente e guie a pressão com a mão na nuca.',
+    versatileTip: 'Ideal para abrir qualquer noite.',
+    roleFocus: 'passivo',
+    isVip: false
+  },
+  {
+    id: 'pos-107',
+    title: 'Despertar Matinal (Conchinha Preguiçosa)',
+    subtitle: 'Penetração suave logo ao acordar sem sair das cobertas',
+    category: 'classicas',
+    complexity: 'Iniciante',
+    intensity: 'Leve',
+    location: 'Cama',
+    focus: 'Clássica • Manhã Preguiçosa',
+    rating: 5,
+    illustrationUrl: '/assets/pos-conchinha.webp',
+    description: 'Movimentos curtos e sonolentos debaixo do edredom para começar o dia com prazer lento.',
+    instructions: [
+      'Permaneçam deitados de lado em Conchinha ainda debaixo das cobertas.',
+      'O ativo encaixa devagar sem pressa.',
+      'Acompanhem com beijos no ombro e carícias leves.'
+    ],
+    comfortTip: 'Use um pouco de lubrificante ao lado da cama para facilitar ao acordar.',
+    activeTip: 'Mantenha o ritmo bem calmo e envolvente.',
+    passiveTip: 'Apenas encoste o quadril para trás e aproveite.',
+    versatileTip: 'Funciona em qualquer manhã.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-108',
+    title: 'Êxtase em Pé na Porta',
+    subtitle: 'Apoio firme no batente da porta para pressão profunda',
+    category: 'acrobaticas',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Em Pé',
+    focus: 'Adrenalina • Em Pé',
+    rating: 4,
+    illustrationUrl: '/assets/pos-cachorrinho.webp',
+    description: 'Quem recebe apoia as mãos e ombros no batente da porta enquanto o ativo entra por trás com base firme.',
+    instructions: [
+      'Quem recebe segura os dois lados do batente da porta inclinando o tronco.',
+      'O ativo encaixa por trás segurando firme na cintura.',
+      'Usem a tração dos braços no batente para ampliar a pressão.'
+    ],
+    comfortTip: 'Excelente opção em pé sem precisar erguer ninguém.',
+    activeTip: 'Dobre levemente os joelhos para alinhar o encaixe.',
+    passiveTip: 'Puxe suavemente o batente para trás encontrando o ritmo.',
+    versatileTip: 'Ótima para surpreender o par ao chegar em casa.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-109',
+    title: 'Cachoeira no Sofá (Oral Invertido)',
+    subtitle: 'Cabeça pendurada no braço do sofá para oral profundo',
+    category: 'oral',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Sofá',
+    focus: 'Oral Profundo • Ângulo Reto',
+    rating: 5,
+    illustrationUrl: '/assets/pos-garganta_profunda.webp',
+    description: 'Quem faz o oral deita de costas no sofá deixando a cabeça apoiada para trás na borda, alinhando a garganta em linha reta.',
+    instructions: [
+      'Quem faz o oral deita-se no sofá com o pescoço suavemente reclinado na borda.',
+      'O par fica em pé à frente aproximando-se devagar.',
+      'O ângulo reto reduz o reflexo e permite profundidade incrível.'
+    ],
+    comfortTip: 'Quem está em pé deve sempre respeitar o ritmo e pausas de quem está deitado.',
+    activeTip: 'Mantenha uma mão apoiada no sofá e avance com suavidade.',
+    passiveTip: 'Respire pelo nariz e use um toque na coxa como sinal de pausa.',
+    versatileTip: 'Muito popular para casais que curtem garganta profunda.',
+    roleFocus: 'ativo',
+    isVip: true
+  },
+  {
+    id: 'pos-110',
+    title: 'Cavalheiro de Honra (Seleção Antiga)',
+    subtitle: 'Ajoelhado em reverência com oral seguido de penetração',
+    category: 'oral',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Antiga • Devoção & Preliminar',
+    rating: 5,
+    illustrationUrl: '/assets/pos-de_joelhos.webp',
+    description: 'Quem recebe senta-se na beirada da cama como em um trono enquanto o par ajoelha-se à frente para oral e penetração contínua.',
+    instructions: [
+      'Quem recebe senta na beira da cama com as pernas abertas.',
+      'O parceiro ajoelha-se no chão/tapete à frente iniciando com beijos nas coxas e sexo oral.',
+      'Quando ambos estiverem no auge, ergam-se suavemente para continuar na borda da cama.'
+    ],
+    comfortTip: 'Coloque uma almofada sob os joelhos para conforto total.',
+    activeTip: 'Alterne ritmo lento e rápido no oral antes de subir.',
+    passiveTip: 'Passe os dedos pelos cabelos do par guiando o prazer.',
+    versatileTip: 'Combina perfeitamente preliminar e ato principal sem quebrar o clima.',
+    roleFocus: 'ativo',
+    isVip: false
   }
 ];
 
@@ -2602,7 +3229,11 @@ export const INITIAL_PLACES: PlaceCategory[] = [
       { id: 'c-5', name: 'Em Frente ao Espelho Grande', done: false },
       { id: 'c-6', name: 'Tapete da Sala com Lareira/TV', done: false },
       { id: 'c-7', name: 'Armário / Closet Fechado', done: false },
-      { id: 'c-8', name: 'Rede na Varanda', done: false }
+      { id: 'c-8', name: 'Rede na Varanda', done: false },
+      { id: 'c-9', name: 'Sofá da Sala de Madrugada', done: false },
+      { id: 'c-10', name: 'Mesa de Jantar (Vazia)', done: false },
+      { id: 'c-11', name: 'Escada Interna da Casa', done: false },
+      { id: 'c-12', name: 'Lavanderia (Máquina Ligada)', done: false }
     ]
   },
   {
@@ -2613,7 +3244,9 @@ export const INITIAL_PLACES: PlaceCategory[] = [
       { id: 'al-1', name: 'Praia Deserta à Noite', done: false },
       { id: 'al-2', name: 'Trilha ou Cachoeira Escondida', done: false },
       { id: 'al-3', name: 'Piscina Privada no Escuro', done: false },
-      { id: 'al-4', name: 'Acampamento sob as Estrelas', done: false }
+      { id: 'al-4', name: 'Acampamento sob as Estrelas', done: false },
+      { id: 'al-5', name: 'Chalé na Serra com Lareira', done: false },
+      { id: 'al-6', name: 'Deck ou Jacuzzi Externa', done: false }
     ]
   },
   {
@@ -2623,7 +3256,9 @@ export const INITIAL_PLACES: PlaceCategory[] = [
     items: [
       { id: 'tr-1', name: 'Banco Traseiro do Carro com Vidros Escuros', done: false },
       { id: 'tr-2', name: 'Cabine de Navio / Cruzeiro', done: false },
-      { id: 'tr-3', name: 'Capô do Carro em um Mirante', done: false }
+      { id: 'tr-3', name: 'Capô do Carro em um Mirante', done: false },
+      { id: 'tr-4', name: 'Lancha ou Veleiro Privativo', done: false },
+      { id: 'tr-5', name: 'Motorhome / Trailer em Viagem', done: false }
     ]
   },
   {
@@ -2633,7 +3268,10 @@ export const INITIAL_PLACES: PlaceCategory[] = [
     items: [
       { id: 'ex-1', name: 'Motel Temático com Jacuzzi', done: false },
       { id: 'ex-2', name: 'Cobertura de Prédio com Vista Panorâmica', done: false },
-      { id: 'ex-3', name: 'Provador de Loja / Lugar Semi-Público', done: false }
+      { id: 'ex-3', name: 'Provador de Loja / Lugar Semi-Público', done: false },
+      { id: 'ex-4', name: 'Quarto de Hotel 5 Estrelas', done: false },
+      { id: 'ex-5', name: 'Suíte com Espelho no Teto e Pole Dance', done: false },
+      { id: 'ex-6', name: 'Cabine Privativa de Casa Liberal / Swing', done: false }
     ]
   }
 ];
@@ -2665,6 +3303,90 @@ export const INITIAL_IDEAS: IdeaCard[] = [
     title: 'Massagem Tântrica Rápida',
     category: 'Rápido',
     description: '10 minutos de aquecimento com óleo morno e luz vermelha/âmbar no quarto antes de qualquer beijo.',
+    status: 'novas'
+  },
+  {
+    id: 'id-5',
+    title: 'Jantar às Cegas & Sobremesa no Corpo',
+    category: 'Criativo',
+    description: 'Vende seu par e sirva morangos, chantilly ou chocolate derretido em pontos estratégicos do corpo.',
+    status: 'novas'
+  },
+  {
+    id: 'id-6',
+    title: 'Desafio da Roupa Sem Calcinha / Cueca',
+    category: 'Escandalosos',
+    description: 'Saia para jantar ou tomar um drink sem roupa íntima e avise seu par no ouvido no meio do encontro.',
+    status: 'novas'
+  },
+  {
+    id: 'id-7',
+    title: 'Check-in Surpresa no Motel Temático',
+    category: 'Escandalosos',
+    description: 'Reserve uma suíte com hidro ou cadeira erótica e só revele o destino quando estacionar na garagem.',
+    status: 'novas'
+  },
+  {
+    id: 'id-8',
+    title: 'Jogo do Controle Remoto (Vibrador)',
+    category: 'Escandalosos',
+    description: 'Use um vibrador controlado por app ou controle remoto enquanto assistem a um filme juntos na sala.',
+    status: 'novas'
+  },
+  {
+    id: 'id-9',
+    title: 'Playlist & Striptease Cronometrado',
+    category: 'Clássico',
+    description: 'Escolha 1 música sensual de 3 minutos; quem dança não pode ser tocado até a música terminar.',
+    status: 'novas'
+  },
+  {
+    id: 'id-10',
+    title: 'Banho à Luz de Velas',
+    category: 'Clássico',
+    description: 'Apague todas as luzes do banheiro, acenda 3 velas e façam uma lavagem corporal lenta com espuma.',
+    status: 'novas'
+  },
+  {
+    id: 'id-11',
+    title: 'Cartas de Fantasia Trocadas',
+    category: 'Acessível',
+    description: 'Cada um escreve 1 fantasia que nunca contou e sorteiam qual delas vão realizar ainda este mês.',
+    status: 'novas'
+  },
+  {
+    id: 'id-12',
+    title: 'Rapidinha Cronometrada de 7 Minutos',
+    category: 'Rápido',
+    description: 'Coloquem um alarme de 7 minutos antes de sair de casa — foco total em intensidade sem preliminares longas.',
+    status: 'novas'
+  },
+  {
+    id: 'id-13',
+    title: 'Roleplay de Primeiro Encontro no Bar',
+    category: 'Criativo',
+    description: 'Cheguem separados ao mesmo bar, finjam que não se conhecem e conquistem um ao outro do zero.',
+    status: 'novas'
+  },
+  {
+    id: 'id-14',
+    title: 'Sessão de Fotos Privadas (Com PIN)',
+    category: 'Escandalosos',
+    description: 'Façam um ensaio sensual caseiro apenas para vocês dois e ativem o PIN discreto no app.',
+    status: 'novas'
+  },
+  {
+    id: 'id-15',
+    title: 'Noite do "Sim" (30 Minutos)',
+    category: 'Criativo',
+    description: 'Por 30 minutos, um comanda tudo (dentro dos limites combinados) e o outro só responde "sim".',
+    status: 'novas'
+  },
+  {
+    id: 'id-16',
+    title: 'Spa de Pés & Massagem Sensual',
+    category: 'Acessível',
+    description: 'Comece massageando os pés com óleo morno e vá subindo pelas panturrilhas e coxas sem pressa.',
     status: 'novas'
   }
 ];
