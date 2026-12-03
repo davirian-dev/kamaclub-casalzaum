@@ -979,7 +979,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Versátil • Troca & Reciprocidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-69-yin-yang.webp',
+    illustrationUrl: '/assets/art/art-versatile-cycle-360.webp',
     description: 'Sequência contínua que começa no 69 sincronizado e evolui para alternância de quem penetra/estimula e quem recebe.',
     instructions: [
       'Iniciem no 69 lateral para que ambos recebam e deem prazer oral ao mesmo tempo.',
@@ -1756,7 +1756,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade Extrema • Olhar Próximo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-legs-on-shoulders.webp',
+    illustrationUrl: '/assets/art/art-single-leg-shoulder.webp',
     description: 'Clássica intensa onde quem está por baixo apoia uma ou ambas as pernas no ombro do par, fechando o ângulo.',
     instructions: [
       'Quem recebe deita de costas com o quadril levemente elevado.',
@@ -1804,7 +1804,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Acrobacia • Profundidade Máxima',
     rating: 4,
-    illustrationUrl: '/assets/art/art-open-shell.webp',
+    illustrationUrl: '/assets/art/art-piledriver-yoga.webp',
     description: 'Posição avançada famosa na internet onde quem recebe apoia os ombros no colchão e eleva as pernas para o alto, recebendo por cima.',
     instructions: [
       'Quem recebe apoia ombros e parte superior das costas em travesseiros firmes, elevando o quadril e pernas.',
@@ -2626,7 +2626,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Fetiche Pegging • Inversão de Papéis',
     rating: 5,
-    illustrationUrl: '/assets/art/art-sphinx-arch.webp',
+    illustrationUrl: '/assets/art/art-sofa-kneel-embrace.webp',
     description: 'Inversão empoderadora onde a parceira usa strap-on (cintaralho) e conduz o ritmo por trás no braço do sofá.',
     instructions: [
       'Quem recebe apoia o tronco no braço ou assento do sofá empinando o quadril.',
@@ -2674,7 +2674,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Fetiche Worship • Submissão & Oral',
     rating: 5,
-    illustrationUrl: '/assets/art/art-worship-bed.webp',
+    illustrationUrl: '/assets/art/art-body-worship-recline.webp',
     description: 'Um dos parceiros assume o trono na cama enquanto o outro beija, lambe e adora cada centímetro do corpo (pés, pernas, seios, glúteos).',
     instructions: [
       'Quem recebe a adoração deita ou recosta nos travesseiros como realeza.',
@@ -3181,7 +3181,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle • Atrito Frontal',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-hug.webp',
+    illustrationUrl: '/assets/art/art-asian-lotus-lean.webp',
     description: 'Variação envolvente da Vaqueira onde quem está por cima apoia as mãos no peito do par e desliza para frente e trás.',
     instructions: [
       'O ativo deita de costas com as pernas estendidas.',
@@ -3253,7 +3253,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Novidade • Contato Corporal',
     rating: 4,
-    illustrationUrl: '/assets/art/art-head-to-foot-side.webp',
+    illustrationUrl: '/assets/art/art-head-to-toe-repose.webp',
     description: 'Corpos alinhados em sentidos opostos sobre a cama, criando uma perspectiva totalmente diferente.',
     instructions: [
       'Quem recebe deita de costas.',
@@ -3325,7 +3325,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Dominação • Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-arch-back.webp',
+    illustrationUrl: '/assets/art/art-dominatrix-poise.webp',
     description: 'O par fica sentado no sofá ou cama enquanto quem domina controla o ritmo com postura ereta e mãos nos ombros.',
     instructions: [
       'Quem recebe o domínio senta-se com as mãos atrás do corpo.',
@@ -3493,7 +3493,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Foco Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-neck-kiss-recline.webp',
+    illustrationUrl: '/assets/art/art-ear-whisper-recline.webp',
     description: 'Quem recebe deita de costas e envolve suavemente a cabeça do par com as coxas durante o sexo oral.',
     instructions: [
       'Quem recebe deita confortavelmente com os joelhos flexionados.',
