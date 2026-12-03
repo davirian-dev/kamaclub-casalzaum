@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PlaceCategory, IdeaCard, GameMode } from '../types';
-import { MapPin, CheckCircle2, Circle, Lightbulb, Plus, Check } from 'lucide-react';
+import { MapPin, CheckCircle2, Circle, Lightbulb, Plus, Check, Dices } from 'lucide-react';
 import { FetichesView } from './FetichesView';
 
 interface LugaresIdeiasViewProps {
@@ -23,6 +23,8 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   hideLgbt = false
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'lugares' | 'ideias' | 'fetiches' | 'criar'>('lugares');
+  const [selectedIdeaCategory, setSelectedIdeaCategory] = useState<'Todas' | IdeaCard['category']>('Todas');
+  const [highlightedIdeaId, setHighlightedIdeaId] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState<IdeaCard['category']>('Criativo');
   const [newDesc, setNewDesc] = useState('');
@@ -142,23 +144,81 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
 
       {/* 2. Módulo de Ideias Criativas */}
       {activeSubTab === 'ideias' && (
-        <div className="space-y-2.5">
-          {ideas.map((idea) => (
-            <div key={idea.id} className="card-pergaminho p-4 border border-[#D4AF37]/50 space-y-1.5">
-              <div className="flex items-center justify-between">
-                <h4 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
-                  <Lightbulb className="w-4 h-4 text-[#8A0E26]" />
-                  {idea.title}
-                </h4>
-                <span className="text-[10px] bg-[#8A0E26] text-white px-2 py-0.5 rounded font-sans">
-                  {idea.category}
-                </span>
-              </div>
-              <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
-                {idea.description}
-              </p>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between gap-2 bg-[#1A0206] p-1.5 rounded-xl border border-[#D4AF37]/30">
+            <div className="flex gap-1 overflow-x-auto text-[10px]">
+              {(['Todas', 'Criativo', 'Escandalosos', 'Acessível', 'Rápido', 'Clássico'] as const).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => {
+                    setSelectedIdeaCategory(cat);
+                    setHighlightedIdeaId(null);
+                  }}
+                  className={`px-2 py-1 rounded-lg whitespace-nowrap font-cinzel transition ${
+                    selectedIdeaCategory === cat
+                      ? 'bg-[#8A0E26] text-[#FFDF78] font-bold'
+                      : 'text-[#F6EAD2]/70 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
             </div>
-          ))}
+            <button
+              onClick={() => {
+                const pool =
+                  selectedIdeaCategory === 'Todas'
+                    ? ideas
+                    : ideas.filter((i) => i.category === selectedIdeaCategory);
+                if (pool.length === 0) return;
+                const picked = pool[Math.floor(Math.random() * pool.length)];
+                setHighlightedIdeaId(picked.id);
+              }}
+              className="py-1 px-2 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-[10px] rounded-lg shadow flex items-center gap-1 shrink-0"
+              title="Sortear uma ideia aleatória"
+            >
+              <Dices className="w-3 h-3" /> Aleatório
+            </button>
+          </div>
+
+          <div className="space-y-2.5">
+            {(highlightedIdeaId
+              ? ideas.filter((i) => i.id === highlightedIdeaId)
+              : selectedIdeaCategory === 'Todas'
+              ? ideas
+              : ideas.filter((i) => i.category === selectedIdeaCategory)
+            ).map((idea) => (
+              <div
+                key={idea.id}
+                className={`card-pergaminho p-4 border space-y-1.5 ${
+                  highlightedIdeaId === idea.id
+                    ? 'border-2 border-[#D4AF37] shadow-lg'
+                    : 'border-[#D4AF37]/50'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
+                    <Lightbulb className="w-4 h-4 text-[#8A0E26] shrink-0" />
+                    {idea.title}
+                  </h4>
+                  <span className="text-[10px] bg-[#8A0E26] text-white px-2 py-0.5 rounded font-sans shrink-0">
+                    {idea.category}
+                  </span>
+                </div>
+                <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
+                  {idea.description}
+                </p>
+                {highlightedIdeaId === idea.id && (
+                  <button
+                    onClick={() => setHighlightedIdeaId(null)}
+                    className="text-[10px] font-cinzel font-bold text-[#8A0E26] underline pt-1"
+                  >
+                    Ver todas as ideias
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

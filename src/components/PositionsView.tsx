@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Position } from '../types';
-import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter } from 'lucide-react';
+import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar } from 'lucide-react';
 
 interface PositionsViewProps {
   positions: Position[];
@@ -39,9 +39,10 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [selectedLocation, setSelectedLocation] = useState<string>('todos');
   const [selectedRole, setSelectedRole] = useState<'todos' | 'ativo' | 'passivo' | 'versatil'>('todos');
 
-  // Sliders de preferência (Intimidade, Complexidade)
+  // Sliders de preferência (Intimidade, Complexidade, Força)
   const [intimidade, setIntimidade] = useState(5);
   const [complexidade, setComplexidade] = useState(5);
+  const [forca, setForca] = useState(5);
   const [showSliders, setShowSliders] = useState(false);
 
   const intensityRank: Record<Position['intensity'], number> = {
@@ -56,6 +57,13 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     Intermediário: 3,
     Avançado: 4,
     Acrobático: 5
+  };
+
+  const strengthRank = (p: Position): number => {
+    if (p.complexity === 'Acrobático' || p.location === 'Em Pé') return 5;
+    if (p.complexity === 'Avançado') return 4;
+    if (p.complexity === 'Intermediário') return 3;
+    return 1;
   };
 
   const inferRoleFocus = (p: Position): 'ativo' | 'passivo' | 'versatil' => {
@@ -91,7 +99,8 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     filtered = filtered.filter(
       (p) =>
         (intensityRank[p.intensity] ?? 3) <= intimidade &&
-        (complexityRank[p.complexity] ?? 3) <= complexidade
+        (complexityRank[p.complexity] ?? 3) <= complexidade &&
+        strengthRank(p) <= forca
     );
   }
 
@@ -107,6 +116,16 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     if (filtered.length === 0) return;
     const rand = filtered[Math.floor(Math.random() * filtered.length)];
     setSelectedPosition(rand);
+  };
+
+  const handlePositionOfToday = () => {
+    const pool = hideLgbt
+      ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
+      : positions;
+    if (pool.length === 0) return;
+    const now = new Date();
+    const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+    setSelectedPosition(pool[daySeed % pool.length]);
   };
 
   // Se o Modo Amigos (Leve) estiver ativado, bloqueia/oculta posições íntimas
@@ -342,16 +361,20 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             style={{ width: `${progressPct}%` }}
           />
         </div>
+        <div className="flex items-center justify-between text-[10px] text-[#D4AF37]/80 font-cinzel">
+          <span>Iniciante</span>
+          <span>Grão-Mestre</span>
+        </div>
       </div>
 
-      {/* Abas Superiores (Todas, Favoritas, Fazer, Feitas) + Botão Aleatório */}
+      {/* Abas Superiores (Todas, Favoritas, Fazer, Feitas) + De Hoje + Aleatório */}
       <div className="flex items-center justify-between gap-1 bg-[#1A0206] p-1.5 rounded-xl border border-[#D4AF37]/30">
         <div className="flex gap-1 overflow-x-auto">
           {(['todas', 'favoritas', 'fazer', 'feitas'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setFilterTab(tab)}
-              className={`py-1 px-2.5 rounded-lg text-[11px] capitalize font-cinzel transition whitespace-nowrap ${
+              className={`py-1 px-2 rounded-lg text-[11px] capitalize font-cinzel transition whitespace-nowrap ${
                 filterTab === tab
                   ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
                   : 'text-[#F6EAD2]/70 hover:text-white'
@@ -362,13 +385,22 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
           ))}
         </div>
 
-        <button
-          onClick={handleRandomPosition}
-          className="py-1 px-2.5 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-[11px] rounded-lg shadow hover:brightness-110 active:scale-95 transition flex items-center gap-1 whitespace-nowrap"
-          title="Abrir uma posição aleatória do catálogo"
-        >
-          <Dices className="w-3.5 h-3.5" /> Aleatório
-        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={handlePositionOfToday}
+            className="py-1 px-2 bg-[#2A050B] hover:bg-[#3D0811] text-[#FFDF78] border border-[#D4AF37]/50 font-cinzel font-bold text-[10px] rounded-lg transition flex items-center gap-1 whitespace-nowrap"
+            title="Ver a Posição de Hoje"
+          >
+            <Calendar className="w-3 h-3" /> Hoje
+          </button>
+          <button
+            onClick={handleRandomPosition}
+            className="py-1 px-2 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-[10px] rounded-lg shadow hover:brightness-110 active:scale-95 transition flex items-center gap-1 whitespace-nowrap"
+            title="Abrir uma posição aleatória do catálogo"
+          >
+            <Dices className="w-3 h-3" /> Aleatório
+          </button>
+        </div>
       </div>
 
       {/* Filtros Rápidos de Categoria */}
@@ -489,6 +521,21 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
               max="5"
               value={complexidade}
               onChange={(e) => setComplexidade(Number(e.target.value))}
+              className="w-full accent-[#8A0E26] cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs text-[#421913] font-bold">
+              <span>Força Física:</span>
+              <span>{forca} / 5</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max="5"
+              value={forca}
+              onChange={(e) => setForca(Number(e.target.value))}
               className="w-full accent-[#8A0E26] cursor-pointer"
             />
           </div>

@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trophy, Award, Star, Flame, MapPin, Heart, X, CheckCircle, Lock } from 'lucide-react';
+
+type ConquistaCategory = 'Todas' | 'Romântico' | 'Simulação' | 'Locais' | 'Íntimo';
 
 interface ConquistasModalProps {
   isOpen: boolean;
@@ -18,91 +20,198 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
   donePlacesCount,
   roundNumber
 }) => {
+  const [selectedCat, setSelectedCat] = useState<ConquistaCategory>('Todas');
+  const [manualIds, setManualIds] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kama_manual_conquistas') || '[]');
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem('kama_manual_conquistas', JSON.stringify(manualIds));
+  }, [manualIds]);
+
+  const toggleManual = (id: string) => {
+    setManualIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   if (!isOpen) return null;
 
-  // Lista de marcos e conquistas da noite
+  // Lista de marcos automáticos + conquistas interativas inspiradas no iKamasutra
   const conquistas = [
     {
       id: 'c-1',
       title: 'Quebrando o Gelo',
       desc: 'Iniciou a partida e concluiu a 1ª rodada',
       icon: '🥂',
+      category: 'Íntimo' as const,
       unlocked: roundNumber >= 2 || score >= 20,
-      reward: '+20 pts'
+      manual: false
     },
     {
       id: 'c-2',
       title: 'Chama Acesa',
       desc: 'Alcançou 100 pontos acumulados na noite',
       icon: '🔥',
+      category: 'Íntimo' as const,
       unlocked: score >= 100,
-      reward: '+1 Coringa'
+      manual: false
     },
     {
       id: 'c-3',
       title: 'Mestres do Kama',
       desc: 'Praticou pelo menos 1 posição do catálogo',
       icon: '👑',
+      category: 'Íntimo' as const,
       unlocked: donePositionsCount >= 1,
-      reward: 'Selo Oficial'
+      manual: false
     },
     {
       id: 'c-4',
       title: 'Exploradores Noturnos',
-      desc: 'Marcou pelo menos 2 lugares ou ideias exploradas',
+      desc: 'Marcou pelo menos 2 lugares explorados',
       icon: '🗺️',
+      category: 'Locais' as const,
       unlocked: donePlacesCount >= 2,
-      reward: 'Troféu Ousadia'
-    },
-    {
-      id: 'c-5',
-      title: 'Resistência & Entrega',
-      desc: 'Atingiu a rodada 8 ou mais de 200 pontos',
-      icon: '💎',
-      unlocked: roundNumber >= 8 || score >= 200,
-      reward: 'Acesso VIP Moral'
-    },
-    {
-      id: 'c-6',
-      title: 'Clube Lendário',
-      desc: 'Superou 350 pontos e 3 posições do Kama',
-      icon: '🌟',
-      unlocked: score >= 350 && donePositionsCount >= 3,
-      reward: 'Casal/Grupo Lendário'
+      manual: false
     },
     {
       id: 'c-7',
       title: 'Seleção Profissional',
       desc: 'Completou 10 posições diferentes do catálogo',
       icon: '🔥',
+      category: 'Íntimo' as const,
       unlocked: donePositionsCount >= 10,
-      reward: 'Nível Profissional'
+      manual: false
     },
     {
       id: 'c-8',
       title: 'Seleção de Mestre',
       desc: 'Completou 25 posições diferentes do catálogo',
       icon: '🏆',
+      category: 'Íntimo' as const,
       unlocked: donePositionsCount >= 25,
-      reward: 'Título Mestre Kama'
-    },
-    {
-      id: 'c-9',
-      title: 'Maratona Sem Tabus',
-      desc: 'Acumulou 1.000 pontos ou mais no app',
-      icon: '⚡',
-      unlocked: score >= 1000,
-      reward: '1000+ Pts'
+      manual: false
     },
     {
       id: 'c-10',
       title: 'Colecionador de Lugares',
       desc: 'Marcou pelo menos 8 lugares diferentes realizados',
       icon: '📍',
+      category: 'Locais' as const,
       unlocked: donePlacesCount >= 8,
-      reward: 'Sem Limites'
+      manual: false
+    },
+    // Conquistas Interativas (toque para marcar como realizada)
+    {
+      id: 'm-1',
+      title: 'Acelerar',
+      desc: 'Fazer amor 5 vezes em um único dia',
+      icon: '💋',
+      category: 'Íntimo' as const,
+      unlocked: manualIds.includes('m-1'),
+      manual: true
+    },
+    {
+      id: 'm-2',
+      title: 'Ao Trabalho',
+      desc: 'Fantasia / roleplay de chefe e secretária(o)',
+      icon: '🎭',
+      category: 'Simulação' as const,
+      unlocked: manualIds.includes('m-2'),
+      manual: true
+    },
+    {
+      id: 'm-3',
+      title: 'Apague Meu Fogo',
+      desc: 'Fantasia de bombeiro ou uniforme temático',
+      icon: '🎭',
+      category: 'Simulação' as const,
+      unlocked: manualIds.includes('m-3'),
+      manual: true
+    },
+    {
+      id: 'm-4',
+      title: 'Assumir a Posição',
+      desc: 'Fantasia de polícia e ladrão com algemas',
+      icon: '🎭',
+      category: 'Simulação' as const,
+      unlocked: manualIds.includes('m-4'),
+      manual: true
+    },
+    {
+      id: 'm-5',
+      title: 'Bruto e Preparado',
+      desc: 'Encenação intensa de dominação / fantasia ousada',
+      icon: '🎭',
+      category: 'Simulação' as const,
+      unlocked: manualIds.includes('m-5'),
+      manual: true
+    },
+    {
+      id: 'm-6',
+      title: 'Ardente',
+      desc: 'Ter uma sessão completa à luz de velas',
+      icon: '🌹',
+      category: 'Romântico' as const,
+      unlocked: manualIds.includes('m-6'),
+      manual: true
+    },
+    {
+      id: 'm-7',
+      title: 'Bom Apetite',
+      desc: 'Comer fruta, chantilly ou chocolate no corpo do par',
+      icon: '🌹',
+      category: 'Romântico' as const,
+      unlocked: manualIds.includes('m-7'),
+      manual: true
+    },
+    {
+      id: 'm-8',
+      title: 'Calibrar os Motores',
+      desc: 'Mais de 30 minutos de preliminares estimulantes',
+      icon: '🌹',
+      category: 'Romântico' as const,
+      unlocked: manualIds.includes('m-8'),
+      manual: true
+    },
+    {
+      id: 'm-9',
+      title: 'Aperitivos',
+      desc: 'Provocar o par por baixo da mesa em um restaurante',
+      icon: '💋',
+      category: 'Íntimo' as const,
+      unlocked: manualIds.includes('m-9'),
+      manual: true
+    },
+    {
+      id: 'm-10',
+      title: 'Atordoado',
+      desc: 'Fazer amor durante uma tempestade ou chuva forte',
+      icon: '⚡',
+      category: 'Romântico' as const,
+      unlocked: manualIds.includes('m-10'),
+      manual: true
+    },
+    {
+      id: 'm-11',
+      title: 'Baywatch',
+      desc: 'Fazer amor na praia ou beira da piscina',
+      icon: '📍',
+      category: 'Locais' as const,
+      unlocked: manualIds.includes('m-11'),
+      manual: true
     }
   ];
+
+  const visibleConquistas =
+    selectedCat === 'Todas'
+      ? conquistas
+      : conquistas.filter((c) => c.category === selectedCat);
 
   const unlockedCount = conquistas.filter((c) => c.unlocked).length;
   const progressPercent = Math.min(100, Math.round((unlockedCount / conquistas.length) * 100));
@@ -151,20 +260,40 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
           </div>
         </div>
 
+        {/* Filtro por Categoria */}
+        <div className="flex gap-1 overflow-x-auto pb-1">
+          {(['Todas', 'Romântico', 'Simulação', 'Locais', 'Íntimo'] as ConquistaCategory[]).map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCat(cat)}
+              className={`px-2.5 py-1 rounded-full text-[10px] font-cinzel whitespace-nowrap border transition ${
+                selectedCat === cat
+                  ? 'bg-[#8A0E26] text-[#FFDF78] border-[#D4AF37] font-bold'
+                  : 'bg-[#F2E4CA] text-[#5C2B1D] border-[#D4AF37]/40'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
         {/* Lista de Selos & Conquistas */}
         <div className="space-y-2.5">
           <h3 className="font-cinzel font-bold text-xs text-[#8A0E26]">
-            MARCOS DA RODADA:
+            MARCOS & CONQUISTAS (TOQUE NAS MANUAIS PARA MARCAR):
           </h3>
 
           <div className="grid grid-cols-1 gap-2">
-            {conquistas.map((c) => (
+            {visibleConquistas.map((c) => (
               <div
                 key={c.id}
+                onClick={c.manual ? () => toggleManual(c.id) : undefined}
                 className={`p-2.5 rounded-xl border transition flex items-center justify-between ${
+                  c.manual ? 'cursor-pointer hover:brightness-95' : ''
+                } ${
                   c.unlocked
                     ? 'bg-[#FAF3E3] border-[#D4AF37] shadow-sm'
-                    : 'bg-[#EADDC2]/60 border-[#D4AF37]/20 opacity-60'
+                    : 'bg-[#EADDC2]/60 border-[#D4AF37]/20 opacity-75'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -180,12 +309,12 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
                   </div>
                 </div>
 
-                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-cinzel ${
+                <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full font-cinzel shrink-0 ${
                   c.unlocked
                     ? 'bg-[#8A0E26] text-white shadow-sm'
                     : 'bg-black/10 text-[#5C2B1D]'
                 }`}>
-                  {c.unlocked ? 'CONQUISTADO' : 'BLOQUEADO'}
+                  {c.unlocked ? 'FEITO' : c.manual ? 'MARCAR' : 'AUTO'}
                 </span>
               </div>
             ))}
