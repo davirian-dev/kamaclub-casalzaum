@@ -57,7 +57,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Estímulo Clitoriano & Ritmo Feminino',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-hug.webp',
     description: 'Uma das posições favoritas em todo o mundo. A mulher senta-se sobre o homem deitado e dita as regras do jogo com total liberdade.',
     instructions: [
       'O parceiro deita-se de costas na cama, totalmente relaxado.',
@@ -720,7 +720,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Estímulo da Próstata & Contato Pélvico',
     rating: 5,
-    illustrationUrl: '/assets/art/art-reclining-classic.webp',
+    illustrationUrl: '/assets/art/art-side-facing.webp',
     description: 'Desenhada para máximo conforto de quem recebe, facilitando a entrada suave e proporcionando estabilidade para quem conduz.',
     instructions: [
       'O passivo deita-se de lado, elevando levemente a perna superior.',
@@ -1150,7 +1150,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Sensação Cerebral • Profundidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-acrobatic.webp',
+    illustrationUrl: '/assets/art/art-open-shell.webp',
     description: 'Posição icônica do iKamasutra onde o tronco de quem recebe pende levemente da borda da cama, amplificando a sensibilidade.',
     instructions: [
       'Quem recebe deita de costas deixando ombros e cabeça suavemente apoiados para fora da borda (ou em almofada baixa).',
@@ -1198,7 +1198,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Alongamento • Profundidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-sphinx-arch.webp',
+    illustrationUrl: '/assets/art/art-prone-pillow.webp',
     description: 'Quem recebe deita de bruços apoiando o peito em travesseiros e arqueia a lombar como um cisne.',
     instructions: [
       'Coloque dois travesseiros sob o abdômen/peito de quem recebe, de bruços.',
@@ -1270,7 +1270,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Atrito Interno • Pressão',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.webp',
+    illustrationUrl: '/assets/art/art-prone-pillow.webp',
     description: 'Variante deliciosa de de bruços onde uma perna dobrada para o lado abre o ângulo exato para penetração profunda.',
     instructions: [
       'Quem recebe deita de barriga para baixo e puxa um dos joelhos para o lado.',
@@ -1414,7 +1414,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Conexão • Ritmo Suave',
     rating: 4,
-    illustrationUrl: '/assets/art/art-lotus.webp',
+    illustrationUrl: '/assets/art/art-cradle-sit.webp',
     description: 'Variação suave da Flor de Lótus feita na borda da cama, exigindo menos flexibilidade nas pernas.',
     instructions: [
       'O ativo senta-se na beirada da cama com os pés apoiados no chão.',
@@ -1462,7 +1462,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Romantismo • Estímulo Manual',
     rating: 4,
-    illustrationUrl: '/assets/art/art-bed-cuddle-kiss.webp',
+    illustrationUrl: '/assets/art/art-reclining-classic.webp',
     description: 'Posição romântica do iKamasutra que combina olhar próximo, mãos livres e ângulo confortável.',
     instructions: [
       'Quem recebe deita de costas com uma perna flexionada e outra estendida.',
@@ -1804,7 +1804,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Acrobacia • Profundidade Máxima',
     rating: 4,
-    illustrationUrl: '/assets/art/art-acrobatic.webp',
+    illustrationUrl: '/assets/art/art-open-shell.webp',
     description: 'Posição avançada famosa na internet onde quem recebe apoia os ombros no colchão e eleva as pernas para o alto, recebendo por cima.',
     instructions: [
       'Quem recebe apoia ombros e parte superior das costas em travesseiros firmes, elevando o quadril e pernas.',
@@ -1876,7 +1876,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Suruba / Grupo • Oral em Círculo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-circle.webp',
+    illustrationUrl: '/assets/art/art-group-star.webp',
     description: 'Clássica de festas liberais e surubas: 3 ou mais pessoas formam um círculo onde cada uma faz e recebe sexo oral ao mesmo tempo.',
     instructions: [
       'Deitem-se de lado formando um triângulo (3 pessoas) ou círculo (4+ pessoas).',
@@ -1924,7 +1924,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Em Pé • Olhar & Pegada',
     rating: 4,
-    illustrationUrl: '/assets/art/art-standing-lift-wall.webp',
+    illustrationUrl: '/assets/art/art-standing-dip.webp',
     description: 'Versão mais acessível da Bailarina: quem recebe apoia um pé no chão e envolve a outra perna na cintura do ativo.',
     instructions: [
       'Fiquem de frente um para o outro, próximos a uma parede ou móvel firme se quiserem apoio.',
@@ -2095,7 +2095,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Mestre • Ritmo Pendular',
     rating: 4,
-    illustrationUrl: '/assets/art/art-standing-front.webp',
+    illustrationUrl: '/assets/art/art-standing-dip.webp',
     description: 'Ambos em pé frente a frente; quem recebe eleva uma perna por vez alternando como um pêndulo.',
     instructions: [
       'Encostem-se próximos a uma parede ou móvel.',
@@ -2191,7 +2191,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Ponto G Profundo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-legs-on-shoulders.webp',
+    illustrationUrl: '/assets/art/art-open-shell.webp',
     description: 'Clássica do Kamasutra onde quem recebe traz os joelhos bem próximos ao peito, expondo o ângulo máximo.',
     instructions: [
       'Quem recebe deita de costas e abraça os próprios joelhos em direção ao peito.',
@@ -2215,7 +2215,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Lateral Suave',
     rating: 4,
-    illustrationUrl: '/assets/art/art-hammock-summer.webp',
+    illustrationUrl: '/assets/art/art-side-facing.webp',
     description: 'Variante antiga de lado onde ambos se apoiam parcialmente nos cotovelos mantendo olhar fixo e mãos livres.',
     instructions: [
       'Deitem de lado frente a frente com as pernas entrelaçadas.',
@@ -2311,7 +2311,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Dirty Talk',
     rating: 4,
-    illustrationUrl: '/assets/art/art-spooning.webp',
+    illustrationUrl: '/assets/art/art-side-facing.webp',
     description: 'Encaixe lateral próximo onde o ativo mantém os lábios junto ao ouvido do par para provocar com palavras ousadas.',
     instructions: [
       'Deitem em Conchinha ajustando o quadril para encaixe firme.',
@@ -2842,7 +2842,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Suruba 5-6+ • Toque Simultâneo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-circle.webp',
+    illustrationUrl: '/assets/art/art-group-star.webp',
     description: 'Para grupos de 5 ou 6 pessoas: todos formam uma estrela com cabeças ou quadris voltados ao centro para oral, masturbação e troca contínua.',
     instructions: [
       'Unam dois colchões ou colchonetes grandes formando uma área ampla.',
@@ -3034,7 +3034,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Versátil • Revezamento Real',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-hug.webp',
     description: 'Dinâmica pensada para casais versáteis: 5 minutos com um por cima na Vaqueira e, sem esfriar, rolam invertendo quem fica por cima/ativo.',
     instructions: [
       'Comecem frente a frente na cama com um conduzindo.',
@@ -3181,7 +3181,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle • Atrito Frontal',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-hug.webp',
     description: 'Variação envolvente da Vaqueira onde quem está por cima apoia as mãos no peito do par e desliza para frente e trás.',
     instructions: [
       'O ativo deita de costas com as pernas estendidas.',
@@ -3205,7 +3205,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Romântico • Balanço',
     rating: 5,
-    illustrationUrl: '/assets/art/art-abraco-sol.webp',
+    illustrationUrl: '/assets/art/art-cradle-sit.webp',
     description: 'Sentados bem próximos com o ativo embalando o par nos braços em balanço suave e ritmado.',
     instructions: [
       'Sentem-se frente a frente na cama entrelaçando as pernas.',
@@ -3397,7 +3397,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Conexão • Ritmo Suave',
     rating: 5,
-    illustrationUrl: '/assets/art/art-lotus.webp',
+    illustrationUrl: '/assets/art/art-seesaw-sit.webp',
     description: 'Sentados de frente com as pernas estendidas alternadas, balançando o tronco como uma gangorra.',
     instructions: [
       'Sentem-se frente a frente na cama com as pernas entrelaçadas.',
@@ -3445,7 +3445,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade • Conforto',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.webp',
+    illustrationUrl: '/assets/art/art-prone-pillow.webp',
     description: 'Quem recebe deita de bruços sobre um travesseiro e o ativo entra por cima colado às costas.',
     instructions: [
       'Coloque um travesseiro sob o quadril de quem está de bruços.',
