@@ -167,7 +167,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Sexo Oral Feminino Focado',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Uma postura consagrada onde a mulher fica perfeitamente posicionada para receber sexo oral prolongado sem pressa.',
     instructions: [
       'A mulher deita na beirada da cama com pernas abertas e descansadas.',
@@ -431,7 +431,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Estímulo Oral Masculino Profundo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Na beirada da cama, a mulher posiciona a cabeça para trás facilitando o relaxamento da garganta e eliminando o reflexo de vômito.',
     instructions: [
       'O homem deita de costas com a intimidade à mostra.',
@@ -607,7 +607,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Corpo Totalmente Encolhido & Penetração Firme',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'A mulher deita de bruços com o quadril empinado e pernas dobradas (como o casco de uma tartaruga) e o parceiro cobre suas costas.',
     instructions: [
       'A mulher deita de bruços, puxa os joelhos para perto do peito e apoia o rosto na cama.',
@@ -629,7 +629,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Felação Acolhedora na Cama',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'O homem deita de costas e a parceira posiciona-se ao lado em posição relaxada para um sexo oral sem pressa de acabar.',
     instructions: [
       'O parceiro relaxa de costas na cama.',
@@ -746,7 +746,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Feminino • Oral & Penetração',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.png',
+    illustrationUrl: '/assets/art/art-menage-lying.png',
     description: 'Enquanto uma parceira assume a montada ou recebe penetração, a outra foca em beijos, seios e estímulo oral sincronizado.',
     instructions: [
       'Quem recebe ou penetra deita-se no centro da cama com apoio de travesseiros.',
@@ -792,7 +792,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Masculino • Profundidade Extrema',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.png',
+    illustrationUrl: '/assets/art/art-menage-lying.png',
     description: 'Um parceiro deita por baixo apoiando as costas da pessoa no centro, enquanto o segundo entra pela frente em ritmo lento.',
     instructions: [
       'O primeiro parceiro deita-se de costas e recebe a pessoa por cima, sentado(a).',
@@ -838,7 +838,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Suruba / Grupo • Troca Contínua',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Estrutura livre em círculo ou cama ampla onde cada pessoa interage com quem tiver mais química e alterna de par ao longo do tempo.',
     instructions: [
       'Organizem preservativos, lubrificantes e toalhas acessíveis ao redor do espaço.',
@@ -955,7 +955,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Passivo • Prazer & Ritmo Próprio',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.png',
     description: 'Ideal para o papel passivo assumir o protagonismo sem pressa, escolhendo exatamente o ângulo de maior prazer.',
     instructions: [
       'O ativo deita-se relaxado com as mãos livres para acariciar coxas, seios/peito e glúteos.',
@@ -1198,7 +1198,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Alongamento • Profundidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Quem recebe deita de bruços apoiando o peito em travesseiros e arqueia a lombar como um cisne.',
     instructions: [
       'Coloque dois travesseiros sob o abdômen/peito de quem recebe, de bruços.',
@@ -1294,7 +1294,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ponto G / Próstata • Pegada',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Variação intensa do Cachorrinho onde quem recebe abaixa o peito e o rosto no travesseiro, empinando ao máximo o quadril.',
     instructions: [
       'Quem recebe apoia a cabeça e o peito sobre o colchão/travesseiro, mantendo os quadris bem altos.',
@@ -1390,7 +1390,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral Anal • Zona Erógena',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Preliminar intensa que relaxa a musculatura e desperta milhares de terminações nervosas.',
     instructions: [
       'Tomem um banho quente antes para conforto e higiene total.',
@@ -1537,7 +1537,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Fetiche BDSM • Calor & Ardência',
     rating: 5,
-    illustrationUrl: '/assets/art/art-bdsm-sensory.png',
+    illustrationUrl: '/assets/art/art-wax-candle.png',
     description: 'Gotas de cera própria para pele (ou vela de soja/parafina baixa temperatura) pingadas de altura segura sobre costas, coxas e peito.',
     instructions: [
       'Teste antes a temperatura no próprio pulso e mantenha a vela a pelo menos 30cm de distância.',
@@ -1585,7 +1585,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage • Oral Duplo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.png',
+    illustrationUrl: '/assets/art/art-menage-lying.png',
     description: 'Uma pessoa deita-se relaxada enquanto as outras duas dividem beijos, peito/pescoço e sexo oral ao mesmo tempo.',
     instructions: [
       'Quem recebe deita de costas com travesseiros confortáveis.',
@@ -1681,7 +1681,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Voyeur & Cuckold • Visão Direta',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-voyeur-throne.png',
     description: 'Posição aberta voltada para a poltrona ou lado da cama onde o observador (voyeur/cuckold) tem visão total de cada expressão.',
     instructions: [
       'Quem vai observar senta-se confortavelmente em uma poltrona ou ponta da cama.',
@@ -1705,7 +1705,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Suruba / Liberal • Interação Coletiva',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Colchões ou tapetes unidos formando um grande espaço onde 4+ pessoas exploram toques, oral e trocas livres.',
     instructions: [
       'Unam colchões ou almofadões no chão para criar espaço amplo sem limites.',
@@ -1732,7 +1732,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Clitóris • Orgasmo Sincronizado',
     rating: 5,
-    illustrationUrl: '/assets/art/art-missionary.png',
+    illustrationUrl: '/assets/art/art-reclining-classic.jpg',
     description: 'Técnica famosa baseada no Papai e Mamãe onde o ativo sobe alguns centímetros o corpo, criando pressão constante no clitóris.',
     instructions: [
       'Iniciem no Papai e Mamãe tradicional, com o corpo bem próximo.',
@@ -1876,7 +1876,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Suruba / Grupo • Oral em Círculo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Clássica de festas liberais e surubas: 3 ou mais pessoas formam um círculo onde cada uma faz e recebe sexo oral ao mesmo tempo.',
     instructions: [
       'Deitem-se de lado formando um triângulo (3 pessoas) ou círculo (4+ pessoas).',
@@ -1900,7 +1900,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage • Conforto & Carícias',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.png',
+    illustrationUrl: '/assets/art/art-menage-lying.png',
     description: 'Três pessoas deitadas de lado: quem fica no centro recebe beijos/oral pela frente e penetração/carícias por trás ao mesmo tempo.',
     instructions: [
       'A pessoa do centro deita de lado confortavelmente.',
@@ -1948,7 +1948,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Clitóris / Próstata • Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.png',
     description: 'Uma das posições mais famosas do diretório Sexpositions.club: quem está por cima apoia os pés para trás inclinando o tronco.',
     instructions: [
       'O ativo deita de costas com as pernas levemente dobradas formando apoio.',
@@ -1999,7 +1999,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Verão • Balanço Contínuo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-chair-lap.png',
+    illustrationUrl: '/assets/art/art-hammock-summer.png',
     description: 'O ativo senta-se atravessado na rede firme enquanto quem recebe senta no colo de frente, usando o embalo natural.',
     instructions: [
       'Verifique se os ganchos da rede suportam bem o peso de ambos.',
@@ -2047,7 +2047,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Verão • Relaxamento',
     rating: 4,
-    illustrationUrl: '/assets/art/art-chair-lap.png',
+    illustrationUrl: '/assets/art/art-hammock-summer.png',
     description: 'Posição descontraída em espreguiçadeira ou sofá reclinado para preliminares longas ao ar livre privativo.',
     instructions: [
       'Recline a espreguiçadeira com uma toalha grande por baixo.',
@@ -2119,7 +2119,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Mestre • Transição Contínua',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.png',
     description: 'Sequência fluida onde o casal gira da Vaqueira Clássica para Lateral, depois Invertida e volta sem desencaixar.',
     instructions: [
       'Comecem na Vaqueira Clássica com boa lubrificação.',
@@ -2215,7 +2215,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Lateral Suave',
     rating: 4,
-    illustrationUrl: '/assets/art/art-reclining-classic.jpg',
+    illustrationUrl: '/assets/art/art-hammock-summer.png',
     description: 'Variante antiga de lado onde ambos se apoiam parcialmente nos cotovelos mantendo olhar fixo e mãos livres.',
     instructions: [
       'Deitem de lado frente a frente com as pernas entrelaçadas.',
@@ -2239,7 +2239,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Profissional • Arco Lombar',
     rating: 4,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Quem recebe apoia os antebraços no tapete ou cama olhando para frente, criando curvatura acentuada na lombar.',
     instructions: [
       'Quem recebe deita de bruços e ergue o peito apoiando os cotovelos.',
@@ -2431,7 +2431,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Mestre • Força nas Pernas',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.png',
     description: 'Em vez de apoiar os joelhos na Vaqueira, quem está por cima apoia os pés inteiros na cama em agachamento.',
     instructions: [
       'O ativo deita de costas com as mãos na cintura do par.',
@@ -2479,7 +2479,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Conforto Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Quem recebe deita totalmente relaxado com um travesseiro sob o quadril, deixando o ângulo perfeito para o oral sem cansar o pescoço do par.',
     instructions: [
       'Coloque um travesseiro sob os quadris de quem recebe.',
@@ -2551,7 +2551,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Oral Profundo • Ângulo Reto',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Quem faz o oral deita de costas no sofá deixando a cabeça apoiada para trás na borda, alinhando a garganta em linha reta.',
     instructions: [
       'Quem faz o oral deita-se no sofá com o pescoço suavemente reclinado na borda.',
@@ -2626,7 +2626,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Fetiche Pegging • Inversão de Papéis',
     rating: 5,
-    illustrationUrl: '/assets/art/art-standing-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Inversão empoderadora onde a parceira usa strap-on (cintaralho) e conduz o ritmo por trás no braço do sofá.',
     instructions: [
       'Quem recebe apoia o tronco no braço ou assento do sofá empinando o quadril.',
@@ -2722,7 +2722,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Masculino • Protagonismo Feminino',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.png',
+    illustrationUrl: '/assets/art/art-menage-lying.png',
     description: 'A mulher fica na Vaqueira comandando um parceiro enquanto recebe beijos, toques ou oral simultâneo do segundo parceiro atrás ou ao lado.',
     instructions: [
       'O primeiro parceiro deita de costas e recebe a mulher por cima.',
@@ -2794,7 +2794,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Troca de Casais • Soft ou Full Swap',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Dinâmica clássica de suíte de swing: um par fica no sofá/poltrona em Vaqueira enquanto o outro fica na cama, alternando os pares.',
     instructions: [
       'Combinem antes se haverá apenas carícias (soft) ou penetração (full).',
@@ -2818,7 +2818,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Cuckold / Hotwife • Exibição',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-voyeur-throne.png',
     description: 'A parceira fica na borda da cama voltada para o parceiro que observa, podendo incluir beijos no observador durante o ato.',
     instructions: [
       'O parceiro observador senta-se próximo à cabeceira ou lateral da cama.',
@@ -2842,7 +2842,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Suruba 5-6+ • Toque Simultâneo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Para grupos de 5 ou 6 pessoas: todos formam uma estrela com cabeças ou quadris voltados ao centro para oral, masturbação e troca contínua.',
     instructions: [
       'Unam dois colchões ou colchonetes grandes formando uma área ampla.',
@@ -2890,7 +2890,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Sexo a Seis • Duas Fileiras',
     rating: 5,
-    illustrationUrl: '/assets/art/art-swing-group.png',
+    illustrationUrl: '/assets/art/art-swing-circle.png',
     description: 'Seis pessoas divididas em duas linhas paralelas de 3 (estilo Trem/Comboio), frente a frente para que as fileiras também se beijem e troquem.',
     instructions: [
       'Formem duas linhas de 3 pessoas deitadas de lado ou ajoelhadas frente a frente.',
@@ -3085,7 +3085,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Conforto Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-69-yin-yang.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Quem faz o oral deita de costas enquanto quem recebe deita por cima no mesmo sentido, apoiando a cabeça nas coxas do par.',
     instructions: [
       'Quem faz o oral deita de costas com travesseiro confortável.',
@@ -3229,7 +3229,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade • Ritmo Forte',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Quem recebe apoia cotovelos e joelhos bem firmes enquanto o ativo entra por cima com pegada intensa.',
     instructions: [
       'Quem recebe apoia antebraços e joelhos bem afastados na cama.',
@@ -3277,7 +3277,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profundidade • Conforto',
     rating: 5,
-    illustrationUrl: '/assets/art/art-prone-back.png',
+    illustrationUrl: '/assets/art/art-sphinx-arch.png',
     description: 'Versão mais baixa e íntima do Cachorrinho, com os corpos mais colados e ritmo cadenciado.',
     instructions: [
       'Quem recebe abaixa o tronco quase rente ao colchão.',
@@ -3325,7 +3325,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Dominação • Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-chair-lap.png',
     description: 'O par fica sentado no sofá ou cama enquanto quem domina controla o ritmo com postura ereta e mãos nos ombros.',
     instructions: [
       'Quem recebe o domínio senta-se com as mãos atrás do corpo.',
@@ -3493,7 +3493,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Foco Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.png',
+    illustrationUrl: '/assets/art/art-oral-lying.png',
     description: 'Quem recebe deita de costas e envolve suavemente a cabeça do par com as coxas durante o sexo oral.',
     instructions: [
       'Quem recebe deita confortavelmente com os joelhos flexionados.',
@@ -3541,7 +3541,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle • Clímax',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.png',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.png',
     description: 'O ativo deita na ponta da cama e quem recebe monta de frente ou costas com pés apoiados no chão ou colchão.',
     instructions: [
       'O ativo deita de costas próximo à borda da cama.',
