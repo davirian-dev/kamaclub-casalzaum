@@ -1681,5 +1681,196 @@ export const INITIAL_FETISHES: FetishItem[] = [
     category: 'Acessórios',
     description: 'Estímulo tátil rítmico nas nádegas e coxas para aquecer a pele.',
     intensity: 'Intensa'
+  },
+  // Novos Fetiches & Fantasias (Podolatria, Wax Play, BDSM, Voyeur, Cuckold)
+  {
+    id: 'fet-19',
+    title: 'Fetiche por Pés (Podolatria)',
+    category: 'Sensorial',
+    description: 'Adoração, beijos, massagem, lambidas e estímulos nos pés e dedos durante o sexo.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-20',
+    title: 'Vela Quente (Wax Play)',
+    category: 'BDSM & Intensos',
+    description: 'Pingar cera de vela quente na pele (distância segura) para provocar ardência e prazer.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-21',
+    title: 'Sadomasoquismo (BDSM)',
+    category: 'BDSM & Intensos',
+    description: 'Jogos consensuais de dor, submissão, restrição, mordidas fortes e entrega total com palavra de segurança.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-22',
+    title: 'Cuspir na Boca (Spitting)',
+    category: 'BDSM & Intensos',
+    description: 'Saliva e cuspe direto na boca ou corpo durante o ato para intensificar a entrega e submissão.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-23',
+    title: 'Voyeur (Só Olhar)',
+    category: 'Voyeur & Cuckold',
+    description: 'Sentir tesão apenas observando o(a) parceiro(a) se tocando ou em ação sem interferir.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-24',
+    title: 'Cuckold (Ver a Mulher com Outro)',
+    category: 'Voyeur & Cuckold',
+    description: 'Fantasia ou prática de ver a parceira sendo desejada e ficando com outra pessoa enquanto assiste.',
+    intensity: 'Intensa'
+  },
+  // Catálogo Expandido (BDSM, Sensorial, Roleplay, Oral/Anal, Grupal & Exibicionismo)
+  {
+    id: 'fet-25',
+    title: 'Bondage / Shibari (Amarração com Cordas)',
+    category: 'BDSM & Intensos',
+    description: 'Imobilização estética e consensual com cordas macias de algodão ou seda.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-26',
+    title: 'Spanking (Tapas Rítmicos)',
+    category: 'BDSM & Intensos',
+    description: 'Palmadas progressivas nas nádegas ou coxas com a mão, palma ou palmatória.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-27',
+    title: 'Mordaça (Ball Gag)',
+    category: 'Acessórios',
+    description: 'Impedir a fala durante o ato para intensificar a entrega, o controle e a respiração.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-28',
+    title: 'Asfixia Erótica Leve (Breathplay / Choking)',
+    category: 'BDSM & Intensos',
+    description: 'Pressão controlada nas laterais do pescoço (sem bloquear vias aéreas) com sinal de pausa combinado.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-29',
+    title: 'Degradação & Humilhação Consentida',
+    category: 'BDSM & Intensos',
+    description: 'Palavras intensas, ordens e jogos psicológicos de submissão previamente combinados.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-30',
+    title: 'Pet Play (Papel de Animal / Coleira)',
+    category: 'Roleplay & Fantasias',
+    description: 'Usar coleira, guia ou assumir papel submisso e lúdico durante as preliminares.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-31',
+    title: 'Praise / Adoração (Worship)',
+    category: 'Dominação Leve',
+    description: 'Elogios intensos, devoção corporal e beijos da cabeça aos pés.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-32',
+    title: 'Facesitting (Sentar no Rosto)',
+    category: 'Dominação Leve',
+    description: 'Dominação sensorial onde quem está por cima controla o ritmo e o contato no sexo oral.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-33',
+    title: 'Garganta Profunda (Deepthroat)',
+    category: 'Sensorial',
+    description: 'Sexo oral intenso com ritmo profundo e controle de respiração.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-34',
+    title: 'Beijo Grego (Rimming / Anilingus)',
+    category: 'Sensorial',
+    description: 'Estimulação oral na região anal durante as preliminares (com higiene prévia).',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-35',
+    title: 'Sexo Anal',
+    category: 'BDSM & Intensos',
+    description: 'Penetração anal com preparação lenta, bastante lubrificante e comunicação constante.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-36',
+    title: 'Pegging (Inversão com Cintaralho)',
+    category: 'Acessórios',
+    description: 'A parceira assume o papel ativo usando cinta peniana (strap-on) no parceiro.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-37',
+    title: 'Footjob (Estímulo com os Pés)',
+    category: 'Sensorial',
+    description: 'Estimulação íntima usando a sola e os dedos dos pés com óleo ou hidratante.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-38',
+    title: 'Chuva Dourada (Golden Shower)',
+    category: 'BDSM & Intensos',
+    description: 'Prática extrema no chuveiro ou banheira envolvendo urina de forma consensual.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-39',
+    title: 'Facial / Gozada no Corpo',
+    category: 'Exibicionismo',
+    description: 'Finalização visível no rosto, seios ou corpo como parte da fantasia visual.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-40',
+    title: 'Ménage à Trois (FMM ou MFF)',
+    category: 'Voyeur & Cuckold',
+    description: 'Fantasia ou experiência a três com regras claras de limites para todo o grupo.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-41',
+    title: 'Swing / Troca de Casais',
+    category: 'Voyeur & Cuckold',
+    description: 'Interação consensual com outro casal no mesmo ambiente ou em quartos separados.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-42',
+    title: 'Dogging (Sexo em Público / Carro)',
+    category: 'Exibicionismo',
+    description: 'Transar dentro do carro ou local aberto com chance real de ser observado.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-43',
+    title: 'Látex, Couro ou Meia-Arrastão',
+    category: 'Acessórios',
+    description: 'Fetiche por texturas brilhantes, botas, espartilhos, couro ou lingerie marcante.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-44',
+    title: 'Sexting & Troca de Nudes',
+    category: 'Roleplay & Fantasias',
+    description: 'Esquentar o clima durante o dia com áudios, textos explícitos e fotos privadas.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-45',
+    title: 'Sexo Tântrico (Conexão Lenta)',
+    category: 'Sensorial',
+    description: 'Respiração sincronizada, contato visual contínuo e prazer prolongado sem pressa.',
+    intensity: 'Leve'
   }
 ];

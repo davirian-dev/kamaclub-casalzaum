@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { FetishCategory, FetishItem, FetishStatus } from '../types';
+import { FetishCategory, FetishItem, FetishStatus, GameMode } from '../types';
 import { INITIAL_FETISHES } from '../data/mockData';
 import { Flame, Heart, Sparkles, Check, X, Users, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface FetichesViewProps {
   onAddScore?: (pts: number) => void;
+  gameMode?: GameMode;
+  hideLgbt?: boolean;
 }
 
 const CATEGORIES: Array<'Todas' | FetishCategory> = [
@@ -13,7 +15,9 @@ const CATEGORIES: Array<'Todas' | FetishCategory> = [
   'Sensorial',
   'Roleplay & Fantasias',
   'Dominação Leve',
+  'BDSM & Intensos',
   'Exibicionismo',
+  'Voyeur & Cuckold',
   'Acessórios'
 ];
 
@@ -48,7 +52,11 @@ function isPositive(status?: FetishStatus): boolean {
   return status === 'quero' || status === 'curiosidade' || status === 'feito';
 }
 
-export const FetichesView: React.FC<FetichesViewProps> = ({ onAddScore }) => {
+export const FetichesView: React.FC<FetichesViewProps> = ({
+  onAddScore,
+  gameMode = 'esquenta',
+  hideLgbt = false
+}) => {
   const [activeView, setActiveView] = useState<'p1' | 'p2' | 'match'>('p1');
   const [selectedCategory, setSelectedCategory] = useState<'Todas' | FetishCategory>('Todas');
 
@@ -105,6 +113,28 @@ export const FetichesView: React.FC<FetichesViewProps> = ({ onAddScore }) => {
     if (activeView === 'p1') setP1Map({});
     if (activeView === 'p2') setP2Map({});
   };
+
+  const visibleFetishes = INITIAL_FETISHES.filter((f) => {
+    if (hideLgbt && f.category === 'Voyeur & Cuckold') return false;
+    if (
+      gameMode === 'amigos' &&
+      (f.intensity === 'Intensa' ||
+        f.category === 'BDSM & Intensos' ||
+        f.category === 'Voyeur & Cuckold')
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  const visibleCategories = CATEGORIES.filter((cat) => {
+    if (cat === 'Todas') return true;
+    if (hideLgbt && cat === 'Voyeur & Cuckold') return false;
+    if (gameMode === 'amigos' && (cat === 'BDSM & Intensos' || cat === 'Voyeur & Cuckold')) {
+      return false;
+    }
+    return true;
+  });
 
   const filteredFetishes: FetishItem[] =
     selectedCategory === 'Todas'
@@ -229,7 +259,7 @@ export const FetichesView: React.FC<FetichesViewProps> = ({ onAddScore }) => {
         <>
           {/* Filtro de Categorias */}
           <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {CATEGORIES.map((cat) => (
+            {visibleCategories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setSelectedCategory(cat)}

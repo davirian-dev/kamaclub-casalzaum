@@ -525,6 +525,8 @@ export const App: React.FC = () => {
               onTogglePlaceItem={handleTogglePlaceItem}
               onAddCustomIdea={handleAddCustomIdea}
               onAddScore={handleAddScore}
+              gameMode={gameMode}
+              hideLgbt={hideLgbt}
             />
           )}
 

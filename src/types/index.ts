@@ -89,7 +89,9 @@ export type FetishCategory =
   | 'Sensorial'
   | 'Roleplay & Fantasias'
   | 'Dominação Leve'
+  | 'BDSM & Intensos'
   | 'Exibicionismo'
+  | 'Voyeur & Cuckold'
   | 'Acessórios';
 
 export interface FetishItem {
