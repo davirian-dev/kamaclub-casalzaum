@@ -167,7 +167,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Sexo Oral Feminino Focado',
     rating: 5,
-    illustrationUrl: '/assets/art/art-oral-lying.webp',
+    illustrationUrl: '/assets/art/art-worship-bed.webp',
     description: 'Uma postura consagrada onde a mulher fica perfeitamente posicionada para receber sexo oral prolongado sem pressa.',
     instructions: [
       'A mulher deita na beirada da cama com pernas abertas e descansadas.',
@@ -189,7 +189,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Pegada Firme & Dominação Consensual',
     rating: 5,
-    illustrationUrl: '/assets/art/art-bdsm-sensory.webp',
+    illustrationUrl: '/assets/art/art-blindfold-kiss.webp',
     description: 'Para quem gosta de intensidade, pegada nos cabelos e atrito pélvico vigoroso com contato visual elétrico.',
     instructions: [
       'A mulher monta inclinando o tronco para a frente contra o peito do parceiro.',
@@ -365,7 +365,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle de Ritmo & Dominação Macia',
     rating: 5,
-    illustrationUrl: '/assets/art/art-bdsm-sensory.webp',
+    illustrationUrl: '/assets/art/art-shibari-seated.webp',
     description: 'Para quem aprecia sentir o parceiro segurando os punhos ou conduzindo a velocidade com segurança e cumplicidade.',
     instructions: [
       'Ela deita de costas com os braços erguidos acima da cabeça.',
@@ -475,7 +475,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Sensualidade, Provocação & Sussurros',
     rating: 5,
-    illustrationUrl: '/assets/art/art-bdsm-sensory.webp',
+    illustrationUrl: '/assets/art/art-blindfold-kiss.webp',
     description: 'A mulher domina o homem deitado, cobrindo a boca dele com beijos ou uma das mãos para que ele apenas gema baixinho.',
     instructions: [
       'O parceiro deita de costas rendido ao momento.',
@@ -746,7 +746,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Feminino • Oral & Penetração',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-lying.webp',
+    illustrationUrl: '/assets/art/art-menage-queen.webp',
     description: 'Enquanto uma parceira assume a montada ou recebe penetração, a outra foca em beijos, seios e estímulo oral sincronizado.',
     instructions: [
       'Quem recebe ou penetra deita-se no centro da cama com apoio de travesseiros.',
@@ -1054,7 +1054,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Atrito Clitoriano • Intimidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-missionary.webp',
+    illustrationUrl: '/assets/art/art-bed-cuddle-kiss.webp',
     description: 'Variante elegante do Papai e Mamãe onde quem está por baixo mantém as pernas fechadas e estendidas, aumentando a pressão.',
     instructions: [
       'Quem está por baixo deita de costas com as pernas unidas.',
@@ -1102,7 +1102,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Adrenalina • Força Física',
     rating: 5,
-    illustrationUrl: '/assets/art/art-counter-lift.webp',
+    illustrationUrl: '/assets/art/art-standing-lift-wall.webp',
     description: 'O ativo sustenta o par erguido contra a parede, gerando uma sensação intensa de entrega e potência.',
     instructions: [
       'Encoste quem recebe em uma parede lisa e firme.',
@@ -1462,7 +1462,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Romantismo • Estímulo Manual',
     rating: 4,
-    illustrationUrl: '/assets/art/art-reclining-classic.webp',
+    illustrationUrl: '/assets/art/art-bed-cuddle-kiss.webp',
     description: 'Posição romântica do iKamasutra que combina olhar próximo, mãos livres e ângulo confortável.',
     instructions: [
       'Quem recebe deita de costas com uma perna flexionada e outra estendida.',
@@ -1585,7 +1585,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage • Oral Duplo',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-lying.webp',
+    illustrationUrl: '/assets/art/art-menage-queen.webp',
     description: 'Uma pessoa deita-se relaxada enquanto as outras duas dividem beijos, peito/pescoço e sexo oral ao mesmo tempo.',
     instructions: [
       'Quem recebe deita de costas com travesseiros confortáveis.',
@@ -1924,7 +1924,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Em Pé • Olhar & Pegada',
     rating: 4,
-    illustrationUrl: '/assets/art/art-standing-front.webp',
+    illustrationUrl: '/assets/art/art-standing-lift-wall.webp',
     description: 'Versão mais acessível da Bailarina: quem recebe apoia um pé no chão e envolve a outra perna na cintura do ativo.',
     instructions: [
       'Fiquem de frente um para o outro, próximos a uma parede ou móvel firme se quiserem apoio.',
@@ -2047,7 +2047,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Verão • Relaxamento',
     rating: 4,
-    illustrationUrl: '/assets/art/art-hammock-summer.webp',
+    illustrationUrl: '/assets/art/art-sofa-recline.webp',
     description: 'Posição descontraída em espreguiçadeira ou sofá reclinado para preliminares longas ao ar livre privativo.',
     instructions: [
       'Recline a espreguiçadeira com uma toalha grande por baixo.',
@@ -2359,7 +2359,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Alinhamento Pélvico',
     rating: 5,
-    illustrationUrl: '/assets/art/art-missionary.webp',
+    illustrationUrl: '/assets/art/art-bed-cuddle-kiss.webp',
     description: 'Ajuste técnico simples com um travesseiro firme sob os glúteos que transforma o Papai e Mamãe em uma máquina de prazer.',
     instructions: [
       'Coloque um travesseiro firme sob o quadril de quem está deitado de costas.',
@@ -2383,7 +2383,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Mestre • Curvatura Invertida',
     rating: 4,
-    illustrationUrl: '/assets/art/art-cowgirl-reverse.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-arch-back.webp',
     description: 'Na Vaqueira Clássica, quem está por cima inclina o corpo todo para trás apoiando as mãos nos tornozelos do par.',
     instructions: [
       'Comecem na Vaqueira Clássica.',
@@ -2479,7 +2479,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Conforto Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-oral-lying.webp',
+    illustrationUrl: '/assets/art/art-worship-bed.webp',
     description: 'Quem recebe deita totalmente relaxado com um travesseiro sob o quadril, deixando o ângulo perfeito para o oral sem cansar o pescoço do par.',
     instructions: [
       'Coloque um travesseiro sob os quadris de quem recebe.',
@@ -2575,7 +2575,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Devoção & Preliminar',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.webp',
+    illustrationUrl: '/assets/art/art-worship-bed.webp',
     description: 'Quem recebe senta-se na beirada da cama como em um trono enquanto o par ajoelha-se à frente para oral e penetração contínua.',
     instructions: [
       'Quem recebe senta na beira da cama com as pernas abertas.',
@@ -2602,7 +2602,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Fetiche Shibari • Restrição & Entrega',
     rating: 5,
-    illustrationUrl: '/assets/art/art-bdsm-sensory.webp',
+    illustrationUrl: '/assets/art/art-shibari-seated.webp',
     description: 'Quem recebe fica sentado ou ajoelhado com os braços amarrados atrás das costas, recebendo carícias, oral e penetração controlada.',
     instructions: [
       'Use corda de algodão macia sem apertar demais os pulsos.',
@@ -2674,7 +2674,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Fetiche Worship • Submissão & Oral',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.webp',
+    illustrationUrl: '/assets/art/art-worship-bed.webp',
     description: 'Um dos parceiros assume o trono na cama enquanto o outro beija, lambe e adora cada centímetro do corpo (pés, pernas, seios, glúteos).',
     instructions: [
       'Quem recebe a adoração deita ou recosta nos travesseiros como realeza.',
@@ -2698,7 +2698,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Feminino • Duplo Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-trio.webp',
+    illustrationUrl: '/assets/art/art-menage-lying.webp',
     description: 'Enquanto uma mulher cavalga na Vaqueira, a segunda mulher senta sobre o rosto do parceiro (ou beija a outra em cima), formando prazer simultâneo.',
     instructions: [
       'O parceiro deita de costas bem apoiado no centro da cama.',
@@ -2722,7 +2722,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Masculino • Protagonismo Feminino',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-lying.webp',
+    illustrationUrl: '/assets/art/art-menage-queen.webp',
     description: 'A mulher fica na Vaqueira comandando um parceiro enquanto recebe beijos, toques ou oral simultâneo do segundo parceiro atrás ou ao lado.',
     instructions: [
       'O primeiro parceiro deita de costas e recebe a mulher por cima.',
@@ -3133,7 +3133,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle • Olhar & Intimidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning-recline.webp',
+    illustrationUrl: '/assets/art/art-sofa-recline.webp',
     description: 'Quem domina senta-se encaixada bem fundo no colo do par apoiado na cabeceira, controlando o ritmo com abraço firme.',
     instructions: [
       'O par de baixo recosta sentado com travesseiros na cabeceira.',
@@ -3325,7 +3325,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Dominação • Controle',
     rating: 5,
-    illustrationUrl: '/assets/art/art-chair-lap.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-arch-back.webp',
     description: 'O par fica sentado no sofá ou cama enquanto quem domina controla o ritmo com postura ereta e mãos nos ombros.',
     instructions: [
       'Quem recebe o domínio senta-se com as mãos atrás do corpo.',
@@ -3349,7 +3349,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Sofá • Discreta & Quente',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning-recline.webp',
+    illustrationUrl: '/assets/art/art-sofa-recline.webp',
     description: 'Sentados lado a lado no sofá, quem recebe desliza para o colo de costas assistindo à tela ou olhando para trás.',
     instructions: [
       'Sentem-se juntos no sofá com uma manta se quiserem clima de cinema.',
@@ -3541,7 +3541,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Controle • Clímax',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-lean.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-arch-back.webp',
     description: 'O ativo deita na ponta da cama e quem recebe monta de frente ou costas com pés apoiados no chão ou colchão.',
     instructions: [
       'O ativo deita de costas próximo à borda da cama.',
