@@ -256,6 +256,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
     markCurrentSeenAndAdvance();
+    spinTurn();
   };
 
   // Recusa / Beber / Pagar Prenda
@@ -264,6 +265,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
     markCurrentSeenAndAdvance();
+    spinTurn();
   };
 
   // Trocar carta com Coringa
@@ -313,6 +315,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
     markCurrentSeenAndAdvance();
+    spinTurn();
   };
 
   // Se não houver participantes cadastrados ou menos de 2 participantes, exibe tela de convite para cadastrar

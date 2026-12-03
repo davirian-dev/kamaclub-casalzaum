@@ -516,7 +516,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
               </p>
             </div>
 
-            <div className="flex gap-2 pt-1">
+            <div className="grid grid-cols-3 gap-2 pt-1">
               <button
                 onClick={() => {
                   onAddScore(chosenChallenge.points);
@@ -525,9 +525,10 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                   setChosenChallenge(null);
                   confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
                 }}
-                className="flex-1 py-2 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-xs rounded-lg shadow transition hover:brightness-110 flex items-center justify-center gap-1"
+                className="py-2.5 px-2 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-[11px] rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1"
               >
-                <CheckCircle className="w-3.5 h-3.5" /> Cumpriram (+{chosenChallenge.points} pts)
+                <CheckCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>Cumpriram (+{chosenChallenge.points})</span>
               </button>
 
               <button
@@ -536,9 +537,21 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                   setActiveAuthor(null);
                   setChosenChallenge(null);
                 }}
-                className="px-3 py-2 bg-[#3D120B] text-[#F6EAD2] font-sans text-xs rounded-lg transition hover:bg-[#52190F]"
+                className="py-2.5 px-2 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] font-cinzel font-bold text-[11px] rounded-xl shadow transition flex items-center justify-center gap-1"
+                title={chosenChallenge.refusalOption || 'Beber 1 gole'}
               >
-                Fechar
+                <span>🍺 Beber</span>
+              </button>
+
+              <button
+                onClick={() => {
+                  setActiveTarget(null);
+                  setActiveAuthor(null);
+                  setChosenChallenge(null);
+                }}
+                className="py-2.5 px-2 bg-[#2E0B12] hover:bg-[#45111B] text-[#F6EAD2] font-cinzel font-bold text-[11px] rounded-xl border border-[#D4AF37]/35 transition flex items-center justify-center gap-1"
+              >
+                <span>⏭️ Pular</span>
               </button>
             </div>
           </div>
