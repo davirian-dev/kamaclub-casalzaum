@@ -136,8 +136,12 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
           (c.type === 'garrafa' || c.type === 'desafio') &&
           !(hideLgbt && c.isLiberalOrLgbt)
       );
+      const nonRepeating =
+        bottleChallenges.length > 1 && chosenChallenge
+          ? bottleChallenges.filter((c) => c.id !== chosenChallenge.id)
+          : bottleChallenges;
       const chosen =
-        bottleChallenges[Math.floor(Math.random() * bottleChallenges.length)] ||
+        nonRepeating[Math.floor(Math.random() * nonRepeating.length)] ||
         challenges[0];
       setChosenChallenge(chosen);
 

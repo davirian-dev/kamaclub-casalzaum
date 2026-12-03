@@ -4591,6 +4591,126 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     points: 120,
     refusalOption: 'Beber shot duplo'
   },
+  // Mais desafios exclusivos da Garrafa (Amigos / Esquenta / Kama)
+  {
+    id: 'amg-g-x3',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A deve imitar uma cena famosa de filme e Pessoa B tem 15 segundos para adivinhar — se errar, os dois bebem!',
+    timeSeconds: 15,
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-g-x4',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A deve contar a primeira impressão sincera que teve quando conheceu Pessoa B.',
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-g-x5',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A e Pessoa B devem fazer um brinde olhando nos olhos e revelar um segredo leve um para o outro.',
+    points: 30,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-g-x6',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A deve escolher uma música no celular e cantar o refrão olhando para Pessoa B como serenata.',
+    timeSeconds: 20,
+    points: 30,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-g-x4',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A deve acariciar o rosto e o cabelo de Pessoa B bem devagar enquanto mantém olhar fixo por 20 segundos.',
+    timeSeconds: 20,
+    points: 45,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-g-x5',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A deve dar uma mordidinha leve no lóbulo da orelha de Pessoa B seguida de um sussurro quente.',
+    timeSeconds: 15,
+    points: 55,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-g-x6',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A deve tirar uma peça de roupa ou acessório de Pessoa B sem usar a mão dominante.',
+    timeSeconds: 25,
+    points: 60,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-g-x7',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 3,
+    text: 'Pessoa A deve sentar no colo de Pessoa B (ou puxar para o colo) e ficar 30 segundos em provocação sem beijar na boca.',
+    timeSeconds: 30,
+    points: 70,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-g-x4',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A deve vendar Pessoa B e dar 3 beijos em lugares surpresa abaixo do pescoço.',
+    timeSeconds: 30,
+    points: 90,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-g-x5',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A deve escolher uma posição da aba Posições e simular o encaixe com Pessoa B por 20 segundos.',
+    timeSeconds: 20,
+    points: 95,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-g-x6',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A assume o papel dominante por 45 segundos: Pessoa B só pode obedecer aos comandos (consensuais) sem questionar.',
+    timeSeconds: 45,
+    points: 110,
+    refusalOption: 'Beber shot duplo'
+  },
+  {
+    id: 'kama-g-x7',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 3,
+    text: 'Modo Liberal: Pessoa A deve escolher duas pessoas da roda para dar um beijo alternado de 10 segundos em cada (se consensual).',
+    timeSeconds: 25,
+    points: 120,
+    refusalOption: 'Beber shot duplo',
+    isLiberalOrLgbt: true
+  },
   // ==========================================
   // EXPANSÃO MASSIVA — EU NUNCA (AMIGOS / ESQUENTA / KAMA)
   // ==========================================
@@ -5383,6 +5503,112 @@ export const INITIAL_PREFERE: PrefereCard[] = [
     mode: 'kama',
     optionA: 'Assistir ao seu par em cena quente (voyeur/cuckold)',
     optionB: 'Ser o centro das atenções em um ménage sincronizado',
+    penalty: 'Minoria bebe 1 shot!',
+    points: 65,
+    isLiberalOrLgbt: true
+  },
+  // Mais dilemas Você Prefere (Amigos / Esquenta / Kama)
+  {
+    id: 'pf-a-x3',
+    mode: 'amigos',
+    optionA: 'Ter o histórico de mensagens lido em voz alta',
+    optionB: 'Mostrar as 5 últimas fotos da galeria agora',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-x4',
+    mode: 'amigos',
+    optionA: 'Ficar sem celular por 1 mês inteiro',
+    optionB: 'Ficar sem música e séries por 3 meses',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-x5',
+    mode: 'amigos',
+    optionA: 'Viajar para a praia com a roda toda no feriado',
+    optionB: 'Fazer um churrasco open bar na cobertura com música alta',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-x6',
+    mode: 'amigos',
+    optionA: 'Beijar o crush antigo da escola hoje',
+    optionB: 'Mandar um "oi sumido(a)" para um ex aleatório',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 25
+  },
+  {
+    id: 'pf-e-x4',
+    mode: 'esquenta',
+    optionA: 'Beijo lento no pescoço com mãos firmes na cintura',
+    optionB: 'Beijo intenso na parede sem perder o fôlego',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 35
+  },
+  {
+    id: 'pf-e-x5',
+    mode: 'esquenta',
+    optionA: 'Fazer amor com música sensual alta e luz vermelha',
+    optionB: 'Silêncio total ouvindo só a respiração e sussurros',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 35
+  },
+  {
+    id: 'pf-e-x6',
+    mode: 'esquenta',
+    optionA: 'Receber um banho quente cheio de espuma e carícias',
+    optionB: 'Receber óleo quente e massagem lenta na cama',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 40
+  },
+  {
+    id: 'pf-e-x7',
+    mode: 'esquenta',
+    optionA: 'Provocar o par em público por baixo da mesa',
+    optionB: 'Fugir no meio da festa para 10 minutos escondidos no carro',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 40
+  },
+  {
+    id: 'pf-k-x5',
+    mode: 'kama',
+    optionA: 'Usar venda nos olhos e gelo/calor pelo corpo todo',
+    optionB: 'Usar algemas e receber ordens no ouvido (dirty talk)',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 55
+  },
+  {
+    id: 'pf-k-x6',
+    mode: 'kama',
+    optionA: 'Sexo matinal lento sem sair debaixo das cobertas',
+    optionB: 'Sexo intenso de madrugada sem hora para parar',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 55
+  },
+  {
+    id: 'pf-k-x7',
+    mode: 'kama',
+    optionA: 'Experimentar fetiche por pés (podolatria / footjob)',
+    optionB: 'Experimentar spanking (tapas ritmados) e pegada forte',
+    penalty: 'Minoria paga prenda!',
+    points: 60
+  },
+  {
+    id: 'pf-k-x8',
+    mode: 'kama',
+    optionA: 'Inverter os papéis na cama (ativo ↔ passivo)',
+    optionB: 'Usar vibrador e acessórios juntos na mesma noite',
+    penalty: 'Minoria bebe 1 shot!',
+    points: 60
+  },
+  {
+    id: 'pf-k-x9',
+    mode: 'kama',
+    optionA: 'Passar uma noite inteira em uma casa de swing observando e curtindo',
+    optionB: 'Convidar um casal amigo para um jogo +18 sem limites em casa',
     penalty: 'Minoria bebe 1 shot!',
     points: 65,
     isLiberalOrLgbt: true
