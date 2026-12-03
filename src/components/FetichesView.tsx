@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { FetishCategory, FetishItem, FetishStatus, GameMode } from '../types';
+import React, { useState, useEffect, useMemo } from 'react';
+import { FetishCategory, FetishItem, FetishStatus, GameMode, Participant } from '../types';
 import { INITIAL_FETISHES } from '../data/mockData';
-import { Flame, Heart, Sparkles, Check, X, Users, RotateCcw } from 'lucide-react';
+import { Flame, Heart, Users, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface FetichesViewProps {
   onAddScore?: (pts: number) => void;
   gameMode?: GameMode;
   hideLgbt?: boolean;
+  participants?: Participant[];
 }
 
 const CATEGORIES: Array<'Todas' | FetishCategory> = [
@@ -55,63 +56,75 @@ function isPositive(status?: FetishStatus): boolean {
 export const FetichesView: React.FC<FetichesViewProps> = ({
   onAddScore,
   gameMode = 'esquenta',
-  hideLgbt = false
+  hideLgbt = false,
+  participants = []
 }) => {
-  const [activeView, setActiveView] = useState<'p1' | 'p2' | 'match'>('p1');
+  // Usa os participantes reais da Roda (2, 3, 4+ pessoas) ou fallback Par 1 / Par 2
+  const players = useMemo(() => {
+    if (participants.length >= 2) {
+      return participants.map((p) => ({ id: p.id, name: p.name }));
+    }
+    return [
+      { id: 'p1', name: 'Par 1' },
+      { id: 'p2', name: 'Par 2' }
+    ];
+  }, [participants]);
+
+  const [activePlayerId, setActivePlayerId] = useState<string>(() => players[0]?.id || 'p1');
   const [selectedCategory, setSelectedCategory] = useState<'Todas' | FetishCategory>('Todas');
 
-  const [p1Map, setP1Map] = useState<Record<string, FetishStatus>>(() => {
+  // Mapa unificado por participante com migração automática dos antigos p1/p2
+  const [mapsByPlayer, setMapsByPlayer] = useState<Record<string, Record<string, FetishStatus>>>(() => {
     try {
-      return JSON.parse(localStorage.getItem('kama_fetishes_p1') || '{}');
+      const saved = localStorage.getItem('kama_fetishes_by_player');
+      if (saved) return JSON.parse(saved);
+      const legacyP1 = JSON.parse(localStorage.getItem('kama_fetishes_p1') || '{}');
+      const legacyP2 = JSON.parse(localStorage.getItem('kama_fetishes_p2') || '{}');
+      return { p1: legacyP1, p2: legacyP2 };
     } catch {
       return {};
     }
   });
 
-  const [p2Map, setP2Map] = useState<Record<string, FetishStatus>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('kama_fetishes_p2') || '{}');
-    } catch {
-      return {};
+  // Garante que activePlayerId sempre aponte para um jogador válido ou 'match'
+  useEffect(() => {
+    if (activePlayerId !== 'match' && !players.some((p) => p.id === activePlayerId)) {
+      setActivePlayerId(players[0]?.id || 'p1');
     }
-  });
+  }, [players, activePlayerId]);
 
   useEffect(() => {
-    localStorage.setItem('kama_fetishes_p1', JSON.stringify(p1Map));
-  }, [p1Map]);
+    localStorage.setItem('kama_fetishes_by_player', JSON.stringify(mapsByPlayer));
+  }, [mapsByPlayer]);
 
-  useEffect(() => {
-    localStorage.setItem('kama_fetishes_p2', JSON.stringify(p2Map));
-  }, [p2Map]);
+  const currentMap = activePlayerId === 'match' ? {} : mapsByPlayer[activePlayerId] || {};
 
-  const currentMap = activeView === 'p2' ? p2Map : p1Map;
-  const setCurrentMap = activeView === 'p2' ? setP2Map : setP1Map;
+  const handleSetStatus = (fetishId: string, status: FetishStatus) => {
+    if (activePlayerId === 'match') return;
+    const currentStatus = mapsByPlayer[activePlayerId]?.[fetishId];
+    const shouldAddScore =
+      currentStatus !== status && (status === 'quero' || status === 'feito');
 
-  const handleSetStatus = (id: string, status: FetishStatus) => {
-    setCurrentMap((prev) => {
-      const nextStatus: FetishStatus = prev[id] === status ? 'none' : status;
-      if (prev[id] !== status && (status === 'quero' || status === 'feito')) {
-        onAddScore?.(10);
-      }
-      return { ...prev, [id]: nextStatus };
+    setMapsByPlayer((prev) => {
+      const playerMap = prev[activePlayerId] || {};
+      const nextStatus: FetishStatus = playerMap[fetishId] === status ? 'none' : status;
+      return {
+        ...prev,
+        [activePlayerId]: { ...playerMap, [fetishId]: nextStatus }
+      };
     });
-  };
 
-  const handleOpenMatch = () => {
-    setActiveView('match');
-    if (matches.length > 0) {
-      confetti({
-        particleCount: 45,
-        spread: 65,
-        origin: { y: 0.7 },
-        colors: ['#FFDF78', '#D4AF37', '#8A0E26']
-      });
+    if (shouldAddScore) {
+      onAddScore?.(10);
     }
   };
 
   const handleClearCurrent = () => {
-    if (activeView === 'p1') setP1Map({});
-    if (activeView === 'p2') setP2Map({});
+    if (activePlayerId === 'match') return;
+    setMapsByPlayer((prev) => ({
+      ...prev,
+      [activePlayerId]: {}
+    }));
   };
 
   const visibleFetishes = INITIAL_FETISHES.filter((f) => {
@@ -138,64 +151,81 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
 
   const filteredFetishes: FetishItem[] =
     selectedCategory === 'Todas'
-      ? INITIAL_FETISHES
-      : INITIAL_FETISHES.filter((f) => f.category === selectedCategory);
+      ? visibleFetishes
+      : visibleFetishes.filter((f) => f.category === selectedCategory);
 
-  const matches = INITIAL_FETISHES.filter(
-    (f) => isPositive(p1Map[f.id]) && isPositive(p2Map[f.id])
-  );
+  // Calcula matches: 2 ou mais participantes da roda deram positivo no mesmo fetiche
+  const matchedItems = visibleFetishes
+    .map((item) => {
+      const positivePlayers = players.filter((p) => isPositive(mapsByPlayer[p.id]?.[item.id]));
+      const allTopo =
+        positivePlayers.length === players.length &&
+        players.every((p) => mapsByPlayer[p.id]?.[item.id] === 'quero');
+      return {
+        item,
+        positivePlayers,
+        allMatch: positivePlayers.length === players.length,
+        isPerfect: allTopo
+      };
+    })
+    .filter((entry) => entry.positivePlayers.length >= 2);
 
-  const p1Count = Object.values(p1Map).filter((v) => v && v !== 'none').length;
-  const p2Count = Object.values(p2Map).filter((v) => v && v !== 'none').length;
+  const handleOpenMatch = () => {
+    setActivePlayerId('match');
+    if (matchedItems.length > 0) {
+      confetti({
+        particleCount: 45,
+        spread: 65,
+        origin: { y: 0.7 },
+        colors: ['#FFDF78', '#D4AF37', '#8A0E26']
+      });
+    }
+  };
+
+  const activePlayerName = players.find((p) => p.id === activePlayerId)?.name || 'Participante';
 
   return (
     <div className="space-y-4">
-      {/* Seletor Par 1 / Par 2 / Match */}
+      {/* Seletor Dinâmico de Participantes + Matches */}
       <div className="bg-[#1C0307] p-2 rounded-2xl border border-[#D4AF37]/40 space-y-2">
-        <div className="grid grid-cols-3 gap-1.5">
-          <button
-            onClick={() => setActiveView('p1')}
-            className={`py-2 px-2 rounded-xl text-xs font-cinzel transition flex flex-col items-center ${
-              activeView === 'p1'
-                ? 'bg-[#8A0E26] text-[#FFDF78] font-bold border border-[#D4AF37]/50'
-                : 'text-[#F6EAD2]/75 hover:text-white'
-            }`}
-          >
-            <span>👤 Par 1</span>
-            <span className="text-[10px] opacity-80">{p1Count} marcados</span>
-          </button>
-
-          <button
-            onClick={() => setActiveView('p2')}
-            className={`py-2 px-2 rounded-xl text-xs font-cinzel transition flex flex-col items-center ${
-              activeView === 'p2'
-                ? 'bg-[#8A0E26] text-[#FFDF78] font-bold border border-[#D4AF37]/50'
-                : 'text-[#F6EAD2]/75 hover:text-white'
-            }`}
-          >
-            <span>👤 Par 2</span>
-            <span className="text-[10px] opacity-80">{p2Count} marcados</span>
-          </button>
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5">
+          {players.map((p) => {
+            const count = Object.values(mapsByPlayer[p.id] || {}).filter(
+              (v) => v && v !== 'none'
+            ).length;
+            return (
+              <button
+                key={p.id}
+                onClick={() => setActivePlayerId(p.id)}
+                className={`py-2 px-3 rounded-xl text-xs font-cinzel transition flex flex-col items-center shrink-0 min-w-[84px] ${
+                  activePlayerId === p.id
+                    ? 'bg-[#8A0E26] text-[#FFDF78] font-bold border border-[#D4AF37]/50'
+                    : 'text-[#F6EAD2]/75 hover:text-white bg-[#240409]'
+                }`}
+              >
+                <span className="truncate max-w-[90px]">👤 {p.name}</span>
+                <span className="text-[10px] opacity-80">{count} marcados</span>
+              </button>
+            );
+          })}
 
           <button
             onClick={handleOpenMatch}
-            className={`py-2 px-2 rounded-xl text-xs font-cinzel transition flex flex-col items-center ${
-              activeView === 'match'
+            className={`py-2 px-3 rounded-xl text-xs font-cinzel transition flex flex-col items-center shrink-0 min-w-[94px] ${
+              activePlayerId === 'match'
                 ? 'bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-[#FFDF78] font-bold border border-[#D4AF37]'
                 : 'bg-[#2A050B] text-[#FFDF78]/90 border border-[#D4AF37]/30 hover:border-[#D4AF37]'
             }`}
           >
             <span>💞 Matches</span>
-            <span className="text-[10px] opacity-90">{matches.length} em comum</span>
+            <span className="text-[10px] opacity-90">{matchedItems.length} em comum</span>
           </button>
         </div>
 
-        {activeView !== 'match' && (
+        {activePlayerId !== 'match' && (
           <div className="flex items-center justify-between px-1 text-[11px] text-[#F6EAD2]/75">
             <span>
-              {activeView === 'p1'
-                ? 'Marque seus desejos e passe o celular para o Par 2.'
-                : 'Agora o Par 2 marca sem espiar o Par 1!'}
+              Vez de <strong className="text-[#FFDF78]">{activePlayerName}</strong> marcar seus desejos sem ninguém espiar!
             </span>
             <button
               onClick={handleClearCurrent}
@@ -210,49 +240,50 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
       </div>
 
       {/* Visão de Matches */}
-      {activeView === 'match' ? (
+      {activePlayerId === 'match' ? (
         <div className="space-y-3">
-          {matches.length === 0 ? (
+          {matchedItems.length === 0 ? (
             <div className="card-pergaminho p-5 border-gold-ornament text-center space-y-2">
               <Users className="w-8 h-8 text-[#8A0E26] mx-auto" />
               <h3 className="font-cinzel font-bold text-sm text-[#2E0B12]">
                 Nenhum Match Ainda
               </h3>
               <p className="text-xs text-[#5A1E1E]">
-                O <strong>Par 1</strong> e o <strong>Par 2</strong> precisam marcar pelo menos um item em comum como <em>Topo</em>, <em>Curioso</em> ou <em>Já Fiz</em>.
+                Pelo menos 2 participantes ({players.map((p) => p.name).join(', ')}) precisam marcar um item em comum como <em>Topo</em>, <em>Curioso</em> ou <em>Já Fiz</em>.
               </p>
             </div>
           ) : (
-            matches.map((item) => {
-              const s1 = p1Map[item.id];
-              const s2 = p2Map[item.id];
-              const isPerfect = s1 === 'quero' && s2 === 'quero';
-
-              return (
-                <div
-                  key={item.id}
-                  className="card-pergaminho p-4 border-gold-ornament space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
-                      {isPerfect ? (
-                        <Flame className="w-4 h-4 text-[#8A0E26]" />
-                      ) : (
-                        <Heart className="w-4 h-4 text-[#8A0E26]" />
-                      )}
-                      {item.title}
-                    </h4>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8A0E26] text-[#FFDF78]">
-                      {isPerfect ? 'MATCH PERFEITO 🔥' : 'EM COMUM ✨'}
-                    </span>
-                  </div>
-                  <p className="text-xs text-[#5A1E1E]">{item.description}</p>
-                  <div className="text-[10px] text-[#6E3C2B] font-medium pt-1">
-                    {item.category} • Intensidade {item.intensity}
-                  </div>
+            matchedItems.map(({ item, positivePlayers, allMatch, isPerfect }) => (
+              <div
+                key={item.id}
+                className="card-pergaminho p-4 border-gold-ornament space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
+                    {isPerfect ? (
+                      <Flame className="w-4 h-4 text-[#8A0E26]" />
+                    ) : (
+                      <Heart className="w-4 h-4 text-[#8A0E26]" />
+                    )}
+                    {item.title}
+                  </h4>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8A0E26] text-[#FFDF78] shrink-0">
+                    {isPerfect
+                      ? 'MATCH PERFEITO 🔥'
+                      : allMatch
+                      ? 'TODOS TOPAM ✨'
+                      : `${positivePlayers.length} EM COMUM`}
+                  </span>
                 </div>
-              );
-            })
+                <p className="text-xs text-[#5A1E1E]">{item.description}</p>
+                <div className="text-[10px] text-[#6E3C2B] font-semibold pt-1">
+                  Combinaram: {positivePlayers.map((p) => p.name).join(' • ')}
+                </div>
+                <div className="text-[10px] text-[#6E3C2B]/80">
+                  {item.category} • Intensidade {item.intensity}
+                </div>
+              </div>
+            ))
           )}
         </div>
       ) : (
@@ -288,26 +319,26 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
                       <h4 className="font-cinzel font-bold text-sm text-[#2E0B12]">
                         {item.title}
                       </h4>
-                      <p className="text-[11px] text-[#5A1E1E] mt-0.5">
+                      <p className="text-xs text-[#5A1E1E] leading-snug mt-0.5">
                         {item.description}
                       </p>
                     </div>
-                    <span className="text-[10px] bg-[#EEDBB7] text-[#421913] px-2 py-0.5 rounded font-bold shrink-0">
+                    <span className="text-[10px] bg-[#EEDBB7] text-[#421913] px-2 py-0.5 rounded-full font-semibold shrink-0">
                       {item.intensity}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-4 gap-1.5">
                     {STATUS_OPTIONS.map((opt) => {
-                      const isSelected = currentStatus === opt.value;
+                      const isActive = currentStatus === opt.value;
                       return (
                         <button
                           key={opt.value}
                           onClick={() => handleSetStatus(item.id, opt.value)}
-                          className={`py-1.5 px-1 rounded-lg text-[10px] font-bold border transition ${
-                            isSelected
+                          className={`py-1.5 px-1 rounded-lg text-[10px] font-bold border transition active:scale-95 ${
+                            isActive
                               ? opt.activeClass
-                              : 'bg-[#FCF8EE] text-[#421913] border-[#D4AF37]/35 hover:bg-[#F5ECD7]'
+                              : 'bg-[#FCF8EE] text-[#421913] border-[#D4AF37]/40 hover:bg-[#F2E4CA]'
                           }`}
                         >
                           {opt.label}

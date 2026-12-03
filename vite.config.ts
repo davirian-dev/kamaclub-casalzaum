@@ -8,6 +8,18 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: 'vendor', test: /node_modules/ },
+            { name: 'catalog', test: /src[\\/]data[\\/]mockData/ }
+          ]
+        }
+      }
+    }
+  },
   server: {
     port: 3000,
     host: true

@@ -255,6 +255,7 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
                     <option value="homem_trans">Homem Trans</option>
                     <option value="mulher_trans">Mulher Trans</option>
                     <option value="nao_binario">Não-binário</option>
+                    <option value="outro">Outro</option>
                   </>
                 )}
               </select>

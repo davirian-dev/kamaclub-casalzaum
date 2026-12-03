@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { PlaceCategory, IdeaCard, GameMode } from '../types';
+import { PlaceCategory, IdeaCard, GameMode, Participant } from '../types';
 import { MapPin, CheckCircle2, Circle, Lightbulb, Plus, Check, Dices } from 'lucide-react';
 import { FetichesView } from './FetichesView';
 
 interface LugaresIdeiasViewProps {
   places: PlaceCategory[];
   ideas: IdeaCard[];
+  participants?: Participant[];
   onTogglePlaceItem: (catId: string, itemId: string) => void;
   onAddCustomIdea: (idea: IdeaCard) => void;
   onAddScore?: (pts: number) => void;
@@ -16,6 +17,7 @@ interface LugaresIdeiasViewProps {
 export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   places,
   ideas,
+  participants = [],
   onTogglePlaceItem,
   onAddCustomIdea,
   onAddScore,
@@ -92,7 +94,12 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
 
       {/* 0. Módulo de Fetiches & Match */}
       {activeSubTab === 'fetiches' && (
-        <FetichesView onAddScore={onAddScore} gameMode={gameMode} hideLgbt={hideLgbt} />
+        <FetichesView
+          onAddScore={onAddScore}
+          gameMode={gameMode}
+          hideLgbt={hideLgbt}
+          participants={participants}
+        />
       )}
 
       {/* 1. Módulo de Lugares */}

@@ -523,6 +523,7 @@ export const App: React.FC = () => {
             <LugaresIdeiasView
               places={places}
               ideas={ideas}
+              participants={participants}
               onTogglePlaceItem={handleTogglePlaceItem}
               onAddCustomIdea={handleAddCustomIdea}
               onAddScore={handleAddScore}
