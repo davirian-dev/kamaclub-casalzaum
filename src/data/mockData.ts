@@ -101,7 +101,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ângulo Profundo & Estabilidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-pretzel-side.webp',
+    illustrationUrl: '/assets/art/art-lunge-advance.webp',
     description: 'Uma perna fica esticada e a outra dobrada em avanço, abrindo o canal pélvico para um contato visceral e confortável.',
     instructions: [
       'Deitada de costas, a mulher flexiona uma perna para o lado.',
@@ -145,7 +145,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Movimentos Circulares Pélvicos',
     rating: 5,
-    illustrationUrl: '/assets/art/art-pretzel-side.webp',
+    illustrationUrl: '/assets/art/art-lunge-advance.webp',
     description: 'Em vez de movimentos retos de vai e vem, os quadris giram em círculos contínuos como em uma dança sensual.',
     instructions: [
       'Encaixe clássico de frente com pernas entrelaçadas.',
@@ -453,7 +453,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Apoio em Cadeira ou Borda de Móvel',
     rating: 5,
-    illustrationUrl: '/assets/art/art-doggy-sofa.webp',
+    illustrationUrl: '/assets/art/art-armchair-lean.webp',
     description: 'A mulher apoia as mãos em uma cadeira firme ou poltrona e o parceiro encaixa por trás de pé ou semi-ajoelhado.',
     instructions: [
       'Posicione uma cadeira estável no quarto ou sala.',
@@ -1174,7 +1174,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Conforto • Carícias Livres',
     rating: 4,
-    illustrationUrl: '/assets/art/art-star-cross.webp',
+    illustrationUrl: '/assets/art/art-star-open.webp',
     description: 'Ambos formam um ângulo aberto com as pernas entrelaçadas de lado, permitindo ritmo suave e mãos totalmente livres.',
     instructions: [
       'Quem recebe deita de costas com uma perna estendida e a outra dobrada para fora.',
@@ -1222,7 +1222,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ângulo Lateral • Novidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-star-cross.webp',
+    illustrationUrl: '/assets/art/art-star-open.webp',
     description: 'Os corpos formam um X sobre a cama, mudando totalmente o ponto de contato interno.',
     instructions: [
       'Quem recebe deita de lado com as pernas levemente abertas.',
@@ -1246,7 +1246,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Força • Ângulo Invertido',
     rating: 4,
-    illustrationUrl: '/assets/art/art-acrobatic.webp',
+    illustrationUrl: '/assets/art/art-bridge-partner.webp',
     description: 'Posição desafiadora do iKamasutra onde ambos se apoiam nas mãos e pés, criando um balanço rítmico único.',
     instructions: [
       'O ativo senta-se com joelhos dobrados e mãos apoiadas atrás do corpo.',
@@ -1318,7 +1318,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Resistência • Ângulo Inédito',
     rating: 4,
-    illustrationUrl: '/assets/art/art-acrobatic.webp',
+    illustrationUrl: '/assets/art/art-bridge-partner.webp',
     description: 'Quem recebe eleva o quadril formando uma ponte apoiada nos ombros e pés enquanto o ativo entra ajoelhado.',
     instructions: [
       'Quem recebe deita de costas, dobra os joelhos com pés firmes e eleva o quadril.',
@@ -2023,7 +2023,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Carro • Adrenalina & Rapidinha',
     rating: 5,
-    illustrationUrl: '/assets/art/art-chair-lap.webp',
+    illustrationUrl: '/assets/art/art-car-backseat.webp',
     description: 'Adaptação perfeita para o banco de trás do carro: banco dianteiro empurrado para frente e controle total por cima.',
     instructions: [
       'Empurre os bancos da frente ao máximo para ganhar espaço.',
@@ -2071,7 +2071,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Mestre • Equilíbrio & Profundidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning-recline.webp',
+    illustrationUrl: '/assets/art/art-ear-whisper-sit.webp',
     description: 'O ativo senta com pernas cruzadas ou estendidas e quem recebe senta de costas no colo inclinando o tronco para frente.',
     instructions: [
       'O ativo senta-se confortavelmente apoiado em almofadas.',
@@ -2287,7 +2287,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Beira da Cama',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning-recline.webp',
+    illustrationUrl: '/assets/art/art-ear-whisper-sit.webp',
     description: 'O ativo senta na beira da cama com os pés firmes no chão e quem recebe senta no colo de costas ou frente.',
     instructions: [
       'O ativo senta na borda da cama mantendo a coluna apoiada ou ereta.',
@@ -2359,7 +2359,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Alinhamento Pélvico',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cat-embrace.webp',
+    illustrationUrl: '/assets/art/art-pillow-hips.webp',
     description: 'Ajuste técnico simples com um travesseiro firme sob os glúteos que transforma o Papai e Mamãe em uma máquina de prazer.',
     instructions: [
       'Coloque um travesseiro firme sob o quadril de quem está deitado de costas.',
@@ -2479,7 +2479,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Conforto Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-worship-bed.webp',
+    illustrationUrl: '/assets/art/art-pillow-hips.webp',
     description: 'Quem recebe deita totalmente relaxado com um travesseiro sob o quadril, deixando o ângulo perfeito para o oral sem cansar o pescoço do par.',
     instructions: [
       'Coloque um travesseiro sob os quadris de quem recebe.',
@@ -3157,7 +3157,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Oral • Visual & Submissão',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.webp',
+    illustrationUrl: '/assets/art/art-standing-kneel-devotion.webp',
     description: 'Um parceiro fica em pé enquanto o outro ajoelha-se à frente para sexo oral dedicado com contato visual direto.',
     instructions: [
       'Coloque uma almofada macia no chão para os joelhos.',
@@ -3373,7 +3373,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral • Provocação',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-oral.webp',
+    illustrationUrl: '/assets/art/art-standing-kneel-devotion.webp',
     description: 'Quem recebe fica de joelhos inclinado enquanto o par faz oral por trás ou de baixo para cima.',
     instructions: [
       'Quem recebe ajoelha-se apoiado nos cotovelos.',
@@ -3469,7 +3469,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Em Pé',
     focus: 'Por Trás • Sussurros',
     rating: 5,
-    illustrationUrl: '/assets/art/art-doggy-sofa.webp',
+    illustrationUrl: '/assets/art/art-armchair-lean.webp',
     description: 'Em pé inclinados sobre a cama ou mesa, com o ativo colado às costas sussurrando no ouvido.',
     instructions: [
       'Quem recebe apoia as mãos na cama ou mesa inclinando o tronco.',
