@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Position } from '../types';
-import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 
 interface PositionsViewProps {
   positions: Position[];
@@ -38,6 +38,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [selectedComplexity, setSelectedComplexity] = useState<string>('todas');
   const [selectedLocation, setSelectedLocation] = useState<string>('todos');
   const [selectedRole, setSelectedRole] = useState<'todos' | 'ativo' | 'passivo' | 'versatil'>('todos');
+  const [searchQuery, setSearchQuery] = useState('');
 
   // Sliders de preferência (Intimidade, Complexidade, Força)
   const [intimidade, setIntimidade] = useState(5);
@@ -112,6 +113,39 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   } else if (filterTab === 'feitas') {
     filtered = filtered.filter((p) => doneIds.includes(p.id));
   }
+
+  const normalizeText = (value: string) =>
+    value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  const trimmedQuery = searchQuery.trim();
+  if (trimmedQuery) {
+    const q = normalizeText(trimmedQuery);
+    filtered = filtered.filter((p) =>
+      normalizeText(`${p.title} ${p.subtitle} ${p.focus} ${p.location} ${p.category}`).includes(q)
+    );
+  }
+
+  const hasActiveFilters =
+    trimmedQuery.length > 0 ||
+    filterTab !== 'todas' ||
+    selectedCategory !== 'todas' ||
+    selectedComplexity !== 'todas' ||
+    selectedLocation !== 'todos' ||
+    selectedRole !== 'todos' ||
+    showSliders;
+
+  const handleClearFilters = () => {
+    setSearchQuery('');
+    setFilterTab('todas');
+    setSelectedCategory('todas');
+    setSelectedComplexity('todas');
+    setSelectedLocation('todos');
+    setSelectedRole('todos');
+    setShowSliders(false);
+    setIntimidade(5);
+    setComplexidade(5);
+    setForca(5);
+  };
 
   const visibleCatalog = hideLgbt
     ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
@@ -501,6 +535,29 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
         </div>
       </div>
 
+      {/* Busca Rápida por Nome, Foco ou Local */}
+      <div className="relative">
+        <Search className="w-4 h-4 text-[#D4AF37]/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Buscar posição (ex: vaqueira, 69, chuveiro, ménage)..."
+          aria-label="Buscar posição por nome, foco ou local"
+          className="w-full bg-[#1A0206]/95 border border-[#D4AF37]/40 focus:border-[#FFDF78] rounded-xl pl-10 pr-9 py-2.5 text-xs text-[#F6EAD2] placeholder:text-[#F6EAD2]/45 outline-none transition shadow-inner"
+        />
+        {searchQuery && (
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            aria-label="Limpar busca"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-[#2E060D] hover:bg-[#8A0E26] text-[#FFDF78] flex items-center justify-center transition"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
       {/* Filtros Rápidos de Categoria */}
       <div className="flex gap-1 overflow-x-auto pb-1 text-[10px] font-sans">
         {[
@@ -579,14 +636,28 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
         ))}
       </div>
 
-      {/* Botão de Sliders de Desejo */}
-      <div className="flex justify-end">
+      {/* Contagem de Resultados + Botão de Sliders de Desejo */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[11px] text-[#F6EAD2]/80 font-sans">
+          <span>
+            Exibindo <strong className="text-[#FFDF78]">{filtered.length}</strong> de {visibleCatalog.length}
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="text-[10px] text-[#FFDF78] underline underline-offset-2 hover:text-white transition"
+            >
+              Limpar filtros
+            </button>
+          )}
+        </div>
         <button
           onClick={() => setShowSliders(!showSliders)}
           className="flex items-center gap-1 text-xs text-[#FFDF78] font-cinzel"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" />
-          {showSliders ? 'Ocultar Filtros de Desejo' : 'Filtrar por Desejo (Sliders)'}
+          {showSliders ? 'Ocultar Sliders' : 'Sliders de Desejo'}
         </button>
       </div>
 
@@ -642,46 +713,66 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
       {/* Lista das Posições em Formato Pergaminho */}
       <div className="space-y-2.5">
-        {filtered.map((pos) => {
-          const isDone = doneIds.includes(pos.id);
-          const isFav = favoriteIds.includes(pos.id);
-
-          return (
-            <div
-              key={pos.id}
-              onClick={() => setSelectedPosition(pos)}
-              className="card-pergaminho p-3 border border-[#D4AF37]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]"
+        {filtered.length === 0 ? (
+          <div className="card-pergaminho p-6 border border-[#D4AF37]/50 text-center space-y-3">
+            <p className="font-cinzel font-bold text-sm text-[#2E0B12]">
+              Nenhuma posição encontrada
+            </p>
+            <p className="text-xs text-[#6E3C2B] font-serif">
+              Tente outro termo de busca ou limpe os filtros ativos para explorar todas as {visibleCatalog.length} posições.
+            </p>
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="px-4 py-2 bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-white font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#D4AF37]/40 bg-[#150104] flex-shrink-0 p-0.5">
-                  <img
-                    src={pos.illustrationUrl}
-                    alt={pos.title}
-                    className="w-full h-full object-contain brightness-125 contrast-125"
-                  />
-                </div>
-                <div>
-                  <h3 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
-                    {pos.title}
-                    {pos.isVip && !isVip && <Lock className="w-3 h-3 text-amber-700" />}
-                  </h3>
-                  <p className="text-[11px] text-[#6E3C2B] line-clamp-1 font-serif">
-                    {pos.subtitle}
-                  </p>
-                  <span className="text-[10px] text-[#8A0E26] font-semibold mt-0.5 block">
-                    {pos.complexity} • {pos.location}
-                  </span>
-                </div>
-              </div>
+              Limpar filtros e ver todas
+            </button>
+          </div>
+        ) : (
+          filtered.map((pos) => {
+            const isDone = doneIds.includes(pos.id);
+            const isFav = favoriteIds.includes(pos.id);
 
-              {/* Status à Direita */}
-              <div className="flex items-center gap-1">
-                {isFav && <Star className="w-4 h-4 text-amber-600 fill-amber-600" />}
-                {isDone && <Check className="w-4 h-4 text-emerald-700 stroke-[3]" />}
+            return (
+              <div
+                key={pos.id}
+                onClick={() => setSelectedPosition(pos)}
+                className="card-pergaminho p-3 border border-[#D4AF37]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#D4AF37]/40 bg-[#150104] flex-shrink-0 p-0.5">
+                    <img
+                      src={pos.illustrationUrl}
+                      alt={pos.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain brightness-125 contrast-125"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-cinzel font-bold text-sm text-[#2E0B12] flex items-center gap-1.5">
+                      {pos.title}
+                      {pos.isVip && !isVip && <Lock className="w-3 h-3 text-amber-700" />}
+                    </h3>
+                    <p className="text-[11px] text-[#6E3C2B] line-clamp-1 font-serif">
+                      {pos.subtitle}
+                    </p>
+                    <span className="text-[10px] text-[#8A0E26] font-semibold mt-0.5 block">
+                      {pos.complexity} • {pos.location}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Status à Direita */}
+                <div className="flex items-center gap-1">
+                  {isFav && <Star className="w-4 h-4 text-amber-600 fill-amber-600" />}
+                  {isDone && <Check className="w-4 h-4 text-emerald-700 stroke-[3]" />}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );

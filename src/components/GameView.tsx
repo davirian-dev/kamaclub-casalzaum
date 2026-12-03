@@ -647,7 +647,7 @@ export const GameView: React.FC<GameViewProps> = ({
                 <div className="text-4xl">{chosenType === 'verdade' ? '😇' : '🔥'}</div>
               ) : (
                 <img
-                  src="/assets/art/art-reclining-classic.jpg"
+                  src="/assets/art/art-reclining-classic.webp"
                   alt="Silhueta Íntima"
                   className="w-full h-full object-cover scale-110 transition duration-300 hover:scale-115"
                 />
