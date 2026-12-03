@@ -45,6 +45,7 @@ export interface Challenge {
   timeSeconds?: number;
   points: number;
   refusalOption?: string; // ex: Beber 1 gole ou pagar prenda
+  isLiberalOrLgbt?: boolean;
 }
 
 export interface PlaceCategory {
@@ -72,6 +73,7 @@ export interface MostLikelyCard {
   text: string;
   penalty?: string;
   points: number;
+  isLiberalOrLgbt?: boolean;
 }
 
 export interface PrefereCard {
@@ -81,6 +83,7 @@ export interface PrefereCard {
   optionB: string;
   penalty?: string;
   points: number;
+  isLiberalOrLgbt?: boolean;
 }
 
 export type FetishStatus = 'none' | 'quero' | 'curiosidade' | 'feito' | 'passo';

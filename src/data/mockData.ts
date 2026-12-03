@@ -732,6 +732,193 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Expire fundo no momento da penetração e relaxe os glúteos e abdômen.',
     versatileTip: 'Para inverter os papéis, basta girarem 180 graus na cama sem perder o clima.',
     isVip: true
+  },
+  // ==========================================
+  // MÉNAGE (MFF / MMF), SWING, SURUBA & LGBTQIA+
+  // ==========================================
+  {
+    id: 'pos-34',
+    title: 'Dupla Coroa (Ménage Feminino MFF)',
+    subtitle: 'Duas mulheres conduzindo o prazer simultâneo',
+    category: 'menage',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Ménage Feminino • Oral & Penetração',
+    rating: 5,
+    illustrationUrl: '/assets/pos-vaqueira.webp',
+    description: 'Enquanto uma parceira assume a montada ou recebe penetração, a outra foca em beijos, seios e estímulo oral sincronizado.',
+    instructions: [
+      'Quem recebe ou penetra deita-se no centro da cama com apoio de travesseiros.',
+      'Uma das mulheres posiciona-se no quadril (Vaqueira) enquanto a segunda se aproxima do rosto/peito ou do oral.',
+      'Revezem os papéis a cada poucos minutos para que todas aproveitem com intensidade.'
+    ],
+    comfortTip: 'Combinem sinais simples de ritmo antes de começar e mantenham água por perto.',
+    activeTip: 'Mantenha o foco dividido entre as duas parceiras com toques e olhar constante.',
+    passiveTip: 'Deixe o ritmo ser guiado e aproveite o estímulo duplo sem pressa.',
+    versatileTip: 'As duas parceiras podem alternar entre beijar-se, estimular uma à outra e trocar de posição.',
+    isVip: true
+  },
+  {
+    id: 'pos-35',
+    title: 'Torre Eiffel / Ponte (Ménage Masculino MMF)',
+    subtitle: 'Clássico do ménage masculino com estímulo duplo',
+    category: 'menage',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Ménage Masculino • Ritmo Duplo',
+    rating: 5,
+    illustrationUrl: '/assets/pos-cachorrinho.webp',
+    description: 'Posição clássica de ménage masculino onde a pessoa no centro recebe estímulo por trás e oral pela frente em sintonia.',
+    instructions: [
+      'A pessoa no centro apoia-se de quatro na cama com joelhos confortáveis.',
+      'Um parceiro posiciona-se atrás conduzindo o ritmo da penetração.',
+      'O segundo parceiro fica à frente para beijos ou sexo oral sincronizado.'
+    ],
+    comfortTip: 'Uso de joelheira ou edredom dobrado evita desconforto nos joelhos.',
+    activeTip: 'Os dois ativos devem manter comunicação visual e ritmo alinhado para não sobrecarregar quem está no centro.',
+    passiveTip: 'Controle a respiração e indique com a mão se quiser acelerar ou suavizar.',
+    versatileTip: 'Podem alternar os lugares ou incluir interação direta entre os dois parceiros se desejarem.',
+    isVip: true
+  },
+  {
+    id: 'pos-36',
+    title: 'Dupla Penetração Assistida (MMF)',
+    subtitle: 'Sintonia avançada com foco total em lubrificação e conforto',
+    category: 'menage',
+    complexity: 'Avançado',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Ménage Masculino • Profundidade Extrema',
+    rating: 5,
+    illustrationUrl: '/assets/pos-lotus.webp',
+    description: 'Um parceiro deita por baixo apoiando as costas da pessoa no centro, enquanto o segundo entra pela frente em ritmo lento.',
+    instructions: [
+      'O primeiro parceiro deita-se de costas e recebe a pessoa por cima, sentado(a).',
+      'Com bastante lubrificante e preparação prévia, o segundo parceiro aproxima-se pela frente.',
+      'Movimentos curtos e coordenados garantem conforto e prazer intenso para os três.'
+    ],
+    comfortTip: 'Indispensável preparação anal prévia com calma e lubrificante à base de silicone.',
+    activeTip: 'Avancem milímetro a milímetro aguardando o sinal verbal de quem está no centro.',
+    passiveTip: 'Você dita 100% da velocidade; use uma palavra de pausa se precisar ajustar o ângulo.',
+    versatileTip: 'Se preferir sem penetração dupla simultânea, alternem entre vaginal/anal e oral.',
+    isVip: true
+  },
+  {
+    id: 'pos-37',
+    title: 'Espelho do Swing (Troca de Casais)',
+    subtitle: 'Dois casais lado a lado com troca visual e de pares',
+    category: 'swing',
+    complexity: 'Iniciante',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Swing • Troca de Casais & Voyeurismo',
+    rating: 5,
+    illustrationUrl: '/assets/pos-conchinha.webp',
+    description: 'Dois casais dividem a mesma cama grande ou colchões próximos, mantendo contato visual e trocando carícias ou parceiros.',
+    instructions: [
+      'Antes de começar, todos alinham os limites (soft swap só preliminares ou full swap completo).',
+      'Os casais iniciam lado a lado em ritmo lento para quebrar o gelo observando uns aos outros.',
+      'Quando todos estiverem confortáveis, iniciam a troca consentida de toques, beijos ou penetração.'
+    ],
+    comfortTip: 'Regra de ouro do swing: qualquer pessoa pode parar a qualquer segundo sem explicações.',
+    activeTip: 'Respeite o tempo de adaptação do outro casal e mantenha o clima leve e sedutor.',
+    passiveTip: 'Aproveite o voyeurismo mútuo antes de dar o próximo passo.',
+    versatileTip: 'Podem começar apenas assistindo (mesmo ambiente) e evoluir conforme a química.',
+    isVip: true
+  },
+  {
+    id: 'pos-38',
+    title: 'Carrossel Liberal (Suruba / Grupo)',
+    subtitle: 'Dinâmica rotativa para 4 ou mais pessoas',
+    category: 'swing',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Suruba / Grupo • Troca Contínua',
+    rating: 5,
+    illustrationUrl: '/assets/pos-69.webp',
+    description: 'Estrutura livre em círculo ou cama ampla onde cada pessoa interage com quem tiver mais química e alterna de par ao longo do tempo.',
+    instructions: [
+      'Organizem preservativos, lubrificantes e toalhas acessíveis ao redor do espaço.',
+      'Iniciem com massagem e beijos em roda para todos se conectarem ao mesmo tempo.',
+      'Formem duplas ou trios simultâneos e troquem livremente quando surgir vontade.'
+    ],
+    comfortTip: 'Tenham preservativos separados para cada troca de parceiro(a) — higiene e segurança sempre.',
+    activeTip: 'Observe quem está esperando interação para ninguém ficar de fora da roda.',
+    passiveTip: 'Escolha livremente com quem quer interagir e em qual intensidade.',
+    versatileTip: 'Ideal para combinar oral em corrente, carícias coletivas e revezamento.',
+    isVip: true
+  },
+  {
+    id: 'pos-39',
+    title: 'Tesoura Sáfica (Tribbing LGBTQIA+)',
+    subtitle: 'Contato direto clitóris com clitóris e ritmo compartilhado',
+    category: 'lgbtqia',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'LGBTQIA+ • Fricção & Clitóris',
+    rating: 5,
+    illustrationUrl: '/assets/pos-tesoura.webp',
+    description: 'Entrelaçamento de pernas que permite fricção direta, olhar próximo e controle mútuo da pressão.',
+    instructions: [
+      'Ambas deitam de lado ou levemente inclinadas frente a frente, entrelaçando uma das pernas.',
+      'Ajustem o ângulo do quadril até sentir o encaixe direto e confortável.',
+      'Sincronizem o balanço do quadril usando um pouco de lubrificante para deslizar melhor.'
+    ],
+    comfortTip: 'Um travesseiro fino sob o quadril de uma das duas melhora muito o ângulo de encaixe.',
+    activeTip: 'Segure a cintura ou coxa da parceira para ajudar na tração do movimento.',
+    passiveTip: 'Incline levemente a pelve para cima para maximizar o contato.',
+    versatileTip: 'Podem alternar quem fica mais apoiada nas costas e quem dita o ritmo.',
+    isVip: false
+  },
+  {
+    id: 'pos-40',
+    title: 'Cavalheiro Versátil (Gay / LGBTQIA+)',
+    subtitle: 'Prazer intenso com foco em próstata e troca de comando',
+    category: 'lgbtqia',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'LGBTQIA+ • Ponto P & Versatilidade',
+    rating: 5,
+    illustrationUrl: '/assets/pos-amazona.webp',
+    description: 'Quem está por cima controla profundidade e ângulo para atingir o ponto P com precisão, podendo inverter papéis depois.',
+    instructions: [
+      'O parceiro de baixo deita-se confortavelmente com as pernas levemente flexionadas.',
+      'Quem está por cima senta-se devagar usando lubrificante generoso, ajustando a inclinação.',
+      'Mantenham as mãos livres para estímulo frontal simultâneo e beijos.'
+    ],
+    comfortTip: 'Faça dilatação prévia calma com dedos ou plug antes de sentar por completo.',
+    activeTip: 'Use as mãos nos quadris do parceiro para dar apoio sem forçar o ritmo.',
+    passiveTip: 'Você controla 100% da descida e do ângulo — incline o tronco para frente ou trás.',
+    versatileTip: 'Ao finalizar ou pausar, invertam quem está por cima para uma segunda rodada.',
+    isVip: false
+  },
+  {
+    id: 'pos-41',
+    title: 'Abraço Inclusivo (Trans & Não-Binário)',
+    subtitle: 'Conexão sem pressão, com estímulo manual, oral ou cinta',
+    category: 'lgbtqia',
+    complexity: 'Iniciante',
+    intensity: 'Média',
+    location: 'Cama',
+    focus: 'LGBTQIA+ • Conforto & Afirmação',
+    rating: 5,
+    illustrationUrl: '/assets/pos-abraco-sol.webp',
+    description: 'Posição acolhedora corpo a corpo que prioriza zonas erógenas combinadas previamente, com liberdade total de acessórios.',
+    instructions: [
+      'Antes de iniciar, alinhem quais partes do corpo gostam de ter tocadas e quais preferem evitar.',
+      'Deitem-se frente a frente em contato próximo, explorando pescoço, seios/peito, coxas e beijos.',
+      'Incluam vibradores, cinta (strap-on) ou estímulo manual conforme o desejo do casal.'
+    ],
+    comfortTip: 'Respeito aos nomes, pronomes e limites corporais torna o momento muito mais intenso.',
+    activeTip: 'Pergunte o que dá mais prazer no momento e valorize cada reação.',
+    passiveTip: 'Guie as mãos do par exatamente para onde quer sentir mais pressão.',
+    versatileTip: 'Funciona perfeitamente para qualquer identidade de gênero e orientação.',
+    isVip: false
   }
 ];
 
@@ -1232,6 +1419,102 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     text: 'A pessoa do fundo da garrafa deve escolher uma posição de ménage ou sexo oral do catálogo para o grupo simular agora!',
     points: 120,
     refusalOption: 'Beber shot duplo'
+  },
+  // ==========================================
+  // PERGUNTAS & DESAFIOS DO MEIO LIBERAL +18 / LGBTQIA+
+  // ==========================================
+  {
+    id: 'lib-v-1',
+    type: 'verdade',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, você já participou ou teria coragem de participar de um ménage masculino (MMF) ou feminino (MFF)? Qual prefere e por quê?',
+    points: 60,
+    refusalOption: 'Beber 2 goles e responder sem mentir',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-v-2',
+    type: 'verdade',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, no meio liberal (swing, casa de swing ou suruba), qual seria sua regra de ouro inegociável?',
+    points: 70,
+    refusalOption: 'Beber 1 shot',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-v-3',
+    type: 'verdade',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, você sentiria mais tesão assistindo Pessoa B com outra pessoa (cuckold/voyeur) ou participando junto?',
+    points: 80,
+    refusalOption: 'Pagar uma prenda escolhida pela roda',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-d-1',
+    type: 'desafio',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A e Pessoa B devem escolher mais uma pessoa da roda (ou simular juntos) uma entrada de ménage vestindo apenas o olhar sedutor por 30s.',
+    timeSeconds: 30,
+    points: 100,
+    refusalOption: 'Beber shot duplo',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-d-2',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A deve dar um beijo demorado em quem está à sua esquerda ou direita na roda, sem importar o gênero (se consensual).',
+    timeSeconds: 15,
+    points: 80,
+    refusalOption: 'Beber 2 goles',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-en-1',
+    type: 'eu_nunca',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Eu nunca fiquei com alguém do mesmo sexo só pela curiosidade ou no meio de uma festa.',
+    points: 35,
+    refusalOption: 'Beber 1 gole',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-en-2',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 3,
+    text: 'Eu nunca fui a uma casa de swing, festa liberal ou participei de uma troca de casais.',
+    points: 50,
+    refusalOption: 'Beber 1 shot',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-en-3',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 3,
+    text: 'Eu nunca participei de um ménage (MMF ou MFF) ou suruba com mais de 3 pessoas.',
+    points: 60,
+    refusalOption: 'Beber 2 goles',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-g-1',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 3,
+    text: 'Modo Liberal: Pessoa A e Pessoa B devem trocar de par com outras duas pessoas da roda para uma rodada de carícias no pescoço por 20s (se consensual).',
+    timeSeconds: 20,
+    points: 110,
+    refusalOption: 'Beber shot duplo',
+    isLiberalOrLgbt: true
   }
 ];
 
@@ -1437,6 +1720,22 @@ export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [
     text: 'Quem tem mais chance de fazer sexo em um lugar público ou arriscado sem medo de ser pego?',
     penalty: 'Escolher um lugar da aba Lugares para marcar como meta',
     points: 50
+  },
+  {
+    id: 'mp-k-4',
+    mode: 'kama',
+    text: 'Quem é mais provável de propor ir a uma casa de swing ou marcar um ménage ainda este ano?',
+    penalty: 'Contar com quem da roda ou qual perfil toparia',
+    points: 60,
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'mp-k-5',
+    mode: 'esquenta',
+    text: 'Quem tem mais cara de curtir ficar só olhando (voyeur) ou gravar o momento com outra pessoa?',
+    penalty: 'Beber 1 gole e revelar uma fantasia liberal',
+    points: 50,
+    isLiberalOrLgbt: true
   }
 ];
 
@@ -1547,6 +1846,24 @@ export const INITIAL_PREFERE: PrefereCard[] = [
     optionB: 'Rapidinha eletrizante em um lugar proibido ou arriscado',
     penalty: 'Minoria bebe 2 goles!',
     points: 50
+  },
+  {
+    id: 'pf-k-3',
+    mode: 'kama',
+    optionA: 'Ménage Feminino (MFF) com duas mulheres e um homem',
+    optionB: 'Ménage Masculino (MMF) com dois homens e uma mulher',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 60,
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'pf-k-4',
+    mode: 'kama',
+    optionA: 'Troca de casais (Swing) no mesmo quarto assistindo tudo',
+    optionB: 'Suruba / festa liberal com várias pessoas sem rótulos',
+    penalty: 'Minoria paga prenda!',
+    points: 60,
+    isLiberalOrLgbt: true
   }
 ];
 

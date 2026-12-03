@@ -6,28 +6,34 @@ import confetti from 'canvas-confetti';
 interface EuNuncaViewProps {
   challenges: Challenge[];
   gameMode: GameMode;
+  hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
 }
 
 export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   challenges,
   gameMode,
+  hideLgbt = false,
   onAddScore
 }) => {
   // Filtra as afirmações de Eu Nunca para o modo selecionado
-  const rawList = challenges.filter((c) => c.mode === gameMode && c.type === 'eu_nunca');
+  const rawList = challenges.filter(
+    (c) => c.mode === gameMode && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
+  );
 
   const [deck, setDeck] = useState<Challenge[]>(() => {
     return [...rawList].sort(() => Math.random() - 0.5);
   });
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Atualiza deck quando o modo de jogo mudar
+  // Atualiza deck quando o modo de jogo ou filtro mudar
   useEffect(() => {
-    const filtered = challenges.filter((c) => c.mode === gameMode && c.type === 'eu_nunca');
+    const filtered = challenges.filter(
+      (c) => c.mode === gameMode && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
+    );
     setDeck([...filtered].sort(() => Math.random() - 0.5));
     setCurrentIndex(0);
-  }, [gameMode, challenges]);
+  }, [gameMode, challenges, hideLgbt]);
 
   const currentItem = deck[currentIndex % (deck.length || 1)] || rawList[0];
 

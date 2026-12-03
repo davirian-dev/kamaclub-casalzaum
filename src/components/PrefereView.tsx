@@ -6,17 +6,19 @@ import confetti from 'canvas-confetti';
 interface PrefereViewProps {
   cards: PrefereCard[];
   gameMode: GameMode;
+  hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
 }
 
 export const PrefereView: React.FC<PrefereViewProps> = ({
   cards,
   gameMode,
+  hideLgbt = false,
   onAddScore
 }) => {
   const getFiltered = (mode: GameMode) => {
-    const byMode = cards.filter((c) => c.mode === mode);
-    return byMode.length > 0 ? byMode : cards;
+    const byMode = cards.filter((c) => c.mode === mode && !(hideLgbt && c.isLiberalOrLgbt));
+    return byMode.length > 0 ? byMode : cards.filter((c) => !(hideLgbt && c.isLiberalOrLgbt));
   };
 
   const [deck, setDeck] = useState<PrefereCard[]>(() =>
@@ -31,7 +33,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
     setCurrentIndex(0);
     setVotesA(0);
     setVotesB(0);
-  }, [gameMode, cards]);
+  }, [gameMode, cards, hideLgbt]);
 
   const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
   const totalVotes = votesA + votesB;

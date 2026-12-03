@@ -476,6 +476,7 @@ export const App: React.FC = () => {
               challenges={[...INITIAL_CHALLENGES, ...customChallenges]}
               participants={participants}
               gameMode={gameMode}
+              hideLgbt={hideLgbt}
               onAddScore={handleAddScore}
               onUseCoringa={handleUseCoringa}
               score={score}

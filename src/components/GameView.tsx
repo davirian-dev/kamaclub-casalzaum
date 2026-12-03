@@ -15,6 +15,7 @@ interface GameViewProps {
   challenges: Challenge[];
   participants: Participant[];
   gameMode: GameMode;
+  hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
   onUseCoringa: () => boolean; // retorna true se conseguiu usar
   score: number;
@@ -30,6 +31,7 @@ export const GameView: React.FC<GameViewProps> = ({
   challenges,
   participants,
   gameMode,
+  hideLgbt = false,
   onAddScore,
   onUseCoringa,
   score,
@@ -74,6 +76,7 @@ export const GameView: React.FC<GameViewProps> = ({
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
   const baseChallenges = challenges.filter((c) => {
     if (c.mode !== gameMode) return false;
+    if (hideLgbt && c.isLiberalOrLgbt) return false;
     if (selectedSubGame === 'eu_nunca') {
       return c.type === 'eu_nunca';
     }
@@ -414,6 +417,7 @@ export const GameView: React.FC<GameViewProps> = ({
           participants={participants}
           challenges={challenges}
           gameMode={gameMode}
+          hideLgbt={hideLgbt}
           onAddScore={onAddScore}
           onGoToSetup={onGoToSetup}
         />
@@ -424,6 +428,7 @@ export const GameView: React.FC<GameViewProps> = ({
         <EuNuncaView
           challenges={challenges}
           gameMode={gameMode}
+          hideLgbt={hideLgbt}
           onAddScore={onAddScore}
         />
       )}
@@ -433,6 +438,7 @@ export const GameView: React.FC<GameViewProps> = ({
         <MaisProvavelView
           cards={INITIAL_MAIS_PROVAVEL}
           gameMode={gameMode}
+          hideLgbt={hideLgbt}
           participants={participants}
           onAddScore={onAddScore}
         />
@@ -443,6 +449,7 @@ export const GameView: React.FC<GameViewProps> = ({
         <PrefereView
           cards={INITIAL_PREFERE}
           gameMode={gameMode}
+          hideLgbt={hideLgbt}
           onAddScore={onAddScore}
         />
       )}

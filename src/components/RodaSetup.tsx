@@ -56,13 +56,20 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
 
   const handleAddParticipant = () => {
     if (!newName.trim()) return;
+    const effectiveGender: GenderIdentity = hideLgbt
+      ? newGender.includes('homem')
+        ? 'homem_cis'
+        : 'mulher_cis'
+      : newGender;
+    const effectiveOrientation: SexualOrientation = hideLgbt ? 'hetero' : newOrientation;
+
     const newP: Participant = {
       id: 'p-' + Date.now(),
       name: newName.trim(),
-      gender: newGender,
-      orientation: newOrientation,
+      gender: effectiveGender,
+      orientation: effectiveOrientation,
       role: newRole,
-      interactsWithAll: newInteractsWithAll
+      interactsWithAll: hideLgbt ? false : newInteractsWithAll
     };
     onUpdateParticipants([...participants, newP]);
     setNewName('');
@@ -237,30 +244,39 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
             <div>
               <label className="block text-[10px] font-bold text-[#5C2B1D] mb-0.5">Identidade:</label>
               <select
-                value={newGender}
+                value={hideLgbt ? (newGender.includes('homem') ? 'homem_cis' : 'mulher_cis') : newGender}
                 onChange={(e) => setNewGender(e.target.value as GenderIdentity)}
                 className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg p-1 text-[11px] text-[#2E0B12]"
               >
                 <option value="homem_cis">Homem Cis</option>
                 <option value="mulher_cis">Mulher Cis</option>
-                <option value="homem_trans">Homem Trans</option>
-                <option value="mulher_trans">Mulher Trans</option>
-                <option value="nao_binario">Não-binário</option>
+                {!hideLgbt && (
+                  <>
+                    <option value="homem_trans">Homem Trans</option>
+                    <option value="mulher_trans">Mulher Trans</option>
+                    <option value="nao_binario">Não-binário</option>
+                  </>
+                )}
               </select>
             </div>
 
             <div>
               <label className="block text-[10px] font-bold text-[#5C2B1D] mb-0.5">Orientação:</label>
               <select
-                value={newOrientation}
+                value={hideLgbt ? 'hetero' : newOrientation}
                 onChange={(e) => setNewOrientation(e.target.value as SexualOrientation)}
-                className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg p-1 text-[11px] text-[#2E0B12]"
+                disabled={hideLgbt}
+                className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg p-1 text-[11px] text-[#2E0B12] disabled:opacity-75"
               >
                 <option value="hetero">Hétero</option>
-                <option value="bi_pan">Bi / Pan</option>
-                <option value="gay">Gay</option>
-                <option value="lesbica">Lésbica</option>
-                <option value="flexivel">Flexível / Sem Rótulo</option>
+                {!hideLgbt && (
+                  <>
+                    <option value="bi_pan">Bi / Pan</option>
+                    <option value="gay">Gay</option>
+                    <option value="lesbica">Lésbica</option>
+                    <option value="flexivel">Flexível / Sem Rótulo</option>
+                  </>
+                )}
               </select>
             </div>
           </div>
@@ -287,18 +303,20 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
             </div>
           )}
 
-          <div className="flex items-center gap-2 pt-1">
-            <input
-              type="checkbox"
-              id="interactsAll"
-              checked={newInteractsWithAll}
-              onChange={(e) => setNewInteractsWithAll(e.target.checked)}
-              className="accent-[#8A0E26] w-4 h-4 rounded cursor-pointer"
-            />
-            <label htmlFor="interactsAll" className="text-[11px] text-[#421913] cursor-pointer">
-              Interage livremente com qualquer gênero na roda
-            </label>
-          </div>
+          {!hideLgbt && (
+            <div className="flex items-center gap-2 pt-1">
+              <input
+                type="checkbox"
+                id="interactsAll"
+                checked={newInteractsWithAll}
+                onChange={(e) => setNewInteractsWithAll(e.target.checked)}
+                className="accent-[#8A0E26] w-4 h-4 rounded cursor-pointer"
+              />
+              <label htmlFor="interactsAll" className="text-[11px] text-[#421913] cursor-pointer">
+                Interage livremente com qualquer gênero na roda
+              </label>
+            </div>
+          )}
 
           <button
             onClick={handleAddParticipant}

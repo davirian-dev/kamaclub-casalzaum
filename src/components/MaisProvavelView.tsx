@@ -6,6 +6,7 @@ import confetti from 'canvas-confetti';
 interface MaisProvavelViewProps {
   cards: MostLikelyCard[];
   gameMode: GameMode;
+  hideLgbt?: boolean;
   participants: Participant[];
   onAddScore: (pts: number) => void;
 }
@@ -13,12 +14,13 @@ interface MaisProvavelViewProps {
 export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   cards,
   gameMode,
+  hideLgbt = false,
   participants,
   onAddScore
 }) => {
   const getFiltered = (mode: GameMode) => {
-    const byMode = cards.filter((c) => c.mode === mode);
-    return byMode.length > 0 ? byMode : cards;
+    const byMode = cards.filter((c) => c.mode === mode && !(hideLgbt && c.isLiberalOrLgbt));
+    return byMode.length > 0 ? byMode : cards.filter((c) => !(hideLgbt && c.isLiberalOrLgbt));
   };
 
   const [deck, setDeck] = useState<MostLikelyCard[]>(() =>
@@ -32,7 +34,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
     setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
     setCurrentIndex(0);
     setLastWinner(null);
-  }, [gameMode, cards]);
+  }, [gameMode, cards, hideLgbt]);
 
   const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
 

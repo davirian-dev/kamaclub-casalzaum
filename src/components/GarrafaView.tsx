@@ -8,6 +8,7 @@ interface GarrafaViewProps {
   participants: Participant[];
   challenges: Challenge[];
   gameMode: GameMode;
+  hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
   onGoToSetup?: () => void;
 }
@@ -16,6 +17,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   participants: initialParticipants,
   challenges,
   gameMode,
+  hideLgbt = false,
   onAddScore,
   onGoToSetup
 }) => {
@@ -129,7 +131,10 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
 
       // Pega desafios do tipo garrafa ou desafio correspondente ao modo
       const bottleChallenges = challenges.filter(
-        (c) => c.mode === gameMode && (c.type === 'garrafa' || c.type === 'desafio')
+        (c) =>
+          c.mode === gameMode &&
+          (c.type === 'garrafa' || c.type === 'desafio') &&
+          !(hideLgbt && c.isLiberalOrLgbt)
       );
       const chosen =
         bottleChallenges[Math.floor(Math.random() * bottleChallenges.length)] ||
