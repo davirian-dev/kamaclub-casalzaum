@@ -317,7 +317,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
             );
           })}
 
-          {/* Garrafa Giratória no Centro */}
+          {/* Garrafa de Champanhe Modelada em SVG Realista */}
           <div
             onClick={handleSpinBottle}
             style={{
@@ -326,20 +326,141 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                 ? 'transform 2.8s cubic-bezier(0.12, 0.9, 0.22, 1)'
                 : 'none'
             }}
-            className="w-10 h-32 cursor-pointer flex flex-col items-center justify-center z-10 filter drop-shadow-xl select-none"
+            className="w-16 h-40 cursor-pointer flex items-center justify-center z-10 select-none hover:scale-105 active:scale-95 transition-transform"
             title="Clique para Girar a Garrafa"
           >
-            {/* Gargalo (Ponta Superior que aponta para quem recebe) */}
-            <div className="w-3.5 h-8 bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-600 rounded-t-md border border-amber-200 flex items-center justify-center">
-              <div className="w-1 h-3 bg-red-600 rounded-full" />
-            </div>
-            {/* Corpo da Garrafa (Base que aponta para quem faz) */}
-            <div className="w-9 h-24 bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-700 rounded-b-2xl border-2 border-amber-300 shadow-inner flex flex-col items-center justify-center relative">
-              <span className="text-[8px] font-cinzel font-bold text-black rotate-90 tracking-widest">
+            <svg
+              viewBox="0 0 80 200"
+              className="w-full h-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.75)]"
+              aria-label="Garrafa Giratória Kama"
+            >
+              <defs>
+                {/* Vidro escuro de champanhe/vinho com reflexo */}
+                <linearGradient id="bottleGlass" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#0A1F14" />
+                  <stop offset="22%" stopColor="#19442D" />
+                  <stop offset="42%" stopColor="#0E2B1C" />
+                  <stop offset="78%" stopColor="#07170F" />
+                  <stop offset="100%" stopColor="#1B3E2B" />
+                </linearGradient>
+                {/* Cápsula dourada do gargalo */}
+                <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#8A6212" />
+                  <stop offset="30%" stopColor="#FFDF78" />
+                  <stop offset="55%" stopColor="#D4AF37" />
+                  <stop offset="85%" stopColor="#8C6211" />
+                  <stop offset="100%" stopColor="#F5D061" />
+                </linearGradient>
+                {/* Rótulo pergaminho dourado */}
+                <linearGradient id="labelParchment" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#FFF5D6" />
+                  <stop offset="50%" stopColor="#EAD29E" />
+                  <stop offset="100%" stopColor="#C9A24B" />
+                </linearGradient>
+                {/* Reflexo especular do vidro */}
+                <linearGradient id="glassShine" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.65" />
+                  <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.05" />
+                </linearGradient>
+              </defs>
+
+              {/* Rolha / Topo Carmesim Indicador do Gargalo */}
+              <rect x="33" y="4" width="14" height="8" rx="3" fill="#A31230" stroke="#FFDF78" strokeWidth="1" />
+              <ellipse cx="40" cy="6" rx="5.5" ry="1.8" fill="#FFDF78" opacity="0.85" />
+
+              {/* Gargalo com Folha Dourada */}
+              <path
+                d="M33 11 L47 11 L49 52 L31 52 Z"
+                fill="url(#goldFoil)"
+                stroke="#6E4B0A"
+                strokeWidth="0.8"
+              />
+              {/* Anel de Pescoço */}
+              <rect x="30.5" y="49" width="19" height="4.5" rx="2" fill="#8A0E26" stroke="#FFDF78" strokeWidth="0.9" />
+
+              {/* Corpo da Garrafa (Ombros suaves + cilindro + base grossa) */}
+              <path
+                d="M31 53 C30 66 17 75 17 95 L17 182 C17 190 22 195 30 195 L50 195 C58 195 63 190 63 182 L63 95 C63 75 50 66 49 53 Z"
+                fill="url(#bottleGlass)"
+                stroke="#D4AF37"
+                strokeOpacity="0.55"
+                strokeWidth="1.2"
+              />
+
+              {/* Base de Vidro Espessa (Punt) */}
+              <path
+                d="M20 183 C20 190 25 193 40 193 C55 193 60 190 60 183 C54 187 26 187 20 183 Z"
+                fill="#050F0A"
+                opacity="0.8"
+              />
+
+              {/* Reflexo de Luz Esquerdo (Efeito 3D de vidro real) */}
+              <path
+                d="M23 94 C23 80 32 71 34 57 L36.5 57 C34.5 72 26.5 81 26.5 95 L26.5 178 C26.5 181 24 182 23 178 Z"
+                fill="url(#glassShine)"
+              />
+              {/* Brilho Fino na Borda Direita */}
+              <path
+                d="M58 96 L58 176"
+                stroke="#FFFFFF"
+                strokeOpacity="0.18"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+
+              {/* Rótulo Central de Luxo KAMA */}
+              <rect
+                x="21"
+                y="102"
+                width="38"
+                height="56"
+                rx="6"
+                fill="url(#labelParchment)"
+                stroke="#8A0E26"
+                strokeWidth="1.6"
+              />
+              <rect
+                x="23.5"
+                y="104.5"
+                width="33"
+                height="51"
+                rx="4"
+                fill="none"
+                stroke="#8A6212"
+                strokeWidth="0.7"
+              />
+              {/* Coroa minimalista no rótulo */}
+              <path
+                d="M34 115 L36.5 110 L40 113.5 L43.5 110 L46 115 Z"
+                fill="#8A0E26"
+              />
+              <text
+                x="40"
+                y="131"
+                textAnchor="middle"
+                fill="#2E0B12"
+                fontSize="10.5"
+                fontWeight="bold"
+                fontFamily="Georgia, serif"
+                letterSpacing="1.2"
+              >
                 KAMA
-              </span>
-              <div className="absolute bottom-1 w-5 h-1 bg-amber-900/50 rounded-full" />
-            </div>
+              </text>
+              <line x1="28" y1="136" x2="52" y2="136" stroke="#8A0E26" strokeWidth="0.8" />
+              <text
+                x="40"
+                y="147"
+                textAnchor="middle"
+                fill="#5C2B1D"
+                fontSize="6.5"
+                fontWeight="bold"
+                fontFamily="sans-serif"
+                letterSpacing="1"
+              >
+                +18 VIP
+              </text>
+            </svg>
           </div>
         </div>
 
