@@ -49,6 +49,17 @@
   }
 }
 
+@keyframes diceShake {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-4deg) scale(1.03); }
+  50% { transform: rotate(4deg) scale(0.98); }
+  75% { transform: rotate(-2deg) scale(1.02); }
+}
+
+.animate-dice-shake {
+  animation: diceShake 0.22s ease-in-out infinite;
+}
+
 /* Moldura dourada ornamentada */
 .border-gold-ornament {
   border: 1px solid rgba(212, 175, 55, 0.5);

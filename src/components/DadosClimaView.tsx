@@ -79,8 +79,17 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   const [dadoAcao, setDadoAcao] = useState(acoes[0]);
   const [dadoRitmo, setDadoRitmo] = useState(ritmos[0]);
   const [dadoLocal, setDadoLocal] = useState(locais[0]);
+  const [activePair, setActivePair] = useState<[string, string] | null>(null);
   const [isRolling, setIsRolling] = useState(false);
   const [hasRolled, setHasRolled] = useState(false);
+
+  const pickPair = (): [string, string] | null => {
+    if (participants.length < 2) return null;
+    const firstIdx = Math.floor(Math.random() * participants.length);
+    const others = participants.filter((_, i) => i !== firstIdx);
+    const second = others[Math.floor(Math.random() * others.length)];
+    return [participants[firstIdx].name, second.name];
+  };
 
   const rollDices = () => {
     if (isRolling) return;
@@ -95,6 +104,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
 
       if (count > 10) {
         clearInterval(interval);
+        setActivePair(pickPair());
         setIsRolling(false);
         setHasRolled(true);
         confetti({
@@ -135,40 +145,46 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
         Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
       </p>
 
-      {/* Grid com os 3 Dados */}
+      {activePair && (
+        <div className="bg-[#1C0307] border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-xs text-[#F6EAD2] flex items-center justify-center gap-2 shadow-inner">
+          <span className="font-cinzel font-bold text-[#FFDF78]">{activePair[0]}</span>
+          <span className="text-[#D4AF37] text-[10px]">➔</span>
+          <span className="font-cinzel font-bold text-[#FFDF78]">{activePair[1]}</span>
+        </div>
+      )}
+
+      {/* Grid com os 3 Dados 3D */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3">
-        {/* Dado 1: Ação */}
-        <div className="bg-[#1C0307] p-3 rounded-2xl border-2 border-[#D4AF37]/50 shadow-md flex flex-col justify-between min-h-[90px]">
-          <span className="text-[10px] text-[#D4AF37] font-cinzel font-bold uppercase tracking-wider block">
-            🎲 1. AÇÃO
-          </span>
-          <span className={`text-xs sm:text-sm font-bold my-auto ${isRolling ? 'text-amber-400 animate-pulse' : 'text-[#FFDF78]'}`}>
-            {dadoAcao}
-          </span>
-          <span className="text-[9px] text-[#F6EAD2]/50">O que fazer</span>
-        </div>
+        {[
+          { label: '1. AÇÃO', value: dadoAcao, sub: 'O que fazer', accent: 'from-[#2A040C] to-[#140104]' },
+          { label: '2. RITMO', value: dadoRitmo, sub: 'Como conduzir', accent: 'from-[#310610] to-[#160105]' },
+          { label: '3. AMBIENTE', value: dadoLocal, sub: 'Onde realizar', accent: 'from-[#28040B] to-[#120104]' }
+        ].map((die) => (
+          <div
+            key={die.label}
+            className={`relative bg-gradient-to-b ${die.accent} p-3.5 rounded-2xl border-2 border-[#D4AF37]/65 shadow-[inset_0_1px_0_rgba(255,223,120,0.25),0_10px_20px_rgba(0,0,0,0.45)] flex flex-col justify-between min-h-[104px] transition ${
+              isRolling ? 'animate-dice-shake border-[#FFDF78]' : ''
+            }`}
+          >
+            {/* Pontos de dado dourados nos cantos */}
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute top-2 left-2" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute top-2 right-2" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute bottom-2 left-2" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute bottom-2 right-2" />
 
-        {/* Dado 2: Ritmo */}
-        <div className="bg-[#1C0307] p-3 rounded-2xl border-2 border-[#D4AF37]/50 shadow-md flex flex-col justify-between min-h-[90px]">
-          <span className="text-[10px] text-[#D4AF37] font-cinzel font-bold uppercase tracking-wider block">
-            🎲 2. RITMO / ESTILO
-          </span>
-          <span className={`text-xs sm:text-sm font-bold my-auto ${isRolling ? 'text-amber-400 animate-pulse' : 'text-[#FFDF78]'}`}>
-            {dadoRitmo}
-          </span>
-          <span className="text-[9px] text-[#F6EAD2]/50">Como conduzir</span>
-        </div>
-
-        {/* Dado 3: Local */}
-        <div className="bg-[#1C0307] p-3 rounded-2xl border-2 border-[#D4AF37]/50 shadow-md flex flex-col justify-between min-h-[90px]">
-          <span className="text-[10px] text-[#D4AF37] font-cinzel font-bold uppercase tracking-wider block">
-            🎲 3. AMBIENTE
-          </span>
-          <span className={`text-xs sm:text-sm font-bold my-auto ${isRolling ? 'text-amber-400 animate-pulse' : 'text-[#FFDF78]'}`}>
-            {dadoLocal}
-          </span>
-          <span className="text-[9px] text-[#F6EAD2]/50">Onde realizar</span>
-        </div>
+            <span className="text-[10px] text-[#D4AF37] font-cinzel font-bold uppercase tracking-wider block">
+              {die.label}
+            </span>
+            <span
+              className={`text-xs sm:text-sm font-serif font-bold my-auto py-1 leading-snug ${
+                isRolling ? 'text-amber-300' : 'text-[#FFF4D6]'
+              }`}
+            >
+              {die.value}
+            </span>
+            <span className="text-[9px] text-[#F6EAD2]/55 font-sans">{die.sub}</span>
+          </div>
+        ))}
       </div>
 
       {/* Botões de Ação */}

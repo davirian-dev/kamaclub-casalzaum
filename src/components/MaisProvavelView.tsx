@@ -141,7 +141,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
                 <button
                   key={p.id}
                   onClick={() => handleSelectMostVoted(p)}
-                  className="py-2.5 px-3 rounded-xl bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] font-bold text-xs shadow transition flex items-center justify-between gap-1"
+                  className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#8A0E26] to-[#A61432] hover:brightness-110 text-[#FFDF78] border border-[#D4AF37]/45 font-cinzel font-bold text-xs shadow-md transition flex items-center justify-between gap-1"
                 >
                   <span className="truncate">{p.name}</span>
                   {(voteTally[p.id] || 0) > 0 && (

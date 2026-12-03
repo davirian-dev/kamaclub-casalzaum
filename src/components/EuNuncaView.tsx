@@ -100,8 +100,8 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
           Roda do Eu Nunca • Quem já fez, bebe!
         </div>
 
-        {/* Ilustração Temática */}
-        <div className="w-20 h-20 mx-auto my-3 rounded-full border-2 border-[#D4AF37]/70 bg-[#180206] flex items-center justify-center text-4xl shadow-inner">
+        {/* Medalhão Temático */}
+        <div className="w-20 h-20 mx-auto my-3 rounded-full border-2 border-[#D4AF37] bg-[radial-gradient(circle_at_center,_#3A0611_0%,_#150104_100%)] flex items-center justify-center text-4xl shadow-[0_0_24px_rgba(212,175,55,0.28)]">
           🥂
         </div>
 

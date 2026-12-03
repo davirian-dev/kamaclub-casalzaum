@@ -135,8 +135,12 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
               )}
             </button>
 
-            <div className="text-center font-cinzel text-[11px] font-bold text-[#8A0E26]">
-              — OU —
+            <div className="flex items-center justify-center my-1">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/60 to-transparent" />
+              <span className="mx-3 w-8 h-8 rounded-full bg-[#1C0307] border border-[#D4AF37] text-[#FFDF78] font-cinzel text-[10px] font-bold flex items-center justify-center shadow">
+                OU
+              </span>
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#D4AF37]/60 to-transparent" />
             </div>
 
             {/* Opção B */}
