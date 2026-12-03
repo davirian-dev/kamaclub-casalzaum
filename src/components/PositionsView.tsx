@@ -206,11 +206,11 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
           </div>
 
           {/* Ilustração em Destaque */}
-          <div className="w-full h-56 rounded-xl border border-[#D4AF37]/50 overflow-hidden bg-[#180206] relative shadow-inner">
+          <div className="w-full h-64 rounded-xl border border-[#D4AF37]/50 overflow-hidden bg-[#150104] relative shadow-inner flex items-center justify-center p-2">
             <img
               src={selectedPosition.illustrationUrl}
               alt={selectedPosition.title}
-              className={`w-full h-full object-cover transition ${isLocked ? 'blur-md opacity-40' : 'hover:scale-105'}`}
+              className={`w-full h-full object-contain transition ${isLocked ? 'blur-md opacity-40' : ''}`}
             />
             {isLocked && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 p-4 text-center">
@@ -555,11 +555,11 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
               className="card-pergaminho p-3 border border-[#D4AF37]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]"
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#D4AF37]/40 bg-black/40 flex-shrink-0">
+                <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#D4AF37]/40 bg-[#150104] flex-shrink-0 p-0.5">
                   <img
                     src={pos.illustrationUrl}
                     alt={pos.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div>
