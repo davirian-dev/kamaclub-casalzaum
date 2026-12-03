@@ -746,7 +746,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage Feminino • Oral & Penetração',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-queen.webp',
+    illustrationUrl: '/assets/art/art-menage-twin-crown.webp',
     description: 'Enquanto uma parceira assume a montada ou recebe penetração, a outra foca em beijos, seios e estímulo oral sincronizado.',
     instructions: [
       'Quem recebe ou penetra deita-se no centro da cama com apoio de travesseiros.',
@@ -1198,7 +1198,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Alongamento • Profundidade',
     rating: 4,
-    illustrationUrl: '/assets/art/art-prone-pillow.webp',
+    illustrationUrl: '/assets/art/art-swan-arch.webp',
     description: 'Quem recebe deita de bruços apoiando o peito em travesseiros e arqueia a lombar como um cisne.',
     instructions: [
       'Coloque dois travesseiros sob o abdômen/peito de quem recebe, de bruços.',
@@ -1633,7 +1633,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Lésbica / Sáfica • Fricção & Olhar',
     rating: 5,
-    illustrationUrl: '/assets/art/art-intertwined.webp',
+    illustrationUrl: '/assets/art/art-saphic-seated-embrace.webp',
     description: 'Sentadas frente a frente com pernas entrelaçadas e quadril colado, permitindo fricção rítmica profunda e beijos constantes.',
     instructions: [
       'Sentem-se frente a frente com uma perna dobrada por baixo e outra por cima da coxa da parceira.',
@@ -1900,7 +1900,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ménage • Conforto & Carícias',
     rating: 5,
-    illustrationUrl: '/assets/art/art-menage-lying.webp',
+    illustrationUrl: '/assets/art/art-menage-side-spoon.webp',
     description: 'Três pessoas deitadas de lado: quem fica no centro recebe beijos/oral pela frente e penetração/carícias por trás ao mesmo tempo.',
     instructions: [
       'A pessoa do centro deita de lado confortavelmente.',
@@ -2215,7 +2215,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Lateral Suave',
     rating: 4,
-    illustrationUrl: '/assets/art/art-side-facing.webp',
+    illustrationUrl: '/assets/art/art-phoenix-rise.webp',
     description: 'Variante antiga de lado onde ambos se apoiam parcialmente nos cotovelos mantendo olhar fixo e mãos livres.',
     instructions: [
       'Deitem de lado frente a frente com as pernas entrelaçadas.',
@@ -2263,7 +2263,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Amplitude',
     rating: 5,
-    illustrationUrl: '/assets/art/art-harp-leg.webp',
+    illustrationUrl: '/assets/art/art-fan-stretch.webp',
     description: 'Quem recebe apoia os pés abertos na parede ou cabeceira da cama enquanto o ativo entra por cima em ângulo amplo.',
     instructions: [
       'Deitem com os pés voltados para a parede ou cabeceira firme.',
@@ -2407,7 +2407,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Chão / Tapete',
     focus: 'Profissional • Contato Total',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneeling-hug.webp',
+    illustrationUrl: '/assets/art/art-panther-embrace.webp',
     description: 'Ambos ficam de joelhos frente a frente abraçados, movendo o quadril em ritmo curto e intenso.',
     instructions: [
       'Ajoelhem-se frente a frente sobre um tapete macio ou cama.',
@@ -2551,7 +2551,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Sofá',
     focus: 'Oral Profundo • Ângulo Reto',
     rating: 5,
-    illustrationUrl: '/assets/art/art-oral-lying.webp',
+    illustrationUrl: '/assets/art/art-waterfall-sofa.webp',
     description: 'Quem faz o oral deita de costas no sofá deixando a cabeça apoiada para trás na borda, alinhando a garganta em linha reta.',
     instructions: [
       'Quem faz o oral deita-se no sofá com o pescoço suavemente reclinado na borda.',
