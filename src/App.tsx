@@ -558,12 +558,12 @@ export const App: React.FC = () => {
                   </a>
 
                   <a
-                    href="https://casalzaumofcvip.vercel.app"
+                    href="https://casalzaumofc.vercel.app/links"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-2.5 bg-gradient-to-r from-amber-600 to-yellow-500 text-black rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow"
                   >
-                    <Sparkles className="w-3.5 h-3.5" /> Área VIP & Conteúdos Sem Censura
+                    <Heart className="w-3.5 h-3.5" /> Nossas Redes Sociais Oficiais
                   </a>
 
                   <div className="pt-4 flex items-center justify-center gap-4 text-[11px] text-[#5C2B1D]/80">
