@@ -57,6 +57,8 @@ export const GameView: React.FC<GameViewProps> = ({
   const [isRevealPending, setIsRevealPending] = useState(false);
   const [isSafePauseActive, setIsSafePauseActive] = useState(false);
   const spinIntervalRef = useRef<number | null>(null);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const [shuffledOrder, setShuffledOrder] = useState<string[]>([]);
 
   useEffect(() => {
     return () => {
@@ -96,7 +98,45 @@ export const GameView: React.FC<GameViewProps> = ({
 
   const availableChallenges =
     levelFilteredChallenges.length > 0 ? levelFilteredChallenges : baseChallenges;
-  const currentChallenge = availableChallenges[currentIdx % (availableChallenges.length || 1)] || challenges[0];
+
+  // Embaralha sem repetir cartas até esgotar o baralho do filtro atual
+  const availableKey = availableChallenges.map((c) => c.id).join(',');
+  useEffect(() => {
+    const ids = availableChallenges.map((c) => c.id);
+    const unseen = ids.filter((id) => !seenIdsRef.current.has(id));
+    const pool = unseen.length > 0 ? unseen : ids;
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    setShuffledOrder(shuffled);
+    setCurrentIdx(0);
+  }, [availableKey]);
+
+  const activeId = shuffledOrder[currentIdx % (shuffledOrder.length || 1)];
+  const currentChallenge =
+    availableChallenges.find((c) => c.id === activeId) ||
+    availableChallenges[0] ||
+    challenges[0];
+
+  const markCurrentSeenAndAdvance = () => {
+    if (currentChallenge?.id) {
+      seenIdsRef.current.add(currentChallenge.id);
+    }
+    setCurrentIdx((prev) => {
+      const next = prev + 1;
+      if (shuffledOrder.length > 0 && next >= shuffledOrder.length) {
+        // Reembaralha evitando repetir imediatamente a última carta
+        const ids = availableChallenges.map((c) => c.id);
+        ids.forEach((id) => seenIdsRef.current.delete(id));
+        const nextPool = ids.length > 1 ? ids.filter((id) => id !== currentChallenge?.id) : ids;
+        const reshuffled = [...nextPool].sort(() => Math.random() - 0.5);
+        if (ids.length > 1 && currentChallenge?.id) {
+          reshuffled.push(currentChallenge.id);
+        }
+        setShuffledOrder(reshuffled);
+        return 0;
+      }
+      return next;
+    });
+  };
 
   // Sorteia quem faz e quem recebe com animação de roleta de nomes
   const spinTurn = () => {
@@ -215,7 +255,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
-    setCurrentIdx((prev) => prev + 1);
+    markCurrentSeenAndAdvance();
   };
 
   // Recusa / Beber / Pagar Prenda
@@ -223,14 +263,14 @@ export const GameView: React.FC<GameViewProps> = ({
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
-    setCurrentIdx((prev) => prev + 1);
+    markCurrentSeenAndAdvance();
   };
 
   // Trocar carta com Coringa
   const handleCoringa = () => {
     const success = onUseCoringa();
     if (success) {
-      setCurrentIdx((prev) => prev + 1);
+      markCurrentSeenAndAdvance();
     } else if (coringas <= 0) {
       onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
     } else {
@@ -272,7 +312,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
-    setCurrentIdx((prev) => prev + 1);
+    markCurrentSeenAndAdvance();
   };
 
   // Se não houver participantes cadastrados ou menos de 2 participantes, exibe tela de convite para cadastrar

@@ -3696,6 +3696,500 @@ export const INITIAL_CHALLENGES: Challenge[] = [
     points: 100,
     refusalOption: 'Beber 2 goles',
     isLiberalOrLgbt: true
+  },
+  // ==========================================
+  // EXPANSÃO MASSIVA — VERDADES (AMIGOS / ESQUENTA / KAMA)
+  // ==========================================
+  {
+    id: 'amg-v-x1',
+    type: 'verdade',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A, qual foi a maior vergonha que você já passou em um encontro?',
+    points: 20,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-v-x2',
+    type: 'verdade',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A, se tivesse que escolher alguém da roda para ficar preso em uma ilha deserta, quem seria e por quê?',
+    points: 20,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-v-x3',
+    type: 'verdade',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A, qual mensagem você já mandou por engano que quase acabou com sua reputação?',
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-v-x4',
+    type: 'verdade',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A, já fingiu que estava dormindo ou sem sinal só para fugir de alguém?',
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-v-x5',
+    type: 'verdade',
+    mode: 'amigos',
+    level: 3,
+    text: 'Pessoa A, qual foi o segredo mais engraçado que alguém desta roda já te contou?',
+    points: 30,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-v-x1',
+    type: 'verdade',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A, qual parte do corpo de Pessoa B mais chama sua atenção logo de cara?',
+    points: 35,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-v-x2',
+    type: 'verdade',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A, você prefere ser surpreendido(a) com um beijo roubado ou provocar até a pessoa perder o controle?',
+    points: 35,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-v-x3',
+    type: 'verdade',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A, qual foi o lugar mais inusitado onde você já ficou com alguém?',
+    points: 40,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-v-x4',
+    type: 'verdade',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A, o que Pessoa B faz ou veste que te deixa imediatamente com vontade?',
+    points: 45,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-v-x5',
+    type: 'verdade',
+    mode: 'esquenta',
+    level: 3,
+    text: 'Pessoa A, você já teve um sonho quente com alguém que está nesta sala? Conte um detalhe!',
+    points: 50,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-v-x1',
+    type: 'verdade',
+    mode: 'kama',
+    level: 1,
+    text: 'Pessoa A, qual preliminar você acha indispensável para chegar ao clímax mais intenso?',
+    points: 50,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'kama-v-x2',
+    type: 'verdade',
+    mode: 'kama',
+    level: 1,
+    text: 'Pessoa A, você gosta mais de comandar o ritmo (ativo/dominante) ou se entregar totalmente (passivo/submisso)?',
+    points: 50,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'kama-v-x3',
+    type: 'verdade',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, qual acessório erótico ou fetiche você tem vontade de testar com Pessoa B mas ainda não pediu?',
+    points: 60,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-v-x4',
+    type: 'verdade',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, você prefere sexo com luz acesa em frente ao espelho ou vendado(a) no escuro total?',
+    points: 60,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-v-x5',
+    type: 'verdade',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, descreva em detalhes a melhor transa da sua vida ou a fantasia que mais te excita hoje.',
+    points: 75,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-v-x6',
+    type: 'verdade',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, você já sentiu vontade de experimentar inversão de papéis, algemas ou dirty talk pesado com Pessoa B?',
+    points: 75,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'lib-v-x1',
+    type: 'verdade',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, em uma noite liberal, você preferiria ficar só observando (voyeur) ou participar de uma troca de casais?',
+    points: 70,
+    refusalOption: 'Beber 2 goles',
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'lib-v-x2',
+    type: 'verdade',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, qual experiência LGBTQIA+ ou grupal (ménage/suruba) você ainda quer riscar da sua lista?',
+    points: 80,
+    refusalOption: 'Beber 1 shot',
+    isLiberalOrLgbt: true
+  },
+  // ==========================================
+  // EXPANSÃO MASSIVA — DESAFIOS (AMIGOS / ESQUENTA / KAMA)
+  // ==========================================
+  {
+    id: 'amg-d-x1',
+    type: 'desafio',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A, imite o jeito de andar ou falar de Pessoa B por 15 segundos sem rir!',
+    timeSeconds: 15,
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-d-x2',
+    type: 'desafio',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A, faça um elogio dramático de novela mexicana olhando fundo nos olhos de Pessoa B.',
+    timeSeconds: 20,
+    points: 25,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-d-x3',
+    type: 'desafio',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A, deixe Pessoa B escolher uma música para você dançar 20 segundos no meio da sala.',
+    timeSeconds: 20,
+    points: 30,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-d-x4',
+    type: 'desafio',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A, faça uma massagem rápida de 30 segundos nos ombros de Pessoa B.',
+    timeSeconds: 30,
+    points: 30,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'amg-d-x5',
+    type: 'desafio',
+    mode: 'amigos',
+    level: 3,
+    text: 'Pessoa A, troque uma peça de acessório ou casaco com Pessoa B até o fim da próxima rodada.',
+    points: 35,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-d-x1',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A, passe a ponta dos dedos lentamente pelo pescoço e nuca de Pessoa B por 20 segundos.',
+    timeSeconds: 20,
+    points: 45,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-d-x2',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A, dê 3 beijos demorados começando pelo ombro até chegar perto da orelha de Pessoa B.',
+    timeSeconds: 25,
+    points: 50,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-d-x3',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A, sente no colo de Pessoa B (ou puxe Pessoa B para seu colo) e troquem um beijo de cinema por 15 segundos.',
+    timeSeconds: 15,
+    points: 60,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-d-x4',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A, sussurre no ouvido de Pessoa B exatamente o que gostaria de fazer quando ficarem a sós.',
+    timeSeconds: 20,
+    points: 55,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-d-x5',
+    type: 'desafio',
+    mode: 'esquenta',
+    level: 3,
+    text: 'Pessoa A, faça uma dança sensual de 30 segundos para Pessoa B sem deixar Pessoa B usar as mãos.',
+    timeSeconds: 30,
+    points: 70,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-d-x1',
+    type: 'desafio',
+    mode: 'kama',
+    level: 1,
+    text: 'Pessoa A, vende os olhos de Pessoa B (ou peça para fechar) e dê beijos surpresa em 4 lugares diferentes do corpo.',
+    timeSeconds: 30,
+    points: 70,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-d-x2',
+    type: 'desafio',
+    mode: 'kama',
+    level: 1,
+    text: 'Pessoa A, tire uma peça de roupa de Pessoa B usando apenas uma mão (ou os dentes na alça/botão).',
+    timeSeconds: 25,
+    points: 75,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'kama-d-x3',
+    type: 'desafio',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, faça uma massagem provocante nas coxas internas de Pessoa B por 40 segundos sem tocar no centro.',
+    timeSeconds: 40,
+    points: 85,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-d-x4',
+    type: 'desafio',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A, segure os pulsos de Pessoa B acima da cabeça e dê um beijo intenso com pegada firme por 25 segundos.',
+    timeSeconds: 25,
+    points: 90,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-d-x5',
+    type: 'desafio',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, use um cubo de gelo (ou sopro quente) percorrendo do pescoço até a cintura de Pessoa B seguido de beijos.',
+    timeSeconds: 45,
+    points: 100,
+    refusalOption: 'Beber shot duplo'
+  },
+  {
+    id: 'kama-d-x6',
+    type: 'desafio',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A, assuma o comando total por 1 minuto: dê 3 ordens ousadas (consensuais) que Pessoa B deve cumprir agora.',
+    timeSeconds: 60,
+    points: 110,
+    refusalOption: 'Beber shot duplo'
+  },
+  // ==========================================
+  // EXPANSÃO MASSIVA — GARRAFA (AMIGOS / ESQUENTA / KAMA)
+  // ==========================================
+  {
+    id: 'amg-g-x1',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 1,
+    text: 'Pessoa A deve fazer uma pergunta indiscreta para Pessoa B — se Pessoa B recusar responder, bebe 2 goles!',
+    points: 30,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'amg-g-x2',
+    type: 'garrafa',
+    mode: 'amigos',
+    level: 2,
+    text: 'Pessoa A e Pessoa B devem encarar um ao outro por 20 segundos sem piscar nem rir; quem perder bebe!',
+    timeSeconds: 20,
+    points: 30,
+    refusalOption: 'Beber 1 gole'
+  },
+  {
+    id: 'esq-g-x1',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Pessoa A deve dar um beijo demorado no pescoço de Pessoa B por 15 segundos.',
+    timeSeconds: 15,
+    points: 50,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-g-x2',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Pessoa A deve escolher uma música e dançar colado(a) com Pessoa B por 25 segundos.',
+    timeSeconds: 25,
+    points: 55,
+    refusalOption: 'Beber 2 goles'
+  },
+  {
+    id: 'esq-g-x3',
+    type: 'garrafa',
+    mode: 'esquenta',
+    level: 3,
+    text: 'Pessoa A deve dar um beijo de língua em Pessoa B (ou selinho triplo se preferirem) sob contagem de 10 segundos.',
+    timeSeconds: 10,
+    points: 65,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-g-x1',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 2,
+    text: 'Pessoa A deve escolher um fetiche da aba Fetiches e provocar Pessoa B simulando o clima por 30 segundos.',
+    timeSeconds: 30,
+    points: 90,
+    refusalOption: 'Beber 1 shot'
+  },
+  {
+    id: 'kama-g-x2',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A deve dar um tapa leve consentido seguido de um beijo intenso em Pessoa B.',
+    timeSeconds: 20,
+    points: 100,
+    refusalOption: 'Beber shot duplo'
+  },
+  {
+    id: 'kama-g-x3',
+    type: 'garrafa',
+    mode: 'kama',
+    level: 3,
+    text: 'Pessoa A e Pessoa B têm 2 minutos a sós no cômodo ao lado (ou 40s de provocação livre na frente da roda).',
+    timeSeconds: 40,
+    points: 120,
+    refusalOption: 'Beber shot duplo'
+  },
+  // ==========================================
+  // EXPANSÃO MASSIVA — EU NUNCA (AMIGOS / ESQUENTA / KAMA)
+  // ==========================================
+  {
+    id: 'amg-en-x1',
+    type: 'eu_nunca',
+    mode: 'amigos',
+    level: 1,
+    text: 'Eu nunca mandei mensagem para ex depois de beber demais.',
+    points: 20
+  },
+  {
+    id: 'amg-en-x2',
+    type: 'eu_nunca',
+    mode: 'amigos',
+    level: 1,
+    text: 'Eu nunca stalkeei alguém por horas e curti uma foto antiga sem querer.',
+    points: 20
+  },
+  {
+    id: 'amg-en-x3',
+    type: 'eu_nunca',
+    mode: 'amigos',
+    level: 2,
+    text: 'Eu nunca saí de um encontro inventando uma desculpa falsa de emergência.',
+    points: 25
+  },
+  {
+    id: 'esq-en-x1',
+    type: 'eu_nunca',
+    mode: 'esquenta',
+    level: 1,
+    text: 'Eu nunca fiquei com alguém no primeiro encontro em menos de 1 hora.',
+    points: 30
+  },
+  {
+    id: 'esq-en-x2',
+    type: 'eu_nunca',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Eu nunca mandei ou recebi um nude durante o horário de trabalho ou aula.',
+    points: 35
+  },
+  {
+    id: 'esq-en-x3',
+    type: 'eu_nunca',
+    mode: 'esquenta',
+    level: 2,
+    text: 'Eu nunca dei um beijo escondido em uma festa onde tinha gente conhecida por perto.',
+    points: 35
+  },
+  {
+    id: 'kama-en-x1',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 2,
+    text: 'Eu nunca usei algemas, venda nos olhos ou brinquedo erótico na cama.',
+    points: 45
+  },
+  {
+    id: 'kama-en-x2',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 2,
+    text: 'Eu nunca gravei um vídeo ou tirei foto íntima durante o sexo.',
+    points: 50
+  },
+  {
+    id: 'kama-en-x3',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 3,
+    text: 'Eu nunca transei em um lugar público ou semi-público correndo risco real de ser flagrado(a).',
+    points: 55
+  },
+  {
+    id: 'kama-en-x4',
+    type: 'eu_nunca',
+    mode: 'kama',
+    level: 3,
+    text: 'Eu nunca fiz sexo no carro, na praia ou no chuveiro de um motel temático.',
+    points: 50
   }
 ];
 
@@ -4012,6 +4506,77 @@ export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [
     penalty: 'Beber 1 gole e revelar uma fantasia liberal',
     points: 50,
     isLiberalOrLgbt: true
+  },
+  {
+    id: 'mp-a-x1',
+    mode: 'amigos',
+    text: 'Quem é mais provável de esquecer o nome da pessoa no meio do encontro?',
+    penalty: 'Beber 1 gole',
+    points: 20
+  },
+  {
+    id: 'mp-a-x2',
+    mode: 'amigos',
+    text: 'Quem é mais provável de se apaixonar em 48 horas?',
+    penalty: 'Beber 1 gole',
+    points: 20
+  },
+  {
+    id: 'mp-a-x3',
+    mode: 'amigos',
+    text: 'Quem é mais provável de sumir da festa sem avisar ninguém?',
+    penalty: 'Beber 1 gole',
+    points: 20
+  },
+  {
+    id: 'mp-e-x1',
+    mode: 'esquenta',
+    text: 'Quem é mais provável de mandar uma mensagem picante no meio do dia só para provocar?',
+    penalty: 'Beber 1 gole e dar um elogio ousado a alguém da roda',
+    points: 35
+  },
+  {
+    id: 'mp-e-x2',
+    mode: 'esquenta',
+    text: 'Quem é mais provável de puxar alguém para o canto escuro da festa?',
+    penalty: 'Beber 2 goles',
+    points: 35
+  },
+  {
+    id: 'mp-e-x3',
+    mode: 'esquenta',
+    text: 'Quem tem o beijo mais perigoso da roda?',
+    penalty: 'Escolher alguém para receber um beijo no pescoço (ou beber 2 goles)',
+    points: 40
+  },
+  {
+    id: 'mp-k-x1',
+    mode: 'kama',
+    text: 'Quem é mais provável de propor usar algemas, venda ou vela quente hoje?',
+    penalty: 'Beber 2 goles ou revelar seu fetiche nº 1',
+    points: 55
+  },
+  {
+    id: 'mp-k-x2',
+    mode: 'kama',
+    text: 'Quem é mais provável de aguentar 3 rodadas seguidas na mesma noite sem cansar?',
+    penalty: 'Beber 1 shot',
+    points: 55
+  },
+  {
+    id: 'mp-k-x3',
+    mode: 'kama',
+    text: 'Quem é mais provável de fazer dirty talk no ouvido até o par perder a fala?',
+    penalty: 'Sussurrar uma frase ousada no ouvido de alguém da roda',
+    points: 60
+  },
+  {
+    id: 'mp-k-x4',
+    mode: 'kama',
+    text: 'Quem é mais provável de topar uma festa liberal, troca de casais ou suruba sem pensar duas vezes?',
+    penalty: 'Beber 1 shot e contar qual seria seu limite',
+    points: 65,
+    isLiberalOrLgbt: true
   }
 ];
 
@@ -4139,6 +4704,79 @@ export const INITIAL_PREFERE: PrefereCard[] = [
     optionB: 'Suruba / festa liberal com várias pessoas sem rótulos',
     penalty: 'Minoria paga prenda!',
     points: 60,
+    isLiberalOrLgbt: true
+  },
+  {
+    id: 'pf-a-x1',
+    mode: 'amigos',
+    optionA: 'Viajar de graça o ano inteiro sem internet',
+    optionB: 'Ganhar um jantar de luxo toda semana na sua cidade',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-x2',
+    mode: 'amigos',
+    optionA: 'Descobrir o que todo mundo pensa de você',
+    optionB: 'Nunca mais passar vergonha em público',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-e-x1',
+    mode: 'esquenta',
+    optionA: 'Receber uma massagem erótica de 30 minutos com óleo quente',
+    optionB: 'Fazer um striptease privado com a música que você escolher',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 35
+  },
+  {
+    id: 'pf-e-x2',
+    mode: 'esquenta',
+    optionA: 'Encontro surpresa em um motel temático com jacuzzi',
+    optionB: 'Noite romântica em uma praia deserta sob as estrelas',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 35
+  },
+  {
+    id: 'pf-e-x3',
+    mode: 'esquenta',
+    optionA: 'Trocar mensagens picantes o dia inteiro antes de se ver',
+    optionB: 'Chegar sem avisar e partir direto para o beijo na porta',
+    penalty: 'Minoria bebe 1 gole!',
+    points: 35
+  },
+  {
+    id: 'pf-k-x1',
+    mode: 'kama',
+    optionA: 'Ficar vendado(a) e algemado(a) recebendo tudo de surpresa',
+    optionB: 'Ter o controle total comandando cada movimento do par',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 55
+  },
+  {
+    id: 'pf-k-x2',
+    mode: 'kama',
+    optionA: 'Sexo oral demorado até chegar lá',
+    optionB: 'Penetração intensa em frente ao espelho grande',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 55
+  },
+  {
+    id: 'pf-k-x3',
+    mode: 'kama',
+    optionA: 'Experimentar vela quente (wax play) e tapas ritmados',
+    optionB: 'Experimentar roleplay completo de desconhecidos no hotel',
+    penalty: 'Minoria paga prenda!',
+    points: 60
+  },
+  {
+    id: 'pf-k-x4',
+    mode: 'kama',
+    optionA: 'Assistir ao seu par em cena quente (voyeur/cuckold)',
+    optionB: 'Ser o centro das atenções em um ménage sincronizado',
+    penalty: 'Minoria bebe 1 shot!',
+    points: 65,
     isLiberalOrLgbt: true
   }
 ];
