@@ -918,6 +918,79 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Pergunte o que dá mais prazer no momento e valorize cada reação.',
     passiveTip: 'Guie as mãos do par exatamente para onde quer sentir mais pressão.',
     versatileTip: 'Funciona perfeitamente para qualquer identidade de gênero e orientação.',
+    roleFocus: 'versatil',
+    isVip: false
+  },
+  {
+    id: 'pos-42',
+    title: 'Comando do Ativo (Domínio & Ritmo)',
+    subtitle: 'Posição desenhada para quem conduz com pegada e profundidade',
+    category: 'profundidade',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Papel Ativo • Condução & Controle',
+    rating: 5,
+    illustrationUrl: '/assets/pos-dominador.webp',
+    description: 'O parceiro(a) ativo assume ângulo elevado apoiado nos joelhos na borda da cama ou colchão, segurando a cintura para ditar cada estocada.',
+    instructions: [
+      'Quem recebe deita-se de costas com o quadril na beirada da cama e pernas apoiadas nos ombros ou cintura do ativo.',
+      'O ativo posiciona-se em pé ou ajoelhado com base firme, segurando quadris ou coxas.',
+      'Alterne entre movimentos curtos de provocação e investidas profundas conforme a reação do par.'
+    ],
+    comfortTip: 'Use um travesseiro sob a lombar de quem está deitado para alinhar a pelve sem esforço.',
+    activeTip: 'Mantenha a postura ereta e use as mãos para guiar o ritmo e o contato visual.',
+    passiveTip: 'Relaxe os ombros na cama e abrace as pernas para intensificar a sensação.',
+    versatileTip: 'Depois de alguns minutos, invertam a borda da cama para alternar quem comanda.',
+    roleFocus: 'ativo',
+    isVip: false
+  },
+  {
+    id: 'pos-43',
+    title: 'Entrega do Passivo (Controle Receptor)',
+    subtitle: 'Quem recebe dita ângulo, pressão e velocidade do prazer',
+    category: 'controle',
+    complexity: 'Iniciante',
+    intensity: 'Alta',
+    location: 'Cama',
+    focus: 'Papel Passivo • Prazer & Ritmo Próprio',
+    rating: 5,
+    illustrationUrl: '/assets/pos-vaqueira.webp',
+    description: 'Ideal para o papel passivo assumir o protagonismo sem pressa, escolhendo exatamente o ângulo de maior prazer.',
+    instructions: [
+      'O ativo deita-se relaxado com as mãos livres para acariciar coxas, seios/peito e glúteos.',
+      'O passivo senta-se por cima de frente ou de costas, apoiando as mãos no peito ou joelhos do par.',
+      'Movimentos circulares e de sobe-e-desce permitem atingir o ponto exato de prazer.'
+    ],
+    comfortTip: 'Lubrificação extra reduz atrito e aumenta muito a sensibilidade para quem está por cima.',
+    activeTip: 'Deixe quem está por cima ditar a velocidade e acompanhe segurando a cintura com firmeza.',
+    passiveTip: 'Incline o tronco levemente para frente ou para trás até encontrar o ponto ideal.',
+    versatileTip: 'Excelente para aquecer antes de trocar quem está por cima.',
+    roleFocus: 'passivo',
+    isVip: false
+  },
+  {
+    id: 'pos-44',
+    title: 'Ciclo Versátil 360° (Troca Contínua)',
+    subtitle: 'Fluxo fluido onde ambos são ativo e passivo na mesma sessão',
+    category: 'lgbtqia',
+    complexity: 'Intermediário',
+    intensity: 'Intensa',
+    location: 'Cama',
+    focus: 'Papel Versátil • Troca & Reciprocidade',
+    rating: 5,
+    illustrationUrl: '/assets/pos-69.webp',
+    description: 'Sequência contínua que começa no 69 sincronizado e evolui para alternância de quem penetra/estimula e quem recebe.',
+    instructions: [
+      'Iniciem no 69 lateral para que ambos recebam e deem prazer oral ao mesmo tempo.',
+      'Ao sinal combinado, girem para a posição de lado (Conchinha) com um assumindo o papel ativo.',
+      'Após alguns minutos, invertam a direção na cama sem quebrar o ritmo para o outro assumir.'
+    ],
+    comfortTip: 'Mantenham preservativos e lubrificante ao alcance das mãos para trocas rápidas e seguras.',
+    activeTip: 'Valorize o momento em que estiver conduzindo com beijos na nuca e ritmo firme.',
+    passiveTip: 'Aproveite a transição para relaxar e receber todo o estímulo sem pressa.',
+    versatileTip: 'A essência desta posição é celebrar os dois papéis com a mesma entrega.',
+    roleFocus: 'versatil',
     isVip: false
   }
 ];

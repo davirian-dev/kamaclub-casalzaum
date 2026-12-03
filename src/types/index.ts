@@ -32,6 +32,7 @@ export interface Position {
   activeTip?: string;
   passiveTip?: string;
   versatileTip?: string;
+  roleFocus?: IntimateRole;
   isVip?: boolean;
 }
 

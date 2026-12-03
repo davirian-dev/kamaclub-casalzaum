@@ -36,6 +36,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [activeRoleView, setActiveRoleView] = useState<'ativo' | 'passivo' | 'versatil'>('ativo');
   const [selectedCategory, setSelectedCategory] = useState<string>('todas');
   const [selectedComplexity, setSelectedComplexity] = useState<string>('todas');
+  const [selectedRole, setSelectedRole] = useState<'todos' | 'ativo' | 'passivo' | 'versatil'>('todos');
 
   // Sliders de preferência (Intimidade, Complexidade)
   const [intimidade, setIntimidade] = useState(5);
@@ -56,6 +57,13 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     Acrobático: 5
   };
 
+  const inferRoleFocus = (p: Position): 'ativo' | 'passivo' | 'versatil' => {
+    if (p.roleFocus) return p.roleFocus;
+    if (p.category === 'controle') return 'passivo';
+    if (p.category === 'profundidade' || p.category === 'acrobaticas') return 'ativo';
+    return 'versatil';
+  };
+
   // Filtra posições
   let filtered = positions;
   if (hideLgbt) {
@@ -68,6 +76,10 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
   if (selectedComplexity !== 'todas') {
     filtered = filtered.filter((p) => p.complexity === selectedComplexity);
+  }
+
+  if (selectedRole !== 'todos') {
+    filtered = filtered.filter((p) => inferRoleFocus(p) === selectedRole);
   }
 
   if (showSliders) {
@@ -375,6 +387,35 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             }`}
           >
             {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Filtro por Papel: Ativo / Passivo / Versátil */}
+      <div className="grid grid-cols-4 gap-1 bg-[#1A0206] p-1 rounded-xl border border-[#D4AF37]/30 text-[10px] font-cinzel">
+        {(
+          [
+            { id: 'todos', label: 'Todos Papéis' },
+            { id: 'ativo', label: '🔵 Ativo' },
+            { id: 'passivo', label: '🟢 Passivo' },
+            { id: 'versatil', label: '🔄 Versátil' }
+          ] as const
+        ).map((roleItem) => (
+          <button
+            key={roleItem.id}
+            onClick={() => {
+              setSelectedRole(roleItem.id);
+              if (roleItem.id !== 'todos') {
+                setActiveRoleView(roleItem.id);
+              }
+            }}
+            className={`py-1.5 px-1 rounded-lg transition text-center ${
+              selectedRole === roleItem.id
+                ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
+                : 'text-[#F6EAD2]/75 hover:text-white'
+            }`}
+          >
+            {roleItem.label}
           </button>
         ))}
       </div>
