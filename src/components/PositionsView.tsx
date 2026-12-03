@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Position } from '../types';
-import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar } from 'lucide-react';
+import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface PositionsViewProps {
   positions: Position[];
@@ -44,6 +44,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [complexidade, setComplexidade] = useState(5);
   const [forca, setForca] = useState(5);
   const [showSliders, setShowSliders] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const intensityRank: Record<Position['intensity'], number> = {
     Leve: 1,
@@ -112,6 +113,46 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     filtered = filtered.filter((p) => doneIds.includes(p.id));
   }
 
+  const visibleCatalog = hideLgbt
+    ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
+    : positions;
+
+  const navList =
+    selectedPosition && filtered.some((p) => p.id === selectedPosition.id)
+      ? filtered
+      : visibleCatalog;
+
+  const currentIndex = selectedPosition
+    ? navList.findIndex((p) => p.id === selectedPosition.id)
+    : -1;
+
+  const canNavigate = navList.length > 1 && currentIndex !== -1;
+
+  const handlePrevPosition = () => {
+    if (!canNavigate) return;
+    setSelectedPosition(navList[(currentIndex - 1 + navList.length) % navList.length]);
+  };
+
+  const handleNextPosition = () => {
+    if (!canNavigate) return;
+    setSelectedPosition(navList[(currentIndex + 1) % navList.length]);
+  };
+
+  useEffect(() => {
+    if (!selectedPosition || !canNavigate) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSelectedPosition(navList[(currentIndex - 1 + navList.length) % navList.length]);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setSelectedPosition(navList[(currentIndex + 1) % navList.length]);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPosition, canNavigate, currentIndex, navList]);
+
   const handleRandomPosition = () => {
     if (filtered.length === 0) return;
     const rand = filtered[Math.floor(Math.random() * filtered.length)];
@@ -119,13 +160,10 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   };
 
   const handlePositionOfToday = () => {
-    const pool = hideLgbt
-      ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
-      : positions;
-    if (pool.length === 0) return;
+    if (visibleCatalog.length === 0) return;
     const now = new Date();
     const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-    setSelectedPosition(pool[daySeed % pool.length]);
+    setSelectedPosition(visibleCatalog[daySeed % visibleCatalog.length]);
   };
 
   // Se o Modo Amigos (Leve) estiver ativado, bloqueia/oculta posições íntimas
@@ -170,12 +208,40 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
     return (
       <div className="space-y-4 pb-20">
-        <button
-          onClick={() => setSelectedPosition(null)}
-          className="flex items-center gap-1.5 text-xs text-[#D4AF37] hover:text-[#FFDF78] font-cinzel font-bold transition"
-        >
-          <ArrowLeft className="w-4 h-4" /> VOLTAR AO CATÁLOGO
-        </button>
+        <div className="flex items-center justify-between gap-2">
+          <button
+            onClick={() => setSelectedPosition(null)}
+            className="flex items-center gap-1.5 text-xs text-[#D4AF37] hover:text-[#FFDF78] font-cinzel font-bold transition"
+          >
+            <ArrowLeft className="w-4 h-4" /> VOLTAR AO CATÁLOGO
+          </button>
+
+          {canNavigate && (
+            <div className="flex items-center gap-1.5 bg-[#1A0206]/90 border border-[#D4AF37]/40 rounded-full px-1.5 py-1">
+              <button
+                type="button"
+                onClick={handlePrevPosition}
+                aria-label="Posição anterior"
+                title="Posição anterior"
+                className="w-7 h-7 rounded-full bg-[#2E060D] hover:bg-[#8A0E26] text-[#FFDF78] flex items-center justify-center transition active:scale-90"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <span className="text-[11px] font-cinzel font-bold text-[#F6EAD2] px-1 tabular-nums">
+                {currentIndex + 1} / {navList.length}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextPosition}
+                aria-label="Próxima posição"
+                title="Próxima posição"
+                className="w-7 h-7 rounded-full bg-[#2E060D] hover:bg-[#8A0E26] text-[#FFDF78] flex items-center justify-center transition active:scale-90"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+        </div>
 
         {/* Card Principal da Posição */}
         <div className="card-pergaminho p-4 sm:p-5 border-2 border-[#D4AF37]/60 space-y-3">
@@ -205,15 +271,50 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             </span>
           </div>
 
-          {/* Ilustração em Destaque */}
-          <div className="w-full h-64 rounded-xl border border-[#D4AF37]/50 overflow-hidden bg-[#150104] relative shadow-inner flex items-center justify-center p-2">
+          {/* Ilustração em Destaque com Navegação Lateral e Swipe */}
+          <div
+            className="w-full h-64 rounded-xl border border-[#D4AF37]/50 overflow-hidden bg-[#150104] relative shadow-inner flex items-center justify-center px-12 py-2 select-none"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0]?.clientX ?? null;
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null || !canNavigate) return;
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+              const delta = endX - touchStartX.current;
+              touchStartX.current = null;
+              if (delta > 45) handlePrevPosition();
+              else if (delta < -45) handleNextPosition();
+            }}
+          >
+            {canNavigate && (
+              <button
+                type="button"
+                onClick={handlePrevPosition}
+                aria-label="Posição anterior"
+                title="Posição anterior"
+                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1F0307]/85 hover:bg-[#8A0E26] border border-[#D4AF37]/70 text-[#FFDF78] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+            )}
             <img
               src={selectedPosition.illustrationUrl}
               alt={selectedPosition.title}
               className={`w-full h-full object-contain transition ${isLocked ? 'blur-md opacity-40' : ''}`}
             />
+            {canNavigate && (
+              <button
+                type="button"
+                onClick={handleNextPosition}
+                aria-label="Próxima posição"
+                title="Próxima posição"
+                className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1F0307]/85 hover:bg-[#8A0E26] border border-[#D4AF37]/70 text-[#FFDF78] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            )}
             {isLocked && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60 p-4 text-center">
+              <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 px-14 py-4 text-center">
                 <Lock className="w-8 h-8 text-yellow-400 mb-1" />
                 <span className="font-cinzel font-bold text-xs text-white">POSIÇÃO EXCLUSIVA VIP</span>
                 <button
@@ -337,9 +438,6 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   }
 
   // Lista do Catálogo com Filtros
-  const visibleCatalog = hideLgbt
-    ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
-    : positions;
   const doneCount = visibleCatalog.filter((p) => doneIds.includes(p.id)).length;
   const progressPct = visibleCatalog.length > 0 ? Math.round((doneCount / visibleCatalog.length) * 100) : 0;
 
@@ -559,7 +657,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
                   <img
                     src={pos.illustrationUrl}
                     alt={pos.title}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain brightness-125 contrast-125"
                   />
                 </div>
                 <div>
