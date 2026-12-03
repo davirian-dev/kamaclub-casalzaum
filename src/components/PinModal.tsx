@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lock, Unlock, KeyRound, X } from 'lucide-react';
 
 interface PinModalProps {
@@ -22,6 +22,15 @@ export const PinModal: React.FC<PinModalProps> = ({
   const [newPin, setNewPin] = useState('');
   const [isConfiguring, setIsConfiguring] = useState(!currentPin);
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setIsConfiguring(!currentPin);
+      setEnteredPin('');
+      setNewPin('');
+      setErrorMsg('');
+    }
+  }, [isOpen, currentPin]);
 
   if (!isOpen) return null;
 

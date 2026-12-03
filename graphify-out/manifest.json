@@ -1,0 +1,146 @@
+{
+  "package.json": {
+    "mtime": 1795437286.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "51b218d725c7792dfaf308d412a6f8e9",
+    "semantic_hash": "51b218d725c7792dfaf308d412a6f8e9"
+  },
+  "public/manifest.json": {
+    "mtime": 1795412588.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "8389e4b540d8a7b6008d6980315cd44f",
+    "semantic_hash": "8389e4b540d8a7b6008d6980315cd44f"
+  },
+  "src/App.tsx": {
+    "mtime": 1795437446.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "00f2cb5949d5588e180a2896e135a262",
+    "semantic_hash": "00f2cb5949d5588e180a2896e135a262"
+  },
+  "src/components/BottomNav.tsx": {
+    "mtime": 1795434500.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "92a347edf8a43e93f8947a9c73229472",
+    "semantic_hash": "92a347edf8a43e93f8947a9c73229472"
+  },
+  "src/components/ClubeVipModal.tsx": {
+    "mtime": 1795413010.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "ac1f652a508f3d8f1093c6fef1b07983",
+    "semantic_hash": "ac1f652a508f3d8f1093c6fef1b07983"
+  },
+  "src/components/ConquistasModal.tsx": {
+    "mtime": 1795436604.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "2d7ed22c4c5ae3dd32248b0c09fd519c",
+    "semantic_hash": "2d7ed22c4c5ae3dd32248b0c09fd519c"
+  },
+  "src/components/CriarPersonalizadoModal.tsx": {
+    "mtime": 1795436638.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "077aa874b02baa8ed409e621436602fc",
+    "semantic_hash": "077aa874b02baa8ed409e621436602fc"
+  },
+  "src/components/DadosClimaView.tsx": {
+    "mtime": 1795436576.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "74d400f1289ed89a65a8a23d759de8f9",
+    "semantic_hash": "74d400f1289ed89a65a8a23d759de8f9"
+  },
+  "src/components/EuNuncaView.tsx": {
+    "mtime": 1795437982.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "f118b6bf708eec1d0b66114f89047be9",
+    "semantic_hash": "f118b6bf708eec1d0b66114f89047be9"
+  },
+  "src/components/GameView.tsx": {
+    "mtime": 1795440406.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "6f829e245e2aa4f020c7372abf596dfc",
+    "semantic_hash": "6f829e245e2aa4f020c7372abf596dfc"
+  },
+  "src/components/GarrafaView.tsx": {
+    "mtime": 1795438290.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "20d42c29ae455361a2b4c3985781d5d9",
+    "semantic_hash": "20d42c29ae455361a2b4c3985781d5d9"
+  },
+  "src/components/Header.tsx": {
+    "mtime": 1795437144.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "11f59add18601cdcb8ad3c27b69e668d",
+    "semantic_hash": "11f59add18601cdcb8ad3c27b69e668d"
+  },
+  "src/components/LugaresIdeiasView.tsx": {
+    "mtime": 1795412980.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "1963cc5040a3a41565163e185fe9d865",
+    "semantic_hash": "1963cc5040a3a41565163e185fe9d865"
+  },
+  "src/components/PinModal.tsx": {
+    "mtime": 1795413036.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "7ebae823ee68f2e3782a61960cb5cb68",
+    "semantic_hash": "7ebae823ee68f2e3782a61960cb5cb68"
+  },
+  "src/components/PositionsView.tsx": {
+    "mtime": 1795436902.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "6e8a492f1cce63c9f309a4d28726cbdf",
+    "semantic_hash": "6e8a492f1cce63c9f309a4d28726cbdf"
+  },
+  "src/components/RodaSetup.tsx": {
+    "mtime": 1795434724.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "3b75b7aaf5557b723cdc0a0835fa661b",
+    "semantic_hash": "3b75b7aaf5557b723cdc0a0835fa661b"
+  },
+  "src/data/mockData.ts": {
+    "mtime": 1795437956.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "dea558464626f857f84cc1e3f7d8f269",
+    "semantic_hash": "dea558464626f857f84cc1e3f7d8f269"
+  },
+  "src/main.tsx": {
+    "mtime": 1795413098.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "616cc3a819dd55870952e6b1dfe19189",
+    "semantic_hash": "616cc3a819dd55870952e6b1dfe19189"
+  },
+  "src/types/index.ts": {
+    "mtime": 1795412678.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "81c146166c7abccb1374fb1925fcf7da",
+    "semantic_hash": "81c146166c7abccb1374fb1925fcf7da"
+  },
+  "src/utils/audio.ts": {
+    "mtime": 1795436550.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "4061d1c6f0186f884cbd272ed9e56ada",
+    "semantic_hash": "4061d1c6f0186f884cbd272ed9e56ada"
+  },
+  "tsconfig.json": {
+    "mtime": 1795412392.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "3b8acc8d8288d92dbef756afa78136b7",
+    "semantic_hash": "3b8acc8d8288d92dbef756afa78136b7"
+  },
+  "vercel.json": {
+    "mtime": 1795437350.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "9a6fbaf7d31938ff68499ee31bf0b6b6",
+    "semantic_hash": "9a6fbaf7d31938ff68499ee31bf0b6b6"
+  },
+  "vite.config.ts": {
+    "mtime": 1795412568.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "fdd059b4f0d252f88758e8abc98687aa",
+    "semantic_hash": "fdd059b4f0d252f88758e8abc98687aa"
+  },
+  "public/audio/sexy-lounge.mp3": {
+    "mtime": 1795436048.0,
+    "seen": 1795721415.5049582,
+    "ast_hash": "38e68bd45cd67467e0cf7668a44910b5",
+    "semantic_hash": "38e68bd45cd67467e0cf7668a44910b5"
+  }
+}

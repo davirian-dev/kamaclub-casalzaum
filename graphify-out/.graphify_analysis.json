@@ -1,0 +1,299 @@
+{
+  "communities": {
+    "0": [
+      "src_app",
+      "src_app_app",
+      "src_components_bottomnav",
+      "src_components_bottomnav_bottomnav",
+      "src_components_bottomnav_bottomnavprops",
+      "src_components_bottomnav_tabtype",
+      "src_components_clubevipmodal",
+      "src_components_clubevipmodal_clubevipmodal",
+      "src_components_clubevipmodal_clubevipmodalprops",
+      "src_components_conquistasmodal",
+      "src_components_conquistasmodal_conquistasmodal",
+      "src_components_conquistasmodal_conquistasmodalprops",
+      "src_components_criarpersonalizadomodal_criarpersonalizadomodal",
+      "src_components_header",
+      "src_components_header_header",
+      "src_components_header_headerprops",
+      "src_components_lugaresideiasview",
+      "src_components_lugaresideiasview_lugaresideiasview",
+      "src_components_lugaresideiasview_lugaresideiasviewprops",
+      "src_components_pinmodal",
+      "src_components_pinmodal_pinmodal",
+      "src_components_pinmodal_pinmodalprops",
+      "src_components_positionsview",
+      "src_components_positionsview_positionsview",
+      "src_components_positionsview_positionsviewprops",
+      "src_components_rodasetup_rodasetup",
+      "src_data_mockdata",
+      "src_data_mockdata_initial_challenges",
+      "src_data_mockdata_initial_ideas",
+      "src_data_mockdata_initial_places",
+      "src_data_mockdata_initial_positions",
+      "src_types_index_ideacard",
+      "src_types_index_placecategory",
+      "src_types_index_position"
+    ],
+    "1": [
+      "package",
+      "package_author",
+      "package_description",
+      "package_devdependencies",
+      "package_devdependencies_autoprefixer",
+      "package_devdependencies_postcss",
+      "package_devdependencies_tailwindcss",
+      "package_devdependencies_tailwindcss_vite",
+      "package_devdependencies_types_canvas_confetti",
+      "package_devdependencies_types_react",
+      "package_devdependencies_types_react_dom",
+      "package_devdependencies_typescript",
+      "package_devdependencies_vite",
+      "package_devdependencies_vitejs_plugin_react",
+      "package_keywords",
+      "package_license",
+      "package_main",
+      "package_name",
+      "package_type",
+      "package_version",
+      "ref_autoprefixer",
+      "ref_postcss",
+      "ref_tailwindcss",
+      "ref_tailwindcss_vite",
+      "ref_types_canvas_confetti",
+      "ref_types_react",
+      "ref_types_react_dom",
+      "ref_typescript",
+      "ref_vite",
+      "ref_vitejs_plugin_react",
+      "vite_config"
+    ],
+    "2": [
+      "ref_canvas_confetti",
+      "ref_lucide_react",
+      "ref_react",
+      "src_components_criarpersonalizadomodal",
+      "src_components_criarpersonalizadomodal_criarpersonalizadomodalprops",
+      "src_components_dadosclimaview",
+      "src_components_dadosclimaview_dadosclimaview",
+      "src_components_dadosclimaview_dadosclimaviewprops",
+      "src_components_eununcaview",
+      "src_components_eununcaview_eununcaview",
+      "src_components_eununcaview_eununcaviewprops",
+      "src_components_gameview",
+      "src_components_gameview_gameview",
+      "src_components_gameview_gameviewprops",
+      "src_components_gameview_getpronouns",
+      "src_components_gameview_injectnames",
+      "src_components_garrafaview",
+      "src_components_garrafaview_garrafaview",
+      "src_components_garrafaview_garrafaviewprops",
+      "src_components_rodasetup",
+      "src_components_rodasetup_gender_labels",
+      "src_components_rodasetup_orientation_labels",
+      "src_components_rodasetup_rodasetupprops",
+      "src_components_rodasetup_role_labels",
+      "src_types_index",
+      "src_types_index_challenge",
+      "src_types_index_gamemode",
+      "src_types_index_genderidentity",
+      "src_types_index_intimaterole",
+      "src_types_index_participant",
+      "src_types_index_sexualorientation"
+    ],
+    "3": [
+      "tsconfig",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_allowimportingtsextensions",
+      "tsconfig_compileroptions_isolatedmodules",
+      "tsconfig_compileroptions_jsx",
+      "tsconfig_compileroptions_lib",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_noemit",
+      "tsconfig_compileroptions_nofallthroughcasesinswitch",
+      "tsconfig_compileroptions_nounusedlocals",
+      "tsconfig_compileroptions_nounusedparameters",
+      "tsconfig_compileroptions_resolvejsonmodule",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target",
+      "tsconfig_compileroptions_usedefineforclassfields",
+      "tsconfig_include"
+    ],
+    "4": [
+      "src_utils_audio",
+      "src_utils_audio_audioplayer",
+      "src_utils_audio_sexyloungeaudioplayer",
+      "src_utils_audio_sexyloungeaudioplayer_constructor",
+      "src_utils_audio_sexyloungeaudioplayer_getisplaying",
+      "src_utils_audio_sexyloungeaudioplayer_initcontext",
+      "src_utils_audio_sexyloungeaudioplayer_playsensualchord",
+      "src_utils_audio_sexyloungeaudioplayer_playtimerchime",
+      "src_utils_audio_sexyloungeaudioplayer_setvolume",
+      "src_utils_audio_sexyloungeaudioplayer_start",
+      "src_utils_audio_sexyloungeaudioplayer_startsynthesizer",
+      "src_utils_audio_sexyloungeaudioplayer_stop",
+      "src_utils_audio_sexyloungeaudioplayer_toggle"
+    ],
+    "5": [
+      "public_manifest",
+      "public_manifest_background_color",
+      "public_manifest_description",
+      "public_manifest_display",
+      "public_manifest_icons",
+      "public_manifest_name",
+      "public_manifest_orientation",
+      "public_manifest_short_name",
+      "public_manifest_start_url",
+      "public_manifest_theme_color"
+    ],
+    "6": [
+      "package_dependencies",
+      "package_dependencies_canvas_confetti",
+      "package_dependencies_lucide_react",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "ref_react_dom",
+      "src_index",
+      "src_main"
+    ],
+    "7": [
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_preview",
+      "package_scripts_test"
+    ],
+    "8": [
+      "vercel",
+      "vercel_headers",
+      "vercel_rewrites"
+    ]
+  },
+  "cohesion": {
+    "0": 0.11051693404634581,
+    "1": 0.09032258064516129,
+    "2": 0.18064516129032257,
+    "3": 0.1111111111111111,
+    "4": 0.23076923076923078,
+    "5": 0.2,
+    "6": 0.25,
+    "7": 0.4,
+    "8": 0.6666666666666666
+  },
+  "gods": [
+    {
+      "id": "ref_react",
+      "label": "react",
+      "degree": 17
+    },
+    {
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
+      "degree": 16
+    },
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 16
+    },
+    {
+      "id": "src_types_index_gamemode",
+      "label": "GameMode",
+      "degree": 13
+    },
+    {
+      "id": "src_app_app",
+      "label": "App()",
+      "degree": 12
+    },
+    {
+      "id": "src_types_index_challenge",
+      "label": "Challenge",
+      "degree": 11
+    },
+    {
+      "id": "src_utils_audio_sexyloungeaudioplayer",
+      "label": "SexyLoungeAudioPlayer",
+      "degree": 11
+    },
+    {
+      "id": "src_types_index_participant",
+      "label": "Participant",
+      "degree": 10
+    },
+    {
+      "id": "src_components_gameview_gameview",
+      "label": "GameView()",
+      "degree": 7
+    },
+    {
+      "id": "src_types_index_position",
+      "label": "Position",
+      "degree": 7
+    }
+  ],
+  "surprises": [
+    {
+      "source": "App()",
+      "target": "GameView()",
+      "source_files": [
+        "src/App.tsx",
+        "src/components/GameView.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "CriarPersonalizadoModalProps",
+      "target": "Position",
+      "source_files": [
+        "src/components/CriarPersonalizadoModal.tsx",
+        "src/types/index.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "bridges separate communities"
+    },
+    {
+      "source": "PositionsViewProps",
+      "target": "Position",
+      "source_files": [
+        "src/components/PositionsView.tsx",
+        "src/types/index.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "peripheral node `PositionsViewProps` unexpectedly reaches hub `Position`"
+    },
+    {
+      "source": "App()",
+      "target": "BottomNav()",
+      "source_files": [
+        "src/App.tsx",
+        "src/components/BottomNav.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "App()",
+      "target": "ClubeVipModal()",
+      "source_files": [
+        "src/App.tsx",
+        "src/components/ClubeVipModal.tsx"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

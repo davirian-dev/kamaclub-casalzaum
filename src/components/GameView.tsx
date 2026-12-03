@@ -1,63 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Challenge, Participant, GameMode } from '../types';
 import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
 import { DadosClimaView } from './DadosClimaView';
 import { GarrafaView } from './GarrafaView';
 import { EuNuncaView } from './EuNuncaView';
+import { MaisProvavelView } from './MaisProvavelView';
+import { PrefereView } from './PrefereView';
+import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE } from '../data/mockData';
+import { injectNames } from '../utils/pronouns';
 import confetti from 'canvas-confetti';
-
-// Helper: retorna pronomes e artigos com base no gênero do participante
-function getPronouns(p: Participant | null) {
-  if (!p) return { possessivo: 'do seu par', reto: 'você', obliquo: 'o(a)', artigo: 'o(a)' };
-  const isMale = p.gender === 'homem_cis' || p.gender === 'homem_trans';
-  const isFemale = p.gender === 'mulher_cis' || p.gender === 'mulher_trans';
-  return {
-    possessivo: isMale ? 'dele' : isFemale ? 'dela' : 'do seu par',
-    reto: isMale ? 'ele' : isFemale ? 'ela' : 'elu',
-    obliquo: isMale ? 'o' : isFemale ? 'a' : 'elu',
-    artigo: isMale ? 'o' : isFemale ? 'a' : 'e',
-  };
-}
-
-// Injeta nomes e pronomes adaptativos com concordância rigorosa no texto do desafio
-function injectNames(
-  text: string,
-  author: Participant | null,
-  target: Participant | null
-): string {
-  const authorName = author?.name || 'Você';
-  const targetName = target?.name || 'Seu Par';
-  const tp = getPronouns(target);
-  const ap = getPronouns(author);
-
-  return text
-    // Substituição direta de placeholders de nomes
-    .replace(/Pessoa A/g, authorName)
-    .replace(/Pessoa B/g, targetName)
-    // Locuções prepositivas com pronome possessivo/oblíquo ligadas ao alvo
-    .replace(/\bno corpo dela\b/gi, `no corpo ${tp.possessivo}`)
-    .replace(/\bno corpo dele\b/gi, `no corpo ${tp.possessivo}`)
-    .replace(/\bno ouvido dela\b/gi, `no ouvido ${tp.possessivo}`)
-    .replace(/\bno ouvido dele\b/gi, `no ouvido ${tp.possessivo}`)
-    .replace(/\bna frente dela\b/gi, `na frente ${tp.possessivo}`)
-    .replace(/\bna frente dele\b/gi, `na frente ${tp.possessivo}`)
-    .replace(/\bcom ela com os olhos vendados\b/gi, `com ${targetName} com os olhos vendados`)
-    .replace(/\bcom ele com os olhos vendados\b/gi, `com ${targetName} com os olhos vendados`)
-    .replace(/\bcom ela\b/gi, `com ${targetName}`)
-    .replace(/\bcom ele\b/gi, `com ${targetName}`)
-    .replace(/\bpara ela\b/gi, `para ${targetName}`)
-    .replace(/\bpara ele\b/gi, `para ${targetName}`)
-    .replace(/\ba ela\b/gi, `a ${targetName}`)
-    .replace(/\ba ele\b/gi, `a ${targetName}`)
-    .replace(/\bsobre ela\b/gi, `sobre ${targetName}`)
-    .replace(/\bsobre ele\b/gi, `sobre ${targetName}`)
-    .replace(/\bdela\b/gi, tp.possessivo)
-    .replace(/\bdele\b/gi, tp.possessivo)
-    .replace(/\bdo seu par\b/gi, tp.possessivo)
-    .replace(/\bela\b/gi, targetName)
-    .replace(/\bele\b/gi, targetName);
-}
 
 interface GameViewProps {
   challenges: Challenge[];
@@ -67,6 +19,9 @@ interface GameViewProps {
   onUseCoringa: () => boolean; // retorna true se conseguiu usar
   score: number;
   coringas: number;
+  roundNumber?: number;
+  onChangeRound?: React.Dispatch<React.SetStateAction<number>>;
+  onNotify?: (msg: string) => void;
   onGoToSetup?: () => void;
   onResetGame?: () => void;
 }
@@ -79,6 +34,9 @@ export const GameView: React.FC<GameViewProps> = ({
   onUseCoringa,
   score,
   coringas,
+  roundNumber: externalRoundNumber,
+  onChangeRound,
+  onNotify,
   onGoToSetup,
   onResetGame
 }) => {
@@ -87,13 +45,24 @@ export const GameView: React.FC<GameViewProps> = ({
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [activeAuthor, setActiveAuthor] = useState<Participant | null>(null);
   const [activeTarget, setActiveTarget] = useState<Participant | null>(null);
-  const [selectedSubGame, setSelectedSubGame] = useState<'verdade_desafio' | 'garrafa' | 'eu_nunca' | 'dados_clima'>('verdade_desafio');
-  const [roundNumber, setRoundNumber] = useState(1);
+  const [selectedSubGame, setSelectedSubGame] = useState<'verdade_desafio' | 'garrafa' | 'eu_nunca' | 'dados_clima' | 'mais_provavel' | 'prefere'>('verdade_desafio');
+  const [internalRoundNumber, setInternalRoundNumber] = useState(1);
+  const roundNumber = externalRoundNumber ?? internalRoundNumber;
+  const setRoundNumber = onChangeRound ?? setInternalRoundNumber;
   const [selectedLevel, setSelectedLevel] = useState<number | 'todos'>('todos');
   const [isSpinningTurn, setIsSpinningTurn] = useState(false);
   const [chosenType, setChosenType] = useState<'verdade' | 'desafio' | null>(null);
   const [isRevealPending, setIsRevealPending] = useState(false);
   const [isSafePauseActive, setIsSafePauseActive] = useState(false);
+  const spinIntervalRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (spinIntervalRef.current) {
+        clearInterval(spinIntervalRef.current);
+      }
+    };
+  }, []);
 
   // Calcula o nível incremental automático baseado na rodada atual
   // Rodadas 1-3: Nível 1 (Aquecimento)
@@ -103,7 +72,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const effectiveLevel = selectedLevel === 'todos' ? autoLevel : selectedLevel;
 
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
-  const availableChallenges = challenges.filter((c) => {
+  const baseChallenges = challenges.filter((c) => {
     if (c.mode !== gameMode) return false;
     if (selectedSubGame === 'eu_nunca') {
       return c.type === 'eu_nunca';
@@ -114,9 +83,16 @@ export const GameView: React.FC<GameViewProps> = ({
     // No modo verdade_desafio:
     if (chosenType && c.type !== chosenType) return false;
     if (c.type !== 'verdade' && c.type !== 'desafio') return false;
-    if (selectedLevel !== 'todos' && c.level !== selectedLevel) return false;
     return true;
   });
+
+  const levelFilteredChallenges =
+    selectedSubGame === 'verdade_desafio'
+      ? baseChallenges.filter((c) => c.level === effectiveLevel)
+      : baseChallenges;
+
+  const availableChallenges =
+    levelFilteredChallenges.length > 0 ? levelFilteredChallenges : baseChallenges;
   const currentChallenge = availableChallenges[currentIdx % (availableChallenges.length || 1)] || challenges[0];
 
   // Sorteia quem faz e quem recebe com animação de roleta de nomes
@@ -126,8 +102,9 @@ export const GameView: React.FC<GameViewProps> = ({
     setChosenType(null); // Reseta a escolha para escolher Verdade ou Desafio
     setIsRevealPending(false);
 
+    if (spinIntervalRef.current) clearInterval(spinIntervalRef.current);
     let counter = 0;
-    const interval = setInterval(() => {
+    spinIntervalRef.current = window.setInterval(() => {
       const randomAuthor = participants[Math.floor(Math.random() * participants.length)];
       const otherTargets = participants.filter((p) => p.id !== randomAuthor.id);
       const randomTarget = otherTargets[Math.floor(Math.random() * otherTargets.length)] || randomAuthor;
@@ -136,7 +113,10 @@ export const GameView: React.FC<GameViewProps> = ({
       counter++;
 
       if (counter > 12) {
-        clearInterval(interval);
+        if (spinIntervalRef.current) {
+          clearInterval(spinIntervalRef.current);
+          spinIntervalRef.current = null;
+        }
         // Sorteio definitivo respeitando orientações
         sortParticipants();
         setIsSpinningTurn(false);
@@ -248,8 +228,10 @@ export const GameView: React.FC<GameViewProps> = ({
     const success = onUseCoringa();
     if (success) {
       setCurrentIdx((prev) => prev + 1);
+    } else if (coringas <= 0) {
+      onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
     } else {
-      alert('Você precisa de 20 pontos para usar um coringa e trocar de carta!');
+      onNotify?.('Você precisa de 20 pontos para usar um coringa e trocar de carta!');
     }
   };
 
@@ -323,8 +305,8 @@ export const GameView: React.FC<GameViewProps> = ({
 
   return (
     <div className="space-y-4 pb-20">
-      {/* Seletor Rápido de Jogos (4 Abas) */}
-      <div className="grid grid-cols-4 gap-1 p-1 bg-[#1A0206] border border-[#D4AF37]/40 rounded-2xl text-center">
+      {/* Seletor Rápido de Jogos (6 Abas) */}
+      <div className="grid grid-cols-3 gap-1 p-1 bg-[#1A0206] border border-[#D4AF37]/40 rounded-2xl text-center">
         <button
           onClick={() => { setSelectedSubGame('verdade_desafio'); setChosenType(null); }}
           className={`py-2 px-1 rounded-xl transition flex flex-col items-center justify-center ${
@@ -372,6 +354,30 @@ export const GameView: React.FC<GameViewProps> = ({
           <span className="text-sm">🎲</span>
           <span className="text-[9px] font-cinzel tracking-tight">Dados Clima</span>
         </button>
+
+        <button
+          onClick={() => { setSelectedSubGame('mais_provavel'); }}
+          className={`py-2 px-1 rounded-xl transition flex flex-col items-center justify-center ${
+            selectedSubGame === 'mais_provavel'
+              ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-md border border-[#D4AF37]/50'
+              : 'text-[#F6EAD2]/70 hover:text-white'
+          }`}
+        >
+          <span className="text-sm">👉</span>
+          <span className="text-[9px] font-cinzel tracking-tight">Mais Provável</span>
+        </button>
+
+        <button
+          onClick={() => { setSelectedSubGame('prefere'); }}
+          className={`py-2 px-1 rounded-xl transition flex flex-col items-center justify-center ${
+            selectedSubGame === 'prefere'
+              ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-md border border-[#D4AF37]/50'
+              : 'text-[#F6EAD2]/70 hover:text-white'
+          }`}
+        >
+          <span className="text-sm">⚖️</span>
+          <span className="text-[9px] font-cinzel tracking-tight">Prefere?</span>
+        </button>
       </div>
 
       {/* Botão de Ação Rápida: Nova Rodada / Limpar Jogadores */}
@@ -417,6 +423,25 @@ export const GameView: React.FC<GameViewProps> = ({
       {selectedSubGame === 'eu_nunca' && (
         <EuNuncaView
           challenges={challenges}
+          gameMode={gameMode}
+          onAddScore={onAddScore}
+        />
+      )}
+
+      {/* CASO 3.5: QUEM É MAIS PROVÁVEL */}
+      {selectedSubGame === 'mais_provavel' && (
+        <MaisProvavelView
+          cards={INITIAL_MAIS_PROVAVEL}
+          gameMode={gameMode}
+          participants={participants}
+          onAddScore={onAddScore}
+        />
+      )}
+
+      {/* CASO 3.6: O QUE VOCÊ PREFERE */}
+      {selectedSubGame === 'prefere' && (
+        <PrefereView
+          cards={INITIAL_PREFERE}
           gameMode={gameMode}
           onAddScore={onAddScore}
         />

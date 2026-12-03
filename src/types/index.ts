@@ -65,3 +65,37 @@ export interface IdeaCard {
   description: string;
   status: 'todas' | 'novas' | 'feitas';
 }
+
+export interface MostLikelyCard {
+  id: string;
+  mode: GameMode;
+  text: string;
+  penalty?: string;
+  points: number;
+}
+
+export interface PrefereCard {
+  id: string;
+  mode: GameMode;
+  optionA: string;
+  optionB: string;
+  penalty?: string;
+  points: number;
+}
+
+export type FetishStatus = 'none' | 'quero' | 'curiosidade' | 'feito' | 'passo';
+
+export type FetishCategory =
+  | 'Sensorial'
+  | 'Roleplay & Fantasias'
+  | 'Dominação Leve'
+  | 'Exibicionismo'
+  | 'Acessórios';
+
+export interface FetishItem {
+  id: string;
+  title: string;
+  category: FetishCategory;
+  description: string;
+  intensity: 'Leve' | 'Média' | 'Intensa';
+}

@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
 import { PlaceCategory, IdeaCard } from '../types';
 import { MapPin, CheckCircle2, Circle, Lightbulb, Plus, Check } from 'lucide-react';
+import { FetichesView } from './FetichesView';
 
 interface LugaresIdeiasViewProps {
   places: PlaceCategory[];
   ideas: IdeaCard[];
   onTogglePlaceItem: (catId: string, itemId: string) => void;
   onAddCustomIdea: (idea: IdeaCard) => void;
+  onAddScore?: (pts: number) => void;
 }
 
 export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   places,
   ideas,
   onTogglePlaceItem,
-  onAddCustomIdea
+  onAddCustomIdea,
+  onAddScore
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'lugares' | 'ideias' | 'criar'>('lugares');
+  const [activeSubTab, setActiveSubTab] = useState<'lugares' | 'ideias' | 'fetiches' | 'criar'>('lugares');
   const [newTitle, setNewTitle] = useState('');
   const [newCategory, setNewCategory] = useState<IdeaCard['category']>('Criativo');
   const [newDesc, setNewDesc] = useState('');
@@ -38,38 +41,53 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   return (
     <div className="space-y-4 pb-20">
       {/* Seletor de Sub-Abas */}
-      <div className="flex bg-[#1A0206] p-1 rounded-xl border border-[#D4AF37]/30">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 bg-[#1A0206] p-1 rounded-xl border border-[#D4AF37]/30">
         <button
           onClick={() => setActiveSubTab('lugares')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-cinzel transition ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-cinzel transition ${
             activeSubTab === 'lugares'
               ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
               : 'text-[#F6EAD2]/70'
           }`}
         >
-          📍 Desafio de Lugares
+          📍 Lugares
         </button>
         <button
           onClick={() => setActiveSubTab('ideias')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-cinzel transition ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-cinzel transition ${
             activeSubTab === 'ideias'
               ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
               : 'text-[#F6EAD2]/70'
           }`}
         >
-          💡 Ideias & Surpresas
+          💡 Ideias
+        </button>
+        <button
+          onClick={() => setActiveSubTab('fetiches')}
+          className={`py-1.5 px-2 rounded-lg text-xs font-cinzel transition ${
+            activeSubTab === 'fetiches'
+              ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
+              : 'text-[#F6EAD2]/70'
+          }`}
+        >
+          🔥 Fetiches
         </button>
         <button
           onClick={() => setActiveSubTab('criar')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-cinzel transition ${
+          className={`py-1.5 px-2 rounded-lg text-xs font-cinzel transition ${
             activeSubTab === 'criar'
               ? 'bg-[#8A0E26] text-[#FFDF78] font-bold shadow-sm'
               : 'text-[#F6EAD2]/70'
           }`}
         >
-          ➕ Criar Meu Desafio
+          ➕ Criar
         </button>
       </div>
+
+      {/* 0. Módulo de Fetiches & Match */}
+      {activeSubTab === 'fetiches' && (
+        <FetichesView onAddScore={onAddScore} />
+      )}
 
       {/* 1. Módulo de Lugares */}
       {activeSubTab === 'lugares' && (

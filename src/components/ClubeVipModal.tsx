@@ -15,14 +15,53 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   onActivateVip
 }) => {
   const [copiedPix, setCopiedPix] = useState(false);
+  const [isLoadingCheckout, setIsLoadingCheckout] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const pixKey = '71981223348'; // Chave Pix Oficial de Ativação do Davi Rian / Marina
 
   if (!isOpen) return null;
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(pixKey);
-    setCopiedPix(true);
-    setTimeout(() => setCopiedPix(false), 3000);
+  const handleCopy = async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(pixKey);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = pixKey;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedPix(true);
+      setTimeout(() => setCopiedPix(false), 3000);
+    } catch {
+      setCheckoutError('Não foi possível copiar automaticamente. Copie a chave manualmente: ' + pixKey);
+    }
+  };
+
+  const handleCheckoutMercadoPago = async () => {
+    if (isVip) return;
+    setIsLoadingCheckout(true);
+    setCheckoutError(null);
+    try {
+      const res = await fetch('/api/mercadopago/create-preference', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
+      const data = await res.json();
+      if (!res.ok || !data?.init_point) {
+        throw new Error(data?.error || 'Não foi possível iniciar o checkout do Mercado Pago.');
+      }
+      window.location.href = data.init_point;
+    } catch (err: any) {
+      setCheckoutError(err?.message || 'Erro ao conectar com o Mercado Pago.');
+    } finally {
+      setIsLoadingCheckout(false);
+    }
   };
 
   return (
@@ -90,14 +129,26 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
           </span>
         </div>
 
-        {/* Botão de Ativação Instantânea (Simulação de Confirmação) */}
+        {/* Botão de Checkout Mercado Pago */}
         <div className="space-y-2 pt-1">
+          {checkoutError && (
+            <div className="bg-red-950/80 border border-red-400/50 text-red-100 text-[11px] rounded-xl p-2 text-left">
+              <ShieldAlert className="w-3.5 h-3.5 inline mr-1 text-amber-300" />
+              {checkoutError}
+            </div>
+          )}
+
           <button
-            onClick={onActivateVip}
-            className="w-full py-2.5 bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 text-black font-cinzel font-bold text-xs rounded-xl shadow-lg hover:brightness-110 transition flex items-center justify-center gap-1.5"
+            onClick={handleCheckoutMercadoPago}
+            disabled={isVip || isLoadingCheckout}
+            className="w-full py-2.5 bg-gradient-to-r from-amber-600 via-yellow-500 to-amber-600 text-black font-cinzel font-bold text-xs rounded-xl shadow-lg hover:brightness-110 disabled:opacity-60 transition flex items-center justify-center gap-1.5"
           >
             <Sparkles className="w-4 h-4" />
-            {isVip ? 'VOCÊ JÁ É VIP (ATIVO)' : 'JÁ FIZ O PIX, LIBERAR AGORA!'}
+            {isVip
+              ? 'VOCÊ JÁ É VIP (ATIVO)'
+              : isLoadingCheckout
+              ? 'CONECTANDO MERCADO PAGO...'
+              : 'PAGAR COM MERCADO PAGO (PIX / CARTÃO)'}
           </button>
 
           <button

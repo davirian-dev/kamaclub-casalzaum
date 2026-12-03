@@ -7,6 +7,10 @@
     --font-cinzel: 'Cinzel', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
+
+  body {
+    box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.65);
+  }
 }
 
 /* Fundo Damasco Sensual Sofisticado */
@@ -22,15 +26,27 @@
 
 /* Efeito Pergaminho Antigo Dourado */
 .card-pergaminho {
-  background: linear-gradient(180deg, #F9F2E2 0%, #F5E8CE 50%, #EEDBB7 100%);
+  background: linear-gradient(180deg, #FBF5E8 0%, #F5E8CE 52%, #EEDBB7 100%);
   color: #381A12;
   box-shadow: 
-    0 15px 35px -5px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(212, 175, 55, 0.4),
-    inset 0 0 40px rgba(184, 134, 11, 0.18),
-    inset 0 0 10px rgba(139, 69, 19, 0.15);
-  border-radius: 14px;
+    0 18px 40px -8px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(212, 175, 55, 0.48),
+    inset 0 0 42px rgba(184, 134, 11, 0.18),
+    inset 0 1px 0 rgba(255, 250, 235, 0.7);
+  border-radius: 16px;
   position: relative;
+  animation: cardReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* Moldura dourada ornamentada */
@@ -55,4 +71,69 @@
 
 .font-sans {
   font-family: var(--font-sans);
+}
+
+/* Profitize Visual & Motion System — KamaClub Casalzaum */
+.profitize-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(60vw 60vw at 15% 12%, rgba(225, 29, 72, 0.15), transparent 60%),
+    radial-gradient(50vw 50vw at 85% 20%, rgba(212, 175, 55, 0.11), transparent 60%),
+    radial-gradient(55vw 55vw at 50% 90%, rgba(138, 14, 38, 0.2), transparent 65%);
+  animation: profitizeAuroraFloat 18s ease-in-out infinite alternate;
+}
+
+@keyframes profitizeAuroraFloat {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(1.5%, -1.5%, 0) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profitize-aurora,
+  .card-pergaminho { animation: none; }
+}
+
+.profitize-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.profitize-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(225, 29, 72, 0.16), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.profitize-spotlight:hover {
+  box-shadow: inset 0 0 0 1px rgba(225, 29, 72, 0.35), 0 0 24px rgba(212, 175, 55, 0.14);
+}
+
+.profitize-spotlight:hover::before {
+  opacity: 1;
+}
+
+h1, h2, h3, .font-cinzel, .font-serif {
+  letter-spacing: -0.025em;
+  font-feature-settings: "ss01", "cv01";
+}
+
+::selection {
+  background: rgba(225, 29, 72, 0.35);
+  color: #F6EAD2;
+}
+
+button, a.btn, .btn-touch {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:active, a.btn:active, .btn-touch:active {
+  transform: scale(0.98);
 }

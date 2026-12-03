@@ -37,10 +37,24 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<string>('todas');
   const [selectedComplexity, setSelectedComplexity] = useState<string>('todas');
 
-  // Sliders de preferência (Intimidade, Complexidade, Força)
-  const [intimidade, setIntimidade] = useState(3);
-  const [complexidade, setComplexidade] = useState(3);
+  // Sliders de preferência (Intimidade, Complexidade)
+  const [intimidade, setIntimidade] = useState(5);
+  const [complexidade, setComplexidade] = useState(5);
   const [showSliders, setShowSliders] = useState(false);
+
+  const intensityRank: Record<Position['intensity'], number> = {
+    Leve: 1,
+    Média: 3,
+    Alta: 4,
+    Intensa: 5
+  };
+
+  const complexityRank: Record<Position['complexity'], number> = {
+    Iniciante: 1,
+    Intermediário: 3,
+    Avançado: 4,
+    Acrobático: 5
+  };
 
   // Filtra posições
   let filtered = positions;
@@ -54,6 +68,14 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
   if (selectedComplexity !== 'todas') {
     filtered = filtered.filter((p) => p.complexity === selectedComplexity);
+  }
+
+  if (showSliders) {
+    filtered = filtered.filter(
+      (p) =>
+        (intensityRank[p.intensity] ?? 3) <= intimidade &&
+        (complexityRank[p.complexity] ?? 3) <= complexidade
+    );
   }
 
   if (filterTab === 'favoritas') {
@@ -279,8 +301,32 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   }
 
   // Lista do Catálogo com Filtros
+  const visibleCatalog = hideLgbt
+    ? positions.filter((p) => p.category !== 'lgbtqia' && p.category !== 'menage' && p.category !== 'swing')
+    : positions;
+  const doneCount = visibleCatalog.filter((p) => doneIds.includes(p.id)).length;
+  const progressPct = visibleCatalog.length > 0 ? Math.round((doneCount / visibleCatalog.length) * 100) : 0;
+
   return (
     <div className="space-y-4 pb-20">
+      {/* Barra de Progresso KamaClub (estilo iKamasutra) */}
+      <div className="bg-[#1C0307]/95 border border-[#D4AF37]/40 rounded-2xl p-3 space-y-2 shadow-lg">
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-cinzel font-bold text-[#FFDF78] tracking-wide">
+            PROGRESSO NO CATÁLOGO
+          </span>
+          <span className="font-sans font-bold text-[#F6EAD2]">
+            {doneCount} / {visibleCatalog.length} ({progressPct}%)
+          </span>
+        </div>
+        <div className="w-full h-2 bg-[#120104] rounded-full overflow-hidden border border-[#D4AF37]/25">
+          <div
+            className="h-full bg-gradient-to-r from-[#8A0E26] via-[#C81E45] to-[#D4AF37] transition-all duration-500 rounded-full"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </div>
+
       {/* Abas Superiores (Todas, Favoritas, Fazer, Feitas) + Botão Aleatório */}
       <div className="flex items-center justify-between gap-1 bg-[#1A0206] p-1.5 rounded-xl border border-[#D4AF37]/30">
         <div className="flex gap-1 overflow-x-auto">
@@ -317,7 +363,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
           { id: 'profundidade', label: 'Profundidade' },
           { id: 'acrobaticas', label: 'Acrobáticas' },
           { id: 'oral', label: 'Oral' },
-          ...(!hideLgbt ? [{ id: 'menage', label: 'Ménage' }, { id: 'lgbtqia', label: 'LGBTQIA+' }] : [])
+          ...(!hideLgbt ? [{ id: 'menage', label: 'Ménage' }, { id: 'swing', label: 'Swing' }, { id: 'lgbtqia', label: 'LGBTQIA+' }] : [])
         ].map((cat) => (
           <button
             key={cat.id}

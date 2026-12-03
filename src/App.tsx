@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { BottomNav, TabType } from './components/BottomNav';
 import { GameView } from './components/GameView';
@@ -16,22 +16,32 @@ import {
   INITIAL_PLACES,
   INITIAL_IDEAS
 } from './data/mockData';
-import { Participant, GameMode, IdeaCard, Challenge, Position } from './types';
+import { Participant, GameMode, IdeaCard, Challenge, Position, PlaceCategory } from './types';
 import { ShieldCheck, ExternalLink, Heart, Sparkles, MessageSquare, Download } from 'lucide-react';
+
+function safeParseJson<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function safeParseNumber(key: string, fallback: number): number {
+  const raw = localStorage.getItem(key);
+  if (raw === null || raw === '') return fallback;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : fallback;
+}
 
 export const App: React.FC = () => {
   // Se o usuário ainda não tiver cadastrado jogadores, inicia diretamente na tela de configuração
   const [currentTab, setCurrentTab] = useState<TabType>(() => {
-    const saved = localStorage.getItem('kama_participants');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length >= 2) {
-          return 'jogar';
-        }
-      } catch {
-        // fallback
-      }
+    const parsed = safeParseJson<Participant[]>('kama_participants', []);
+    if (Array.isArray(parsed) && parsed.length >= 2) {
+      return 'jogar';
     }
     return 'roda';
   });
@@ -41,10 +51,29 @@ export const App: React.FC = () => {
   const [isVipModalOpen, setIsVipModalOpen] = useState(false);
   const [isConquistasModalOpen, setIsConquistasModalOpen] = useState(false);
   const [isCriarModalOpen, setIsCriarModalOpen] = useState(false);
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToastMessage(null);
+    }, 3500);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
   const [currentPin, setCurrentPin] = useState(() => localStorage.getItem('kama_pin') || '');
+  const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem('kama_pin')));
   const [isVip, setIsVip] = useState(() => localStorage.getItem('kama_vip') === 'true');
-  const [score, setScore] = useState(() => Number(localStorage.getItem('kama_score')) || 120);
-  const [coringas, setCoringas] = useState(() => Number(localStorage.getItem('kama_coringas')) || 3);
+  const [score, setScore] = useState(() => safeParseNumber('kama_score', 120));
+  const [coringas, setCoringas] = useState(() => safeParseNumber('kama_coringas', 3));
+  const [roundNumber, setRoundNumber] = useState(() => safeParseNumber('kama_round_number', 1));
 
   // Desafios e Posições Customizadas salvas no navegador
   const [customChallenges, setCustomChallenges] = useState<Challenge[]>(() => {
@@ -111,28 +140,31 @@ export const App: React.FC = () => {
   );
 
   // Estado das Posições (Feitas, Favoritas, Fazer)
-  const [donePositionIds, setDonePositionIds] = useState<string[]>(() => {
-    return JSON.parse(localStorage.getItem('kama_done_positions') || '[]');
-  });
-  const [favoritePositionIds, setFavoritePositionIds] = useState<string[]>(() => {
-    return JSON.parse(localStorage.getItem('kama_fav_positions') || '[]');
-  });
-  const [todoPositionIds, setTodoPositionIds] = useState<string[]>(() => {
-    return JSON.parse(localStorage.getItem('kama_todo_positions') || '[]');
-  });
+  const [donePositionIds, setDonePositionIds] = useState<string[]>(() =>
+    safeParseJson<string[]>('kama_done_positions', [])
+  );
+  const [favoritePositionIds, setFavoritePositionIds] = useState<string[]>(() =>
+    safeParseJson<string[]>('kama_fav_positions', [])
+  );
+  const [todoPositionIds, setTodoPositionIds] = useState<string[]>(() =>
+    safeParseJson<string[]>('kama_todo_positions', [])
+  );
 
-  // Lugares e Ideias
-  const [places, setPlaces] = useState(INITIAL_PLACES);
+  // Lugares e Ideias (persiste progresso dos itens marcados no localStorage)
+  const [places, setPlaces] = useState<PlaceCategory[]>(() => {
+    const savedDoneIds = new Set(safeParseJson<string[]>('kama_done_places', []));
+    if (savedDoneIds.size === 0) return INITIAL_PLACES;
+    return INITIAL_PLACES.map((cat) => ({
+      ...cat,
+      items: cat.items.map((it) => ({
+        ...it,
+        done: it.done || savedDoneIds.has(it.id)
+      }))
+    }));
+  });
   const [ideas, setIdeas] = useState<IdeaCard[]>(() => {
-    const saved = localStorage.getItem('kama_custom_ideas');
-    if (saved) {
-      try {
-        return [...INITIAL_IDEAS, ...JSON.parse(saved)];
-      } catch {
-        return INITIAL_IDEAS;
-      }
-    }
-    return INITIAL_IDEAS;
+    const saved = safeParseJson<IdeaCard[]>('kama_custom_ideas', []);
+    return saved.length > 0 ? [...INITIAL_IDEAS, ...saved] : INITIAL_IDEAS;
   });
 
   // Persistência no LocalStorage
@@ -168,6 +200,21 @@ export const App: React.FC = () => {
     localStorage.setItem('kama_coringas', String(coringas));
   }, [coringas]);
 
+  useEffect(() => {
+    localStorage.setItem('kama_round_number', String(roundNumber));
+  }, [roundNumber]);
+
+  useEffect(() => {
+    const doneIds = places.flatMap((cat) =>
+      cat.items.filter((it) => it.done).map((it) => it.id)
+    );
+    localStorage.setItem('kama_done_places', JSON.stringify(doneIds));
+  }, [places]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [currentTab]);
+
   // Alternar Áudio Sexy
   const handleToggleAudio = () => {
     const isPlaying = audioPlayer.toggle();
@@ -176,12 +223,21 @@ export const App: React.FC = () => {
 
   // Modo Pânico / Discreto (Tela de notícias/calculadora falsa com 1 clique)
   const handlePanicMode = () => {
+    if (isPlayingAudio) {
+      audioPlayer.stop();
+      setIsPlayingAudio(false);
+    }
     setIsPanicActive(true);
   };
 
-  // Desativar Modo Pânico com PIN
+  // Desativar Modo Pânico (exige PIN caso esteja configurado)
   const handleUnlockPanic = () => {
-    setIsPanicActive(false);
+    if (currentPin) {
+      setIsPinLocked(true);
+      setIsPinModalOpen(true);
+    } else {
+      setIsPanicActive(false);
+    }
   };
 
   // Pontuação & Coringas
@@ -190,7 +246,8 @@ export const App: React.FC = () => {
   };
 
   const handleUseCoringa = (): boolean => {
-    if (score >= 20) {
+    if (coringas > 0 && score >= 20) {
+      setCoringas((prev) => prev - 1);
       setScore((prev) => prev - 20);
       return true;
     }
@@ -199,17 +256,23 @@ export const App: React.FC = () => {
 
   // Nova Rodada / Limpar Jogadores e Partida
   const handleResetGame = () => {
-    if (window.confirm('Deseja iniciar uma Nova Rodada e limpar os jogadores configurados?')) {
-      setParticipants([]);
-      localStorage.removeItem('kama_participants');
-      setScore(0);
-      localStorage.setItem('kama_score', '0');
-      setCoringas(3);
-      localStorage.setItem('kama_coringas', '3');
-      setDonePositionIds([]);
-      localStorage.removeItem('kama_done_positions');
-      setCurrentTab('roda');
-    }
+    setIsResetConfirmOpen(true);
+  };
+
+  const confirmResetGame = () => {
+    setParticipants([]);
+    localStorage.removeItem('kama_participants');
+    setScore(0);
+    localStorage.setItem('kama_score', '0');
+    setCoringas(3);
+    localStorage.setItem('kama_coringas', '3');
+    setRoundNumber(1);
+    localStorage.setItem('kama_round_number', '1');
+    setDonePositionIds([]);
+    localStorage.removeItem('kama_done_positions');
+    setCurrentTab('roda');
+    setIsResetConfirmOpen(false);
+    showToast('Nova rodada iniciada! Configure os jogadores para começar.');
   };
   const handleToggleDone = (id: string) => {
     setDonePositionIds((prev) =>
@@ -232,8 +295,13 @@ export const App: React.FC = () => {
     );
   };
 
-  // Alternar Item de Lugares
+  // Alternar Item de Lugares (só pontua ao marcar como feito)
   const handleTogglePlaceItem = (catId: string, itemId: string) => {
+    const targetItem = places
+      .find((cat) => cat.id === catId)
+      ?.items.find((it) => it.id === itemId);
+    const willBeDone = targetItem ? !targetItem.done : false;
+
     setPlaces((prev) =>
       prev.map((cat) => {
         if (cat.id !== catId) return cat;
@@ -243,7 +311,11 @@ export const App: React.FC = () => {
         };
       })
     );
-    handleAddScore(25);
+    if (willBeDone) {
+      handleAddScore(25);
+    } else {
+      setScore((prev) => Math.max(0, prev - 25));
+    }
   };
 
   // Adicionar Nova Ideia Customizada
@@ -273,8 +345,37 @@ export const App: React.FC = () => {
     setIsVip(true);
     localStorage.setItem('kama_vip', 'true');
     setIsVipModalOpen(false);
-    alert('Parabéns! Seu Acesso VIP do Clube do Casalzão foi ativado com sucesso!');
+    showToast('Parabéns! Seu Acesso VIP do Clube do Casalzão foi ativado com sucesso!');
   };
+
+  // Verificação automática de retorno do Checkout Mercado Pago
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const vipStatus = params.get('vip_status');
+    const paymentId = params.get('payment_id') || params.get('collection_id');
+
+    if (vipStatus === 'success' && paymentId) {
+      fetch(`/api/mercadopago/verify-payment?payment_id=${encodeURIComponent(paymentId)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (data?.approved) {
+            setIsVip(true);
+            localStorage.setItem('kama_vip', 'true');
+            showToast('Pagamento aprovado no Mercado Pago! Seu Acesso VIP foi liberado.');
+          } else {
+            showToast('Pagamento ainda em processamento. Assim que aprovar, seu VIP será liberado.');
+          }
+        })
+        .catch(() => {
+          showToast('Não foi possível verificar o pagamento agora. Tente novamente em instantes.');
+        })
+        .finally(() => {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        });
+    } else if (vipStatus) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  }, []);
 
   // TELA DE PÂNICO DISCRETA
   if (isPanicActive) {
@@ -305,6 +406,22 @@ export const App: React.FC = () => {
             Destravar e Voltar ao App
           </button>
         </div>
+
+        <PinModal
+          isOpen={isPinModalOpen}
+          onClose={() => setIsPinModalOpen(false)}
+          currentPin={currentPin}
+          onSavePin={(pin) => {
+            setCurrentPin(pin);
+            localStorage.setItem('kama_pin', pin);
+          }}
+          onUnlockSuccess={() => {
+            setIsPinLocked(false);
+            setIsPanicActive(false);
+            setIsPinModalOpen(false);
+          }}
+          isLockedScreen={false}
+        />
       </div>
     );
   }
@@ -363,6 +480,9 @@ export const App: React.FC = () => {
               onUseCoringa={handleUseCoringa}
               score={score}
               coringas={coringas}
+              roundNumber={roundNumber}
+              onChangeRound={setRoundNumber}
+              onNotify={showToast}
               onGoToSetup={() => setCurrentTab('roda')}
               onResetGame={handleResetGame}
             />
@@ -404,6 +524,7 @@ export const App: React.FC = () => {
               ideas={ideas}
               onTogglePlaceItem={handleTogglePlaceItem}
               onAddCustomIdea={handleAddCustomIdea}
+              onAddScore={handleAddScore}
             />
           )}
 
@@ -468,14 +589,21 @@ export const App: React.FC = () => {
         />
 
         <PinModal
-          isOpen={isPinModalOpen}
-          onClose={() => setIsPinModalOpen(false)}
+          isOpen={isPinModalOpen || (isPinLocked && Boolean(currentPin))}
+          onClose={() => {
+            if (!isPinLocked) setIsPinModalOpen(false);
+          }}
           currentPin={currentPin}
           onSavePin={(pin) => {
             setCurrentPin(pin);
             localStorage.setItem('kama_pin', pin);
           }}
-          onUnlockSuccess={() => {}}
+          onUnlockSuccess={() => {
+            setIsPinLocked(false);
+            setIsPanicActive(false);
+            setIsPinModalOpen(false);
+          }}
+          isLockedScreen={isPinLocked && Boolean(currentPin)}
         />
 
         <ConquistasModal
@@ -484,7 +612,7 @@ export const App: React.FC = () => {
           score={score}
           donePositionsCount={donePositionIds.length}
           donePlacesCount={places.reduce((acc, cat) => acc + cat.items.filter((it) => it.done).length, 0)}
-          roundNumber={1}
+          roundNumber={roundNumber}
         />
 
         <CriarPersonalizadoModal
@@ -493,6 +621,45 @@ export const App: React.FC = () => {
           onAddChallenge={handleAddCustomChallenge}
           onAddPosition={handleAddCustomPosition}
         />
+
+        {/* Modal de Confirmação: Nova Rodada */}
+        {isResetConfirmOpen && (
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#D4AF37] text-center space-y-4">
+              <h3 className="font-cinzel font-bold text-base text-[#2E0B12]">
+                INICIAR NOVA RODADA?
+              </h3>
+              <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
+                Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1.
+              </p>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  onClick={() => setIsResetConfirmOpen(false)}
+                  className="py-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#421913] font-cinzel font-bold text-xs rounded-xl transition"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={confirmResetGame}
+                  className="py-2 bg-[#8A0E26] hover:bg-[#A31230] text-white font-cinzel font-bold text-xs rounded-xl shadow transition"
+                >
+                  Confirmar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Toast Global no Tema do App */}
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] bg-[#1C0307]/95 border border-[#D4AF37] text-[#FFDF78] px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-sans text-center"
+          >
+            {toastMessage}
+          </div>
+        )}
       </div>
     </div>
   );

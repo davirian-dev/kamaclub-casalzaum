@@ -1,0 +1,195 @@
+import React, { useState, useEffect } from 'react';
+import { GameMode, PrefereCard } from '../types';
+import { RotateCcw, ChevronRight, Scale, Sparkles } from 'lucide-react';
+import confetti from 'canvas-confetti';
+
+interface PrefereViewProps {
+  cards: PrefereCard[];
+  gameMode: GameMode;
+  onAddScore: (pts: number) => void;
+}
+
+export const PrefereView: React.FC<PrefereViewProps> = ({
+  cards,
+  gameMode,
+  onAddScore
+}) => {
+  const getFiltered = (mode: GameMode) => {
+    const byMode = cards.filter((c) => c.mode === mode);
+    return byMode.length > 0 ? byMode : cards;
+  };
+
+  const [deck, setDeck] = useState<PrefereCard[]>(() =>
+    [...getFiltered(gameMode)].sort(() => Math.random() - 0.5)
+  );
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [votesA, setVotesA] = useState(0);
+  const [votesB, setVotesB] = useState(0);
+
+  useEffect(() => {
+    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
+    setCurrentIndex(0);
+    setVotesA(0);
+    setVotesB(0);
+  }, [gameMode, cards]);
+
+  const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
+  const totalVotes = votesA + votesB;
+  const pctA = totalVotes > 0 ? Math.round((votesA / totalVotes) * 100) : 0;
+  const pctB = totalVotes > 0 ? 100 - pctA : 0;
+
+  const minoritySide =
+    totalVotes >= 2 && votesA !== votesB ? (votesA < votesB ? 'A' : 'B') : null;
+
+  const handleReset = () => {
+    confetti({
+      particleCount: 30,
+      spread: 50,
+      origin: { y: 0.6 },
+      colors: ['#D4AF37', '#FFDF78']
+    });
+    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
+    setCurrentIndex(0);
+    setVotesA(0);
+    setVotesB(0);
+  };
+
+  const handleNext = () => {
+    if (totalVotes > 0) {
+      confetti({
+        particleCount: 35,
+        spread: 55,
+        origin: { y: 0.7 },
+        colors: ['#FFDF78', '#D4AF37', '#8A0E26']
+      });
+      onAddScore(currentItem?.points || 20);
+    }
+    setVotesA(0);
+    setVotesB(0);
+    setCurrentIndex((prev) => prev + 1);
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Barra de Controle */}
+      <div className="bg-[#1C0307] p-2.5 rounded-xl border border-[#D4AF37]/40 flex items-center justify-between text-xs font-cinzel">
+        <div className="flex items-center gap-1.5">
+          <span className="text-base">⚖️</span>
+          <span className="text-[#FFDF78] font-bold">
+            VOCÊ PREFERE • {gameMode.toUpperCase()}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] text-[#D4AF37]/80 bg-[#120104] px-2 py-0.5 rounded border border-[#D4AF37]/20">
+            {deck.length > 0 ? `${(currentIndex % deck.length) + 1} / ${deck.length}` : '0 / 0'}
+          </span>
+          <button
+            onClick={handleReset}
+            className="flex items-center gap-1 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow"
+            title="Reiniciar baralho"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      {/* Card Pergaminho com as 2 Opções */}
+      {currentItem && (
+        <div className="card-pergaminho p-5 border-gold-ornament shadow-2xl space-y-4">
+          <div className="flex items-center justify-between text-[11px] font-cinzel text-[#8A0E26] font-bold">
+            <span className="flex items-center gap-1">
+              <Scale className="w-3.5 h-3.5" />
+              TOQUE NA OPÇÃO PARA VOTAR
+            </span>
+            <span>+{currentItem.points} PTS</span>
+          </div>
+
+          <div className="space-y-2.5">
+            {/* Opção A */}
+            <button
+              onClick={() => setVotesA((v) => v + 1)}
+              className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
+                minoritySide === 'A'
+                  ? 'bg-[#8A0E26]/15 border-[#8A0E26]'
+                  : 'bg-[#FFF9ED] border-[#D4AF37]/60 hover:border-[#8A0E26]'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#8A0E26]">
+                <span>OPÇÃO A {minoritySide === 'A' ? '• MINORIA!' : ''}</span>
+                <span>{votesA} voto{votesA === 1 ? '' : 's'} ({pctA}%)</span>
+              </div>
+              <p className="font-serif text-base font-bold text-[#381A12] leading-snug">
+                {currentItem.optionA}
+              </p>
+              {totalVotes > 0 && (
+                <div className="w-full h-1.5 bg-[#381A12]/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#8A0E26] transition-all duration-300"
+                    style={{ width: `${pctA}%` }}
+                  />
+                </div>
+              )}
+            </button>
+
+            <div className="text-center font-cinzel text-[11px] font-bold text-[#8A0E26]">
+              — OU —
+            </div>
+
+            {/* Opção B */}
+            <button
+              onClick={() => setVotesB((v) => v + 1)}
+              className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
+                minoritySide === 'B'
+                  ? 'bg-[#8A0E26]/15 border-[#8A0E26]'
+                  : 'bg-[#FFF9ED] border-[#D4AF37]/60 hover:border-[#8A0E26]'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#8A0E26]">
+                <span>OPÇÃO B {minoritySide === 'B' ? '• MINORIA!' : ''}</span>
+                <span>{votesB} voto{votesB === 1 ? '' : 's'} ({pctB}%)</span>
+              </div>
+              <p className="font-serif text-base font-bold text-[#381A12] leading-snug">
+                {currentItem.optionB}
+              </p>
+              {totalVotes > 0 && (
+                <div className="w-full h-1.5 bg-[#381A12]/10 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#D4AF37] transition-all duration-300"
+                    style={{ width: `${pctB}%` }}
+                  />
+                </div>
+              )}
+            </button>
+          </div>
+
+          {currentItem.penalty && (
+            <div className="bg-[#381A12]/10 border border-[#8A0E26]/25 rounded-xl p-2.5 text-center text-xs text-[#5A1E1E]">
+              <Sparkles className="w-3.5 h-3.5 inline mr-1 text-[#8A0E26]" />
+              {currentItem.penalty}
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            {totalVotes > 0 && (
+              <button
+                onClick={() => { setVotesA(0); setVotesB(0); }}
+                className="px-3 py-2.5 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold transition"
+              >
+                Zerar Votos
+              </button>
+            )}
+            <button
+              onClick={handleNext}
+              className="flex-1 py-2.5 rounded-xl bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 shadow transition"
+            >
+              {totalVotes > 0 ? 'Concluir & Próximo Dilema' : 'Pular Dilema'}
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Participant, Challenge, GameMode } from '../types';
 import { RotateCw, Users, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X } from 'lucide-react';
+import { injectNames } from '../utils/pronouns';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -86,30 +87,6 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const shuffleWheel = () => {
     const shuffled = [...wheelParticipants].sort(() => Math.random() - 0.5);
     setWheelParticipants(shuffled);
-  };
-
-  // Injetor de nomes e pronomes
-  const injectNames = (text: string, author: Participant | null, target: Participant | null) => {
-    if (!author || !target) return text;
-    let res = text.replace(/Pessoa A/g, author.name).replace(/Pessoa B/g, target.name);
-
-    const gender = typeof target.gender === 'string' ? target.gender : '';
-    if (gender.includes('mulher')) {
-      res = res.replace(/\bele\b/gi, 'ela')
-               .replace(/\bdele\b/gi, 'dela')
-               .replace(/\bnele\b/gi, 'nela')
-               .replace(/\bo parceiro\b/gi, 'a parceira')
-               .replace(/\bvendedo\b/gi, 'vendada')
-               .replace(/\bvendedo\(a\)\b/gi, 'vendada');
-    } else if (gender.includes('homem')) {
-      res = res.replace(/\bela\b/gi, 'ele')
-               .replace(/\bdela\b/gi, 'dele')
-               .replace(/\bnela\b/gi, 'nele')
-               .replace(/\ba parceira\b/gi, 'o parceiro')
-               .replace(/\bvendada\b/gi, 'vendado')
-               .replace(/\bvendedo\(a\)\b/gi, 'vendado');
-    }
-    return res;
   };
 
   // Giro com física e alinhamento exato aos participantes da roda

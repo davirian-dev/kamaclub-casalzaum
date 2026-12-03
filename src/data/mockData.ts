@@ -1,4 +1,4 @@
-import { Position, PlaceCategory, Challenge, IdeaCard } from '../types';
+import { Position, PlaceCategory, Challenge, IdeaCard, MostLikelyCard, PrefereCard, FetishItem } from '../types';
 
 export const INITIAL_POSITIONS: Position[] = [
   {
@@ -1312,5 +1312,374 @@ export const INITIAL_IDEAS: IdeaCard[] = [
     category: 'Rápido',
     description: '10 minutos de aquecimento com óleo morno e luz vermelha/âmbar no quarto antes de qualquer beijo.',
     status: 'novas'
+  }
+];
+
+export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [
+  // Modo Amigos (Leve & Divertido)
+  {
+    id: 'mp-a-1',
+    mode: 'amigos',
+    text: 'Quem tem mais chance de sumir do rolê sem se despedir de ninguém (a famosa saída à francesa)?',
+    penalty: 'Tomar 1 gole ou imitar um emoji escolhido pelo grupo',
+    points: 20
+  },
+  {
+    id: 'mp-a-2',
+    mode: 'amigos',
+    text: 'Quem é mais provável de mandar mensagem para o(a) ex às 3h da manhã e se arrepender no dia seguinte?',
+    penalty: 'Mostrar a última conversa arquivada ou pagar 1 gole',
+    points: 25
+  },
+  {
+    id: 'mp-a-3',
+    mode: 'amigos',
+    text: 'Quem tem mais chance de gastar todo o salário em comida por aplicativo em uma única semana?',
+    penalty: 'Revelar o último pedido no app de delivery',
+    points: 20
+  },
+  {
+    id: 'mp-a-4',
+    mode: 'amigos',
+    text: 'Quem é mais provável de rir em um momento super sério e contaminar todo mundo?',
+    penalty: 'Ficar 1 rodada sem poder rir',
+    points: 20
+  },
+  {
+    id: 'mp-a-5',
+    mode: 'amigos',
+    text: 'Quem tem mais chance de se apaixonar por alguém só porque a pessoa foi educada?',
+    penalty: 'Contar o último crush aleatório',
+    points: 25
+  },
+  {
+    id: 'mp-a-6',
+    mode: 'amigos',
+    text: 'Quem é mais provável de esquecer o aniversário de alguém importante da roda?',
+    penalty: 'Pagar 1 gole e dar um abraço no grupo',
+    points: 20
+  },
+  {
+    id: 'mp-a-7',
+    mode: 'amigos',
+    text: 'Quem tem mais chance de viralizar no TikTok ou Reels fazendo algo completamente sem querer?',
+    penalty: 'Fazer uma pose dramática por 5 segundos',
+    points: 20
+  },
+  {
+    id: 'mp-a-8',
+    mode: 'amigos',
+    text: 'Quem é mais provável de dizer "eu não vou beber hoje" e ser o último a ir embora?',
+    penalty: 'Tomar 1 gole agora',
+    points: 25
+  },
+  {
+    id: 'mp-a-9',
+    mode: 'amigos',
+    text: 'Quem tem mais chance de cair em um golpe de loja falsa na internet só porque estava barato?',
+    penalty: 'Contar a pior compra por impulso que já fez',
+    points: 20
+  },
+  {
+    id: 'mp-a-10',
+    mode: 'amigos',
+    text: 'Quem é mais provável de chegar 1 hora atrasado(a) dizendo "já estou saindo de casa"?',
+    penalty: 'Beber 1 gole de água ou drink',
+    points: 20
+  },
+  // Modo Esquenta
+  {
+    id: 'mp-e-1',
+    mode: 'esquenta',
+    text: 'Quem tem mais chance de puxar alguém da roda para um beijo escondido ainda hoje?',
+    penalty: 'Dar um beijo na bochecha ou pescoço de quem votou',
+    points: 35
+  },
+  {
+    id: 'mp-e-2',
+    mode: 'esquenta',
+    text: 'Quem é mais provável de já ter mandado um nude para a pessoa errada (ou quase)?',
+    penalty: 'Contar como foi ou beber 2 goles',
+    points: 35
+  },
+  {
+    id: 'mp-e-3',
+    mode: 'esquenta',
+    text: 'Quem tem mais chance de ficar com alguém só pela química do olhar na festa?',
+    penalty: 'Sustentar o olhar com alguém da roda por 10 segundos',
+    points: 30
+  },
+  {
+    id: 'mp-e-4',
+    mode: 'esquenta',
+    text: 'Quem é mais provável de guardar o maior segredo picante desta mesa?',
+    penalty: 'Dar uma dica do segredo ou beber 2 goles',
+    points: 35
+  },
+  // Modo Kama (+18)
+  {
+    id: 'mp-k-1',
+    mode: 'kama',
+    text: 'Quem tem mais chance de topar um ménage ou experiência nova se o clima da noite esquentar?',
+    penalty: 'Revelar uma fantasia ou beber 2 goles',
+    points: 50
+  },
+  {
+    id: 'mp-k-2',
+    mode: 'kama',
+    text: 'Quem é mais provável de dominar completamente na cama e não deixar o par respirar?',
+    penalty: 'Executar uma provocação de 10s em alguém da roda',
+    points: 50
+  },
+  {
+    id: 'mp-k-3',
+    mode: 'kama',
+    text: 'Quem tem mais chance de fazer sexo em um lugar público ou arriscado sem medo de ser pego?',
+    penalty: 'Escolher um lugar da aba Lugares para marcar como meta',
+    points: 50
+  }
+];
+
+export const INITIAL_PREFERE: PrefereCard[] = [
+  // Modo Amigos (Leve & Divertido)
+  {
+    id: 'pf-a-1',
+    mode: 'amigos',
+    optionA: 'Nunca mais poder usar o celular depois das 22h',
+    optionB: 'Só poder mandar áudio de no mínimo 3 minutos para todo mundo',
+    penalty: 'Quem ficar na minoria paga 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-2',
+    mode: 'amigos',
+    optionA: 'Viajar de graça para qualquer lugar do mundo, mas sem internet',
+    optionB: 'Ganhar R$ 5 mil agora, mas ter que dividir com alguém da roda',
+    penalty: 'Minoria faz um brinde ou paga 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-3',
+    mode: 'amigos',
+    optionA: 'Ter que cantar tudo o que fala em voz alta por 1 dia',
+    optionB: 'Ter que dançar toda vez que tocar qualquer música na rua',
+    penalty: 'Minoria dá uma palhinha de 5 segundos!',
+    points: 25
+  },
+  {
+    id: 'pf-a-4',
+    mode: 'amigos',
+    optionA: 'Comer sua comida favorita todo dia pelo resto da vida',
+    optionB: 'Nunca mais poder repetir a mesma refeição na semana',
+    penalty: 'Minoria paga 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-5',
+    mode: 'amigos',
+    optionA: 'Descobrir o que todo mundo realmente pensa de você',
+    optionB: 'Todos da roda descobrirem seu histórico de buscas da última semana',
+    penalty: 'Minoria responde uma pergunta rápida da maioria!',
+    points: 25
+  },
+  {
+    id: 'pf-a-6',
+    mode: 'amigos',
+    optionA: 'Acordar sempre às 5h da manhã com disposição máxima',
+    optionB: 'Poder dormir até a hora que quiser, mas sempre com 10% de preguiça',
+    penalty: 'Minoria paga 1 gole!',
+    points: 20
+  },
+  {
+    id: 'pf-a-7',
+    mode: 'amigos',
+    optionA: 'Passar 1 semana acampando no mato com os amigos da roda',
+    optionB: 'Passar 1 semana trancado num resort sem poder sair do quarto',
+    penalty: 'Minoria escolhe o próximo tema de conversa!',
+    points: 20
+  },
+  {
+    id: 'pf-a-8',
+    mode: 'amigos',
+    optionA: 'Dar um abraço apertado no seu pior inimigo em público',
+    optionB: 'Mandar um "oi, sumido(a)" agora para o último contato do WhatsApp',
+    penalty: 'Minoria paga 1 gole!',
+    points: 25
+  },
+  // Modo Esquenta
+  {
+    id: 'pf-e-1',
+    mode: 'esquenta',
+    optionA: 'Beijo lento de cinema com pegada no pescoço',
+    optionB: 'Sussurro provocante no ouvido com mordida leve',
+    penalty: 'Minoria demonstra na mão ou pescoço de alguém (se houver clima)!',
+    points: 35
+  },
+  {
+    id: 'pf-e-2',
+    mode: 'esquenta',
+    optionA: 'Uma noite inteira com luzes apagadas e venda nos olhos',
+    optionB: 'Uma noite inteira de frente para um espelho grande',
+    penalty: 'Minoria bebe 1 gole e justifica a escolha!',
+    points: 35
+  },
+  {
+    id: 'pf-e-3',
+    mode: 'esquenta',
+    optionA: 'Receber massagem com óleo quente sem pressa',
+    optionB: 'Ir direto para o ataque na parede da sala',
+    penalty: 'Minoria paga 1 gole!',
+    points: 30
+  },
+  // Modo Kama (+18)
+  {
+    id: 'pf-k-1',
+    mode: 'kama',
+    optionA: 'Dominar completamente e ditar cada movimento da noite',
+    optionB: 'Ficar vendado(a) e entregue sem saber onde vai ser o próximo toque',
+    penalty: 'Minoria cumpre um desafio rápido escolhido pela maioria!',
+    points: 50
+  },
+  {
+    id: 'pf-k-2',
+    mode: 'kama',
+    optionA: 'Sexo demorado e intenso na cama com preliminares longas',
+    optionB: 'Rapidinha eletrizante em um lugar proibido ou arriscado',
+    penalty: 'Minoria bebe 2 goles!',
+    points: 50
+  }
+];
+
+export const INITIAL_FETISHES: FetishItem[] = [
+  // Sensorial
+  {
+    id: 'fet-1',
+    title: 'Venda nos Olhos',
+    category: 'Sensorial',
+    description: 'Privar a visão para amplificar cada toque, respiração e sussurro.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-2',
+    title: 'Gelo & Calor (Temperatura)',
+    category: 'Sensorial',
+    description: 'Alternar cubos de gelo com sopro quente ou óleo aquecido pelo corpo.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-3',
+    title: 'Massagem Erótica com Óleo',
+    category: 'Sensorial',
+    description: 'Preliminar lenta corpo a corpo usando óleo aromático ou comestível.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-4',
+    title: 'Vela de Massagem Morna',
+    category: 'Sensorial',
+    description: 'Cera morna própria para pele derramada em pontos estratégicos.',
+    intensity: 'Média'
+  },
+  // Roleplay & Fantasias
+  {
+    id: 'fet-5',
+    title: 'Encontro de Desconhecidos',
+    category: 'Roleplay & Fantasias',
+    description: 'Fingir que se conheceram agora no bar ou hotel e se seduzir do zero.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-6',
+    title: 'Fantasia / Uniforme Temático',
+    category: 'Roleplay & Fantasias',
+    description: 'Encenar personagens com figurino especial ou lingerie temática.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-7',
+    title: 'Dirty Talk Intenso',
+    category: 'Roleplay & Fantasias',
+    description: 'Comandos, elogios ousados e narração explícita no ouvido durante o ato.',
+    intensity: 'Média'
+  },
+  // Dominação Leve
+  {
+    id: 'fet-8',
+    title: 'Algemas ou Faixas de Seda',
+    category: 'Dominação Leve',
+    description: 'Prender os pulsos com conforto para entregar o controle total ao par.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-9',
+    title: 'Tapas & Pegada Firme',
+    category: 'Dominação Leve',
+    description: 'Ritmo intenso com pegada no pescoço/cintura e tapas consentidos.',
+    intensity: 'Média'
+  },
+  {
+    id: 'fet-10',
+    title: 'Troca de Poder (Dom / Sub)',
+    category: 'Dominação Leve',
+    description: 'Um dita todas as ordens da noite enquanto o outro obedece.',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-11',
+    title: 'Edging (Controle do Orgasmo)',
+    category: 'Dominação Leve',
+    description: 'Levar quase ao limite e pausar para multiplicar a intensidade final.',
+    intensity: 'Intensa'
+  },
+  // Exibicionismo
+  {
+    id: 'fet-12',
+    title: 'De Frente para o Espelho',
+    category: 'Exibicionismo',
+    description: 'Assistir a cada movimento e expressão juntos no espelho grande.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-13',
+    title: 'Striptease Privado',
+    category: 'Exibicionismo',
+    description: 'Dança lenta e provocante tirando peça por peça sem deixar tocar ainda.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-14',
+    title: 'Fotos ou Vídeo Privado do Casal',
+    category: 'Exibicionismo',
+    description: 'Registrar um momento íntimo (com consentimento e PIN ativado).',
+    intensity: 'Intensa'
+  },
+  {
+    id: 'fet-15',
+    title: 'Lugar Semi-Público / Risco Leve',
+    category: 'Exibicionismo',
+    description: 'Carícias ou rapidinha em local discreto com adrenalina de poder ser visto.',
+    intensity: 'Intensa'
+  },
+  // Acessórios
+  {
+    id: 'fet-16',
+    title: 'Vibrador para Casal',
+    category: 'Acessórios',
+    description: 'Usar estimulador durante as preliminares ou na penetração.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-17',
+    title: 'Gel Térmico / Vibra',
+    category: 'Acessórios',
+    description: 'Geis com efeito esquenta/esfria ou pulsação para variar a sensação.',
+    intensity: 'Leve'
+  },
+  {
+    id: 'fet-18',
+    title: 'Chibata Leve / Paddles',
+    category: 'Acessórios',
+    description: 'Estímulo tátil rítmico nas nádegas e coxas para aquecer a pele.',
+    intensity: 'Intensa'
   }
 ];
