@@ -588,20 +588,24 @@ export const GameView: React.FC<GameViewProps> = ({
 
           {/* Escolha do Jogador: Verdade ou Desafio? */}
           {!chosenType && (
-          <div className="card-pergaminho p-3 border border-[#D4AF37]/50 text-center space-y-2">
-            <span className="text-[11px] font-cinzel font-bold text-[#8A0E26] block">
+          <div className="card-pergaminho p-5 border-2 border-[#D4AF37]/60 text-center space-y-3 shadow-xl">
+            <div className="text-4xl">🃏</div>
+            <span className="text-xs font-cinzel font-bold text-[#8A0E26] block">
               {activeTarget ? activeTarget.name : 'Jogador'}, VOCÊ ESCOLHE:
             </span>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="text-xs text-[#5C2B1D] font-serif">
+              Escolha abaixo para revelar a sua carta da rodada!
+            </p>
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
               <button
-                onClick={() => { audioPlayer.playClick(); setChosenType('verdade'); setIsRevealPending(true); }}
-                className="py-2 px-3 rounded-xl font-cinzel font-bold text-xs transition border bg-[#FCF8EE] text-[#184824] border-emerald-700/40 hover:bg-emerald-50"
+                onClick={() => { audioPlayer.playCardReveal(); setChosenType('verdade'); setIsRevealPending(false); }}
+                className="py-3 px-3 rounded-xl font-cinzel font-bold text-xs transition border-2 bg-[#FCF8EE] text-[#184824] border-emerald-700/50 hover:bg-emerald-50 shadow-sm active:scale-95"
               >
                 😇 VERDADE
               </button>
               <button
-                onClick={() => { audioPlayer.playClick(); setChosenType('desafio'); setIsRevealPending(true); }}
-                className="py-2 px-3 rounded-xl font-cinzel font-bold text-xs transition border bg-[#FCF8EE] text-[#8A0E26] border-rose-700/40 hover:bg-rose-50"
+                onClick={() => { audioPlayer.playCardReveal(); setChosenType('desafio'); setIsRevealPending(false); }}
+                className="py-3 px-3 rounded-xl font-cinzel font-bold text-xs transition border-2 bg-[#FCF8EE] text-[#8A0E26] border-rose-700/50 hover:bg-rose-50 shadow-sm active:scale-95"
               >
                 🔥 DESAFIO
               </button>
@@ -695,8 +699,8 @@ export const GameView: React.FC<GameViewProps> = ({
             </button>
           )}
 
-          {/* Card Pergaminho do Desafio / Eu Nunca */}
-          {!isRevealPending && (
+          {/* Card Pergaminho do Desafio / Verdade (só revela após escolher) */}
+          {chosenType && !isRevealPending && (
           <div className="card-pergaminho p-5 border-2 border-[#D4AF37]/60 text-center relative overflow-hidden">
             {/* Selo do Nível */}
             <div className="inline-block bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3">
