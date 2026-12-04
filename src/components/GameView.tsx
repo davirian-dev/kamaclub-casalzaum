@@ -148,6 +148,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const spinTurn = () => {
     if (participants.length < 2 || isSpinningTurn) return;
     setIsSpinningTurn(true);
+    audioPlayer.playSpin(1.25);
     setChosenType(null); // Reseta a escolha para escolher Verdade ou Desafio
     setIsRevealPending(false);
 
@@ -169,6 +170,7 @@ export const GameView: React.FC<GameViewProps> = ({
         // Sorteio definitivo respeitando orientações
         sortParticipants();
         setIsSpinningTurn(false);
+        audioPlayer.playCardReveal();
         confetti({
           particleCount: 35,
           spread: 50,
@@ -258,6 +260,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Recusa / Beber / Pagar Prenda
   const handleRefusal = () => {
+    audioPlayer.playDrinkAlert();
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
@@ -269,6 +272,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const handleCoringa = () => {
     const success = onUseCoringa();
     if (success) {
+      audioPlayer.playCardReveal();
       markCurrentSeenAndAdvance();
     } else if (coringas <= 0) {
       onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
@@ -280,6 +284,7 @@ export const GameView: React.FC<GameViewProps> = ({
   // Carta Resgate / Inverter Papéis
   const handleRescueCard = () => {
     if (!activeAuthor || !activeTarget) return;
+    audioPlayer.playCardReveal();
     const temp = activeAuthor;
     setActiveAuthor(activeTarget);
     setActiveTarget(temp);
@@ -293,6 +298,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Esfriar / Voltar 1 nível imediatamente
   const handleCoolDown = () => {
+    audioPlayer.playClick();
     const nextLevel = Math.max(1, effectiveLevel - 1);
     setSelectedLevel(nextLevel);
     markCurrentSeenAndAdvance();
@@ -301,12 +307,14 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Saída Respeitosa / Safe Word / Limite
   const handleSafeExit = () => {
+    audioPlayer.playClick();
     setIsTimerRunning(false);
     setIsSafePauseActive(true);
   };
 
   // Pular desafio sem pontuar
   const handleSkip = () => {
+    audioPlayer.playClick();
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);

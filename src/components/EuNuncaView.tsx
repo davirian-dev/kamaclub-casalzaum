@@ -40,6 +40,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
 
   // Reiniciar o Eu Nunca
   const handleResetEuNunca = () => {
+    audioPlayer.playClick();
     confetti({
       particleCount: 30,
       spread: 50,

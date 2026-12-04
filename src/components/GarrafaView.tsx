@@ -560,6 +560,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
 
               <button
                 onClick={() => {
+                  audioPlayer.playDrinkAlert();
                   if (activeTarget) {
                     setBottleStats((prev) => ({
                       ...prev,
@@ -581,6 +582,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
 
               <button
                 onClick={() => {
+                  audioPlayer.playClick();
                   setActiveTarget(null);
                   setActiveAuthor(null);
                   setChosenChallenge(null);

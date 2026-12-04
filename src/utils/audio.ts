@@ -151,155 +151,169 @@ class SexyLoungeAudioPlayer {
     return this.isPlaying;
   }
 
-  // Toca um chime suave e aveludado de 2 notas quando o cronômetro chega a zero
-  public playTimerChime() {
+  private withReadyContext(fn: (ctx: AudioContext) => void) {
     try {
       this.initContext();
       if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      [523.25, 659.25, 783.99].forEach((freq, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
-        gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.12 + 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.4);
-        osc.connect(gain);
-        gain.connect(this.ctx!.destination);
-        osc.start(now + idx * 0.12);
-        osc.stop(now + idx * 0.12 + 0.45);
-      });
-    } catch (e) {
-      console.warn('Erro ao tocar chime do timer:', e);
-    }
-  }
-
-  // Clique sutil para votos, escolhas e botões de jogo
-  public playClick() {
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(520, now);
-      osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.06);
-    } catch {
-      // ignora
-    }
-  }
-
-  // Som de giro desacelerando (Garrafa / Roleta de Nomes)
-  public playSpin(durationSec = 2.4) {
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
-      const ticks = 18;
-      for (let i = 0; i < ticks; i++) {
-        const progress = i / (ticks - 1);
-        const offset = durationSec * Math.pow(progress, 1.85);
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(680 - progress * 240, now + offset);
-        gain.gain.setValueAtTime(0.001, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.09, now + offset + 0.006);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now + offset);
-        osc.stop(now + offset + 0.055);
+      const ctx = this.ctx;
+      if (ctx.state === 'suspended') {
+        ctx
+          .resume()
+          .then(() => fn(ctx))
+          .catch(() => {});
+      } else {
+        fn(ctx);
       }
     } catch {
       // ignora
     }
   }
 
+  // Toca um chime suave e aveludado de 3 notas quando o cronômetro chega a zero
+  public playTimerChime() {
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.12 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.46);
+      });
+    });
+  }
+
+  // Clique nítido para votos, escolhas e botões de jogo
+  public playClick() {
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(560, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    });
+  }
+
+  // Som de giro desacelerando (Garrafa / Roleta de Nomes)
+  public playSpin(durationSec = 2.4) {
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
+      const ticks = Math.max(10, Math.round(durationSec * 7.5));
+      for (let i = 0; i < ticks; i++) {
+        const progress = i / (ticks - 1);
+        const offset = durationSec * Math.pow(progress, 1.8);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(720 - progress * 260, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + offset + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.06);
+      }
+    });
+  }
+
   // Som de dados rolando na mesa
   public playDiceRoll() {
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
       const offsets = [0, 0.08, 0.17, 0.27, 0.39, 0.52, 0.67, 0.84];
       offsets.forEach((offset, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'square';
-        const baseFreq = 260 + (idx % 3) * 95;
+        const baseFreq = 280 + (idx % 3) * 105;
         osc.frequency.setValueAtTime(baseFreq, now + offset);
-        osc.frequency.exponentialRampToValueAtTime(120, now + offset + 0.035);
-        gain.gain.setValueAtTime(0.05, now + offset);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.04);
-        const filter = this.ctx!.createBiquadFilter();
+        osc.frequency.exponentialRampToValueAtTime(130, now + offset + 0.04);
+        gain.gain.setValueAtTime(0.18, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
+        const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(900, now + offset);
+        filter.frequency.setValueAtTime(1100, now + offset);
         osc.connect(gain);
         gain.connect(filter);
-        filter.connect(this.ctx!.destination);
+        filter.connect(ctx.destination);
         osc.start(now + offset);
-        osc.stop(now + offset + 0.045);
+        osc.stop(now + offset + 0.05);
       });
-    } catch {
-      // ignora
-    }
+    });
   }
 
   // Brilho dourado ao revelar carta ou resultado
   public playCardReveal() {
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
       [440, 554.37, 659.25].forEach((freq, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now + idx * 0.06);
         gain.gain.setValueAtTime(0.001, now + idx * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.06 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.26, now + idx * 0.06 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.3);
         osc.connect(gain);
-        gain.connect(this.ctx!.destination);
+        gain.connect(ctx.destination);
         osc.start(now + idx * 0.06);
-        osc.stop(now + idx * 0.06 + 0.32);
+        osc.stop(now + idx * 0.06 + 0.34);
       });
-    } catch {
-      // ignora
-    }
+    });
   }
 
   // Acorde alegre ao concluir desafio / pontuar
   public playSuccessChime() {
-    try {
-      this.initContext();
-      if (!this.ctx) return;
-      const now = this.ctx.currentTime;
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
       [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        const osc = this.ctx!.createOscillator();
-        const gain = this.ctx!.createGain();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now + idx * 0.07);
         gain.gain.setValueAtTime(0.001, now + idx * 0.07);
-        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.07 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + idx * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.34);
         osc.connect(gain);
-        gain.connect(this.ctx!.destination);
+        gain.connect(ctx.destination);
         osc.start(now + idx * 0.07);
-        osc.stop(now + idx * 0.07 + 0.36);
+        osc.stop(now + idx * 0.07 + 0.38);
       });
-    } catch {
-      // ignora
-    }
+    });
+  }
+
+  // Som grave suave para recusa / beber gole
+  public playDrinkAlert() {
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
+      [330, 246.94].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.24, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.28);
+      });
+    });
   }
 }
 

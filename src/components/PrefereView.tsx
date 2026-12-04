@@ -45,6 +45,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
     totalVotes >= 2 && votesA !== votesB ? (votesA < votesB ? 'A' : 'B') : null;
 
   const handleReset = () => {
+    audioPlayer.playClick();
     confetti({
       particleCount: 30,
       spread: 50,
@@ -184,7 +185,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
           <div className="flex gap-2">
             {totalVotes > 0 && (
               <button
-                onClick={() => { setVotesA(0); setVotesB(0); }}
+                onClick={() => { audioPlayer.playClick(); setVotesA(0); setVotesB(0); }}
                 className="px-3 py-2.5 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold transition"
               >
                 Zerar Votos

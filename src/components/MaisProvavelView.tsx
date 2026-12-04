@@ -40,6 +40,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
 
   const handleReset = () => {
+    audioPlayer.playClick();
     confetti({
       particleCount: 30,
       spread: 50,
