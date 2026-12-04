@@ -10,6 +10,7 @@ interface PendingPixData {
 }
 
 const PENDING_PIX_KEY = 'kama_pending_pix';
+const CHECKOUT_COMING_SOON = true;
 
 function loadSavedPix(): PendingPixData | null {
   try {
@@ -243,6 +244,15 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
             <div className="bg-emerald-900/15 border border-emerald-700/40 rounded-lg p-2 text-xs font-bold text-emerald-900">
               ✓ Seu Acesso VIP Vitalício já está ativo neste aparelho!
             </div>
+          ) : CHECKOUT_COMING_SOON ? (
+            <div className="space-y-2 pt-1">
+              <div className="w-full py-2.5 px-3 bg-[#1C0307] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl border border-[#D4AF37]/60 shadow-inner">
+                ⏳ ASSINATURA VIP EM BREVE
+              </div>
+              <p className="text-[11px] text-[#5C2B1D] font-serif leading-snug">
+                Estamos em fase de testes! Em breve você poderá liberar todas as 150 posições e modos +18 diretamente por aqui via Pix ou Cartão.
+              </p>
+            </div>
           ) : pixData ? (
             <div className="space-y-2.5 pt-1">
               {pixData.qr_code_base64 && (
@@ -307,7 +317,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
             </div>
           )}
 
-          {!isVip && (
+          {!isVip && !CHECKOUT_COMING_SOON && (
             <button
               onClick={handleCheckoutMercadoPago}
               disabled={isLoadingCheckout}
