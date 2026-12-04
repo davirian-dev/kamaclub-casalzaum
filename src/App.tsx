@@ -357,32 +357,49 @@ export const App: React.FC = () => {
     showToast('Parabéns! Seu Acesso VIP do Clube do Casalzão foi ativado com sucesso!');
   };
 
-  // Verificação automática de retorno do Checkout Mercado Pago
+  // Verificação automática de retorno do Checkout Mercado Pago OU Pix pendente salvo no navegador
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const vipStatus = params.get('vip_status');
     const paymentId = params.get('payment_id') || params.get('collection_id');
 
-    if (vipStatus === 'success' && paymentId) {
-      fetch(`/api/mercadopago/verify-payment?payment_id=${encodeURIComponent(paymentId)}`)
+    const verifyAndUnlock = (idToVerify: string, showPendingToast: boolean) => {
+      fetch(`/api/mercadopago/verify-payment?payment_id=${encodeURIComponent(idToVerify)}`)
         .then((res) => res.json())
         .then((data) => {
           if (data?.approved) {
+            localStorage.removeItem('kama_pending_pix');
             setIsVip(true);
             localStorage.setItem('kama_vip', 'true');
             showToast('Pagamento aprovado no Mercado Pago! Seu Acesso VIP foi liberado.');
-          } else {
+          } else if (showPendingToast) {
             showToast('Pagamento ainda em processamento. Assim que aprovar, seu VIP será liberado.');
           }
         })
         .catch(() => {
-          showToast('Não foi possível verificar o pagamento agora. Tente novamente em instantes.');
-        })
-        .finally(() => {
-          window.history.replaceState({}, document.title, window.location.pathname);
+          if (showPendingToast) {
+            showToast('Não foi possível verificar o pagamento agora. Tente novamente em instantes.');
+          }
         });
+    };
+
+    if (vipStatus === 'success' && paymentId) {
+      verifyAndUnlock(paymentId, true);
+      window.history.replaceState({}, document.title, window.location.pathname);
     } else if (vipStatus) {
       window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (localStorage.getItem('kama_vip') !== 'true') {
+      const pendingPix = safeParseJson<{ payment_id?: string; expires_at?: string } | null>(
+        'kama_pending_pix',
+        null
+      );
+      if (
+        pendingPix?.payment_id &&
+        pendingPix?.expires_at &&
+        new Date(pendingPix.expires_at).getTime() > Date.now()
+      ) {
+        verifyAndUnlock(pendingPix.payment_id, false);
+      }
     }
   }, []);
 
