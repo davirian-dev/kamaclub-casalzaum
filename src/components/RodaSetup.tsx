@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Participant, GameMode, GenderIdentity, SexualOrientation, IntimateRole } from '../types';
-import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play } from 'lucide-react';
+import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock } from 'lucide-react';
 
 // Mapeamento de rótulos elegantes para exibição dos badges
 const GENDER_LABELS: Record<string, string> = {
@@ -34,6 +34,8 @@ interface RodaSetupProps {
   onChangeGameMode: (mode: GameMode) => void;
   hideLgbt: boolean;
   onToggleHideLgbt: (hide: boolean) => void;
+  isVip: boolean;
+  onOpenVipModal: () => void;
   onResetAll?: () => void;
   onStartGame?: () => void;
 }
@@ -45,6 +47,8 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   onChangeGameMode,
   hideLgbt,
   onToggleHideLgbt,
+  isVip,
+  onOpenVipModal,
   onResetAll,
   onStartGame
 }) => {
@@ -121,13 +125,24 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
           </button>
 
           <button
-            onClick={() => onChangeGameMode('kama')}
-            className={`p-2 rounded-xl text-center border transition-all ${
-              gameMode === 'kama'
+            onClick={() => {
+              if (!isVip) {
+                onOpenVipModal();
+                return;
+              }
+              onChangeGameMode('kama');
+            }}
+            className={`p-2 rounded-xl text-center border transition-all relative ${
+              gameMode === 'kama' && isVip
                 ? 'bg-[#8A0E26] text-white border-[#D4AF37] font-bold shadow-md'
                 : 'bg-[#F2E4CA] text-[#421913] border-[#D4AF37]/40 hover:bg-[#EBD6B5]'
             }`}
           >
+            {!isVip && (
+              <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 bg-[#8A0E26] text-[#FFDF78] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full">
+                <Lock className="w-2.5 h-2.5" /> VIP
+              </span>
+            )}
             <span className="block text-lg">🔥</span>
             <span className="text-xs block font-cinzel">Kama +18</span>
             <span className="text-[10px] opacity-80">Sem tabus</span>

@@ -22,7 +22,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Sustente a cintura e os quadris com firmeza para guiar a cadência sem cansar as pernas.',
     passiveTip: 'Apoie o peito e solte o peso dos ombros, sincronizando a respiração com os movimentos.',
     versatileTip: 'Invertam a inclinação do tronco para alternar quem conduz a pressão e os beijos.',
-    isVip: false
+    isVip: true
   },
   {
     id: '69-original',
@@ -45,7 +45,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Controle o peso do corpo sobre os joelhos para não pressionar quem está embaixo.',
     passiveTip: 'Relaxe o quadril e guie suavemente a velocidade dos movimentos.',
     versatileTip: 'Variação em conchinha lateral de lado se quiserem zero sustentação de peso.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'amazona',
@@ -89,7 +89,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Coloquem dois travesseiros altos sob a lombar para sustentar o arco sem fadiga.',
     activeTip: 'Mantenha passadas firmes e cadenciadas, sincronizadas com a respiração.',
     passiveTip: 'Concentre-se em relaxar a musculatura pélvica e respirar fundo.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'avanco',
@@ -111,7 +111,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Uma almofada sob o joelho flexionado evita pressão na articulação.',
     activeTip: 'Use o peso do tronco para estabilizar sem esmagar.',
     passiveTip: 'Abrace a perna de apoio ou as costas do parceiro.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'bailarina',
@@ -133,7 +133,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Usem a parede firme como apoio para não perder o equilíbrio.',
     activeTip: 'Mantenha os joelhos semiflexionados para absorver o impacto.',
     passiveTip: 'Entrelace os braços no pescoço do parceiro para dividir o peso.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'bambole',
@@ -155,7 +155,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Reduzam a velocidade: o segredo do bambolê é o atrito lento e não a rapidez.',
     activeTip: 'Acompanhe o giro da parceira mantendo a base firme.',
     passiveTip: 'Comande a rotação e a intensidade dos círculos.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'bebedouro',
@@ -199,7 +199,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Sincronizem a força para que o atrito não cause desconforto na pele.',
     activeTip: 'Puxe-a contra seu corpo mantendo pressão constante.',
     passiveTip: 'Apoie as mãos no peito dele e entregue-se ao ritmo acelerado.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'cachorrinho',
@@ -243,7 +243,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Excelente para quem cansa de joelhos no cachorrinho tradicional.',
     activeTip: 'Abrace firme a cintura dela e ajude na elevação do quadril.',
     passiveTip: 'Incline a cabeça para trás no ombro dele para receber beijos no pescoço.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'carrinho-de-mao',
@@ -265,7 +265,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Pratiquem na beirada da cama para ela poder apoiar o tronco se cansar.',
     activeTip: 'Sustente o peso dela com as pernas firmes e coluna ereta.',
     passiveTip: 'Mantenha os braços esticados e abdômen contraído.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'conchinha',
@@ -309,7 +309,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Usar travesseiros sob as costas dela para nivelar a altura.',
     activeTip: 'Deslize com movimentos laterais em vez de frontais.',
     passiveTip: 'Apoie a perna de cima sobre o quadril dele.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'danca-do-colo',
@@ -353,7 +353,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Almofadas sob os joelhos de ambos evitam incômodo nas patelas.',
     activeTip: 'Segure-a firme pelos ombros ou cintura para não perder o equilíbrio.',
     passiveTip: 'Abrace o pescoço dele e olhe nos olhos.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'dominador',
@@ -375,7 +375,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Nunca aperte os pulsos com força excessiva: a pegada deve ser firme e excitante, sem dor.',
     activeTip: 'Alterne entre momentos de contenção e carícias livres no rosto.',
     passiveTip: 'Entregue o controle e foque nas sensações do corpo.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'flor-de-lotus',
@@ -397,7 +397,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Apoiem as costas em almofadas contra a parede se precisarem de descanso.',
     activeTip: 'Mantenha a coluna reta e faça pequenas pulsações pélvicas.',
     passiveTip: 'Abrace com carinho e solte o peso dos ombros.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'frango-assado',
@@ -419,7 +419,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Travesseiro alto sob o bumbum dela eleva o quadril e elimina pressão nas costas.',
     activeTip: 'Segure firme nas coxas dela para guiar com segurança.',
     passiveTip: 'Deixe as pernas relaxadas sobre os ombros dele.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'garganta-profunda',
@@ -441,7 +441,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'A respiração profunda pelo nariz ajuda a relaxar a musculatura da garganta.',
     activeTip: 'Nunca empurre a cabeça da parceira sem o consentimento claro dela.',
     passiveTip: 'Dite a profundidade e faça pausas para respirar.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'macaco',
@@ -463,7 +463,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Certifiquem-se de que a cadeira é estável e não escorrega no chão.',
     activeTip: 'Apoie uma das mãos no encosto da cadeira para ritmo constante.',
     passiveTip: 'Distribua o peso entre as pernas e os braços apoiados.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'mordaca',
@@ -485,7 +485,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'O clima de submissão consensual aumenta a excitação mental de ambos.',
     activeTip: 'Conduza com movimentos firmes e olhe nos olhos dele.',
     passiveTip: 'Aprecie a beleza da parceira no controle absoluto.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'papai-e-mamae',
@@ -529,7 +529,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Excelente posição para quando a cama tem pouco espaço ou querem variar sem cansaço.',
     activeTip: 'Gire o quadril levemente durante cada estocada.',
     passiveTip: 'Ajuste a perna de cima para abrir mais o ângulo.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'portas-do-paraiso',
@@ -573,7 +573,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'O homem pode esticar as mãos para acariciar o bumbum dela durante o galope.',
     activeTip: 'Aproveite o controle e use os pés no colchão para impulsionar.',
     passiveTip: 'Desfrute da visão espetacular e segure nas coxas dela.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'sache-de-cha',
@@ -617,7 +617,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Um travesseiro sob o peito da mulher torna a postura acolhedora por longos minutos.',
     activeTip: 'Abrace as costelas dela e sussurre no ouvido.',
     passiveTip: 'Feche os olhos e aproveite a sensação de acolhimento e calor.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'terapia-oral',
@@ -661,7 +661,7 @@ export const INITIAL_POSITIONS: Position[] = [
     comfortTip: 'Excelente para quem quer atingir o orgasmo feminino sem cansar os braços.',
     activeTip: 'Mantenha a pressão pélvica constante durante todo o vai e vem.',
     passiveTip: 'Entrelace a perna com firmeza para guiar a fricção.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'vaqueira',
@@ -872,7 +872,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Segure a cintura ou coxa da parceira para ajudar na tração do movimento.',
     passiveTip: 'Incline levemente a pelve para cima para maximizar o contato.',
     versatileTip: 'Podem alternar quem fica mais apoiada nas costas e quem dita o ritmo.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-40',
@@ -895,7 +895,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Use as mãos nos quadris do parceiro para dar apoio sem forçar o ritmo.',
     passiveTip: 'Você controla 100% da descida e do ângulo — incline o tronco para frente ou trás.',
     versatileTip: 'Ao finalizar ou pausar, invertam quem está por cima para uma segunda rodada.',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-41',
@@ -919,7 +919,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Guie as mãos do par exatamente para onde quer sentir mais pressão.',
     versatileTip: 'Funciona perfeitamente para qualquer identidade de gênero e orientação.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-42',
@@ -943,7 +943,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Relaxe os ombros na cama e abrace as pernas para intensificar a sensação.',
     versatileTip: 'Depois de alguns minutos, invertam a borda da cama para alternar quem comanda.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-43',
@@ -991,7 +991,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Aproveite a transição para relaxar e receber todo o estímulo sem pressa.',
     versatileTip: 'A essência desta posição é celebrar os dois papéis com a mesma entrega.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   // ==========================================
   // CLÁSSICOS IKAMASUTRA + FETICHES + GRUPAL
@@ -1042,7 +1042,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Coloque as mãos atrás da cabeça ou segure o lençol para relaxar o tronco.',
     versatileTip: 'Podem alternar para oral imediato apenas aproximando o rosto.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-47',
@@ -1066,7 +1066,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Aperte levemente as coxas para aumentar a pressão interna.',
     versatileTip: 'Ideal para começar devagar e evoluir para posições mais abertas.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-48',
@@ -1234,7 +1234,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Flexione a perna superior para facilitar o encaixe.',
     versatileTip: 'Troquem o lado do X para variar a sensação.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-55',
@@ -1282,7 +1282,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Puxe o joelho mais para cima se quiser mais profundidade.',
     versatileTip: 'Funciona muito bem tanto em sexo vaginal quanto anal.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-57',
@@ -1306,7 +1306,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Deixe os braços estendidos para frente segurando a cabeceira ou travesseiro.',
     versatileTip: 'Pode ser combinada com venda nos olhos para entrega total.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-58',
@@ -1450,7 +1450,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Coloque uma almofada sob o quadril se quiser inclinar levemente para cima.',
     versatileTip: 'Pode ser feita em ritmo lento e sensual ou bem intenso.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-64',
@@ -1474,7 +1474,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Segure as mãos do ativo ou guie o toque para onde preferir.',
     versatileTip: 'Muito confortável para sessões longas.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   // ==========================================
   // POSIÇÕES DE FETICHES, BDSM, LGBTQIA+ & GRUPAL
@@ -1645,7 +1645,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Incline o tronco levemente para trás para expor mais o clitóris.',
     versatileTip: 'Ambas chegam juntas com estímulo simultâneo.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-72',
@@ -1669,7 +1669,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Respire fundo e use a mão para guiar o encaixe inicial.',
     versatileTip: 'Basta rolar para o outro lado para trocar quem fica atrás.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-73',
@@ -1768,7 +1768,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Use a mão livre para estimular o clitóris/frontal.',
     versatileTip: 'Troquem a perna de apoio no meio da relação.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-77',
@@ -1792,7 +1792,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Ajuste o quadril para encontrar o ponto exato de pressão.',
     versatileTip: 'Fácil de inverter o lado sem sair da posição.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-78',
@@ -1840,7 +1840,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Acompanhe o ritmo da respiração em vez de acelerar.',
     versatileTip: 'Funciona para qualquer casal que busca conexão profunda.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-80',
@@ -1936,7 +1936,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Apoie as mãos nos ombros do par para dar impulso.',
     versatileTip: 'Ótima para rapidinhas na cozinha, corredor ou banheiro.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-84',
@@ -1960,7 +1960,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Use a inclinação do tronco para dosar a pressão interna.',
     versatileTip: 'Facilmente alternável com a Vaqueira Clássica.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   // ==========================================
   // SELEÇÃO DE VERÃO, MESTRE, ANTIGA & PROFISSIONAL (POS-85 A POS-110)
@@ -2035,7 +2035,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Mantenha o tronco levemente inclinado para frente.',
     versatileTip: 'Também funciona no banco do carona bem reclinado.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-88',
@@ -2179,7 +2179,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Relaxe os glúteos para permitir entrada suave e profunda.',
     versatileTip: 'Perfeita para noites românticas e lentas.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-94',
@@ -2203,7 +2203,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Ajuste o quanto dobra os joelhos para dosar a profundidade.',
     versatileTip: 'Pode ser suavizada apoiando os pés no peito do ativo.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-95',
@@ -2227,7 +2227,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Envolva a perna superior na cintura do par.',
     versatileTip: 'Muito confortável para manter a conversa e provocação.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-96',
@@ -2251,7 +2251,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Mantenha o peito aberto e respiração fluida.',
     versatileTip: 'Ótima transição para o Cachorrinho tradicional.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-97',
@@ -2275,7 +2275,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Empurre suavemente a parede para controlar a contra-pressão.',
     versatileTip: 'Excelente para intensificar o ritmo final.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-98',
@@ -2419,7 +2419,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Apoie o rosto no pescoço do ativo.',
     versatileTip: 'Muito intensa emocional e fisicamente.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-104',
@@ -2467,7 +2467,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Incline-se para trás apoiando as mãos na pedra.',
     versatileTip: 'Clássica espontânea fora do quarto.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-106',
@@ -2539,7 +2539,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Puxe suavemente o batente para trás encontrando o ritmo.',
     versatileTip: 'Ótima para surpreender o par ao chegar em casa.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-109',
@@ -2662,7 +2662,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Use a palavra de pausa se quiser encerrar ou mudar para banho normal.',
     versatileTip: 'Podem alternar logo em seguida para sexo em pé no chuveiro.',
     roleFocus: 'ativo',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-114',
@@ -2950,7 +2950,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Segure as bordas da cama ou abrace as próprias coxas.',
     versatileTip: 'Clássica indispensável para quem gosta de conduzir.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-126',
@@ -2974,7 +2974,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Arqueie levemente a lombar para receber mais fundo.',
     versatileTip: 'Rápida e prática fora do quarto.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-127',
@@ -2998,7 +2998,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Explore o ângulo que mais estimula seu ponto de prazer.',
     versatileTip: 'Fácil de alternar para de frente sem perder o ritmo.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-128',
@@ -3046,7 +3046,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Aproveite os dois lados da mesma noite.',
     versatileTip: 'Celebra a versatilidade sem rótulos fixos.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-130',
@@ -3145,7 +3145,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Explore o ritmo lento alternado com acelerações.',
     versatileTip: 'Confortável para sessões demoradas.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-134',
@@ -3193,7 +3193,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Ajuste a inclinação até sentir pressão direta.',
     versatileTip: 'Facilmente invertida para Asiática Invertida.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-136',
@@ -3241,7 +3241,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Arqueie a lombar para ampliar o prazer.',
     versatileTip: 'Uma das favoritas para quem gosta de pegada forte.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-138',
@@ -3289,7 +3289,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Relaxe a cabeça nos braços dobrados.',
     versatileTip: 'Muito confortável para qualquer casal.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-140',
@@ -3313,7 +3313,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Controle a inclinação para encontrar o ponto exato.',
     versatileTip: 'Combina perfeitamente com a Roda-Gigante.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-141',
@@ -3385,7 +3385,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Balance o quadril acompanhando a língua do par.',
     versatileTip: 'Funciona perfeitamente para todos os gêneros.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-144',
@@ -3433,7 +3433,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Relaxe os ombros na cama aproveitando o ângulo.',
     versatileTip: 'Troque a perna erguida no meio da relação.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-146',
@@ -3457,7 +3457,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Aperte as pernas para intensificar o atrito.',
     versatileTip: 'Clássica indispensável do iKamasutra.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-147',
@@ -3481,7 +3481,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Empine o quadril para ajustar o ângulo perfeito.',
     versatileTip: 'Rápida, intensa e sem esforço.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-148',
@@ -3553,7 +3553,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Concentre-se no ângulo que traz maior prazer.',
     versatileTip: 'Fechamento de ouro para o catálogo de 150 posições!',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   }
 ];
 

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Challenge, Participant, GameMode } from '../types';
-import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices } from 'lucide-react';
+import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices, Lock } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
 import { DadosClimaView } from './DadosClimaView';
 import { GarrafaView } from './GarrafaView';
@@ -25,6 +25,8 @@ interface GameViewProps {
   onNotify?: (msg: string) => void;
   onGoToSetup?: () => void;
   onResetGame?: () => void;
+  isVip?: boolean;
+  onOpenVipModal?: () => void;
 }
 
 export const GameView: React.FC<GameViewProps> = ({
@@ -40,7 +42,9 @@ export const GameView: React.FC<GameViewProps> = ({
   onChangeRound,
   onNotify,
   onGoToSetup,
-  onResetGame
+  onResetGame,
+  isVip = false,
+  onOpenVipModal
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
@@ -72,8 +76,10 @@ export const GameView: React.FC<GameViewProps> = ({
   // Rodadas 1-3: Nível 1 (Aquecimento)
   // Rodadas 4-7: Nível 2 (Esquenta)
   // Rodadas 8+: Nível 3 (Kama Picante)
-  const autoLevel = roundNumber <= 3 ? 1 : roundNumber <= 7 ? 2 : 3;
-  const effectiveLevel = selectedLevel === 'todos' ? autoLevel : selectedLevel;
+  const rawAutoLevel = roundNumber <= 3 ? 1 : roundNumber <= 7 ? 2 : 3;
+  const autoLevel = isVip ? rawAutoLevel : Math.min(2, rawAutoLevel);
+  const effectiveLevel =
+    selectedLevel === 'todos' ? autoLevel : isVip ? selectedLevel : Math.min(2, selectedLevel);
 
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
   const baseChallenges = challenges.filter((c) => {
@@ -608,17 +614,35 @@ export const GameView: React.FC<GameViewProps> = ({
                   N2
                 </button>
                 <button
-                  onClick={() => { setSelectedLevel(3); setCurrentIdx(0); }}
-                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
-                    selectedLevel === 3
+                  onClick={() => {
+                    if (!isVip) {
+                      onOpenVipModal?.();
+                      return;
+                    }
+                    setSelectedLevel(3);
+                    setCurrentIdx(0);
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 ${
+                    selectedLevel === 3 && isVip
                       ? 'bg-[#8A0E26] text-white shadow border border-[#D4AF37]/50'
                       : 'bg-[#2A050B] text-[#F6EAD2]/70 hover:text-white'
                   }`}
                 >
+                  {!isVip && <Lock className="w-2.5 h-2.5 text-[#D4AF37]" />}
                   N3
                 </button>
               </div>
             </div>
+
+          {!isVip && rawAutoLevel === 3 && (
+            <button
+              onClick={() => onOpenVipModal?.()}
+              className="w-full py-1.5 px-3 bg-[#1C0307] border border-[#D4AF37]/40 rounded-xl text-[11px] text-[#FFDF78] flex items-center justify-center gap-1.5 hover:bg-[#2A050B] transition"
+            >
+              <Lock className="w-3 h-3 text-[#D4AF37]" />
+              <span>Rodada 8+ atingida! Desbloqueie o Nível 3 Picante no VIP</span>
+            </button>
+          )}
 
           {/* Card Pergaminho do Desafio / Eu Nunca */}
           {!isRevealPending && (

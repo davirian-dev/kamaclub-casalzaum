@@ -140,10 +140,13 @@ export const App: React.FC = () => {
     return [];
   });
 
-  // Clima da Partida
-  const [gameMode, setGameMode] = useState<GameMode>(
-    () => (localStorage.getItem('kama_game_mode') as GameMode) || 'esquenta'
-  );
+  // Clima da Partida (Kama +18 exige VIP)
+  const [gameMode, setGameMode] = useState<GameMode>(() => {
+    const saved = (localStorage.getItem('kama_game_mode') as GameMode) || 'esquenta';
+    const vip = localStorage.getItem('kama_vip') === 'true';
+    if (saved === 'kama' && !vip) return 'esquenta';
+    return saved;
+  });
 
   // Filtro tradicional (oculta LGBT/menage para quem quiser)
   const [hideLgbt, setHideLgbt] = useState(
@@ -538,6 +541,8 @@ export const App: React.FC = () => {
               onNotify={showToast}
               onGoToSetup={() => setCurrentTab('roda')}
               onResetGame={handleResetGame}
+              isVip={isVip}
+              onOpenVipModal={() => setIsVipModalOpen(true)}
             />
           )}
 
@@ -566,6 +571,8 @@ export const App: React.FC = () => {
               onChangeGameMode={setGameMode}
               hideLgbt={hideLgbt}
               onToggleHideLgbt={setHideLgbt}
+              isVip={isVip}
+              onOpenVipModal={() => setIsVipModalOpen(true)}
               onResetAll={handleResetGame}
               onStartGame={() => setCurrentTab('jogar')}
             />
@@ -581,6 +588,8 @@ export const App: React.FC = () => {
               onAddScore={handleAddScore}
               gameMode={gameMode}
               hideLgbt={hideLgbt}
+              isVip={isVip}
+              onOpenVipModal={() => setIsVipModalOpen(true)}
             />
           )}
 
@@ -691,6 +700,9 @@ export const App: React.FC = () => {
           onAddChallenge={handleAddCustomChallenge}
           onAddPosition={handleAddCustomPosition}
           onNotify={showToast}
+          isVip={isVip}
+          customCount={customChallenges.length + customPositions.length}
+          onOpenVipModal={() => setIsVipModalOpen(true)}
         />
 
         {/* Modal de Confirmação: Nova Rodada */}

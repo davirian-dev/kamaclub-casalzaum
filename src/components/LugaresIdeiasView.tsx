@@ -12,6 +12,8 @@ interface LugaresIdeiasViewProps {
   onAddScore?: (pts: number) => void;
   gameMode?: GameMode;
   hideLgbt?: boolean;
+  isVip?: boolean;
+  onOpenVipModal?: () => void;
 }
 
 export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
@@ -22,7 +24,9 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   onAddCustomIdea,
   onAddScore,
   gameMode = 'esquenta',
-  hideLgbt = false
+  hideLgbt = false,
+  isVip = false,
+  onOpenVipModal
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'lugares' | 'ideias' | 'fetiches' | 'criar'>('lugares');
   const [selectedIdeaCategory, setSelectedIdeaCategory] = useState<'Todas' | IdeaCard['category']>('Todas');
@@ -99,6 +103,8 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           participants={participants}
+          isVip={isVip}
+          onOpenVipModal={onOpenVipModal}
         />
       )}
 

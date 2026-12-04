@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Challenge, Position, GameMode } from '../types';
-import { PlusCircle, X, Sparkles, BookOpen, Flame } from 'lucide-react';
+import { PlusCircle, X, BookOpen, Flame, Lock } from 'lucide-react';
 
 interface CriarPersonalizadoModalProps {
   isOpen: boolean;
@@ -8,6 +8,9 @@ interface CriarPersonalizadoModalProps {
   onAddChallenge: (ch: Challenge) => void;
   onAddPosition: (pos: Position) => void;
   onNotify?: (msg: string) => void;
+  isVip?: boolean;
+  customCount?: number;
+  onOpenVipModal?: () => void;
 }
 
 export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = ({
@@ -15,8 +18,12 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
   onClose,
   onAddChallenge,
   onAddPosition,
-  onNotify
+  onNotify,
+  isVip = false,
+  customCount = 0,
+  onOpenVipModal
 }) => {
+  const reachedFreeLimit = !isVip && customCount >= 3;
   const [activeTab, setActiveTab] = useState<'desafio' | 'posicao'>('desafio');
 
   // Form Desafio
@@ -115,6 +122,30 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
         </div>
 
         {/* Abas Alternar entre Desafio e Posição */}
+        {reachedFreeLimit ? (
+          <div className="bg-[#FAF2DF] border border-[#D4AF37] rounded-2xl p-4 text-center space-y-3">
+            <div className="w-10 h-10 mx-auto rounded-full bg-[#8A0E26] text-[#FFDF78] flex items-center justify-center">
+              <Lock className="w-5 h-5" />
+            </div>
+            <h3 className="font-cinzel font-bold text-sm text-[#2E0B12]">
+              LIMITE DE 3 CRIAÇÕES GRÁTIS ATINGIDO
+            </h3>
+            <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
+              No plano gratuito você já criou {customCount} itens personalizados. Assine o VIP Vitalício para criar desafios e posições ilimitadas!
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenVipModal?.();
+              }}
+              className="w-full py-2.5 bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition"
+            >
+              Desbloquear Criações Ilimitadas no VIP
+            </button>
+          </div>
+        ) : (
+        <>
         <div className="grid grid-cols-2 gap-2 bg-[#1C0307] p-1.5 rounded-xl border border-[#D4AF37]/40 text-xs font-cinzel">
           <button
             type="button"
@@ -344,6 +375,8 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
               Salvar Posição no Catálogo
             </button>
           </form>
+        )}
+        </>
         )}
       </div>
     </div>
