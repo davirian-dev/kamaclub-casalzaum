@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GameMode, Participant } from '../types';
 import { canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
+import { ComoJogarBox } from './ComoJogarBox';
 import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -163,6 +164,14 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
       <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed px-1">
         Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
       </p>
+
+      <ComoJogarBox
+        title="Dados do Clima"
+        steps={[
+          'Toque em "Rolar Dados do Clima" para sortear o par + Ação, Ritmo e Ambiente.',
+          'Realizem a combinação juntos e toquem em "Cumpri essa combinação" para ganhar +50 pts.'
+        ]}
+      />
 
       {activePair && (
         <div className="bg-[#1C0307] border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-xs text-[#F6EAD2] flex items-center justify-center gap-2 shadow-inner">

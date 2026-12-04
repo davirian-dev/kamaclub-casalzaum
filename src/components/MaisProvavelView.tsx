@@ -3,6 +3,7 @@ import { GameMode, MostLikelyCard, Participant } from '../types';
 import { RotateCcw, ChevronRight, Crown, Users } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
+import { ComoJogarBox } from './ComoJogarBox';
 
 interface MaisProvavelViewProps {
   cards: MostLikelyCard[];
@@ -106,6 +107,14 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
           </button>
         </div>
       </div>
+
+      <ComoJogarBox
+        title="Quem é Mais Provável?"
+        steps={[
+          'Leiam a pergunta, contem até 3 e todos apontam para alguém da roda.',
+          'Toquem no nome da pessoa mais votada para registrar o voto e passar para a próxima.'
+        ]}
+      />
 
       {/* Feedback rápido do último votado */}
       {lastWinner && (

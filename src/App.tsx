@@ -16,7 +16,7 @@ import {
   INITIAL_PLACES,
   INITIAL_IDEAS
 } from './data/mockData';
-import { Participant, GameMode, IdeaCard, Challenge, Position, PlaceCategory } from './types';
+import { Participant, GameMode, IdeaCard, Challenge, Position, PlaceCategory, MostLikelyCard, PrefereCard } from './types';
 import { ShieldCheck, ExternalLink, Heart, Sparkles, MessageSquare, Download } from 'lucide-react';
 
 function safeParseJson<T>(key: string, fallback: T): T {
@@ -91,6 +91,14 @@ export const App: React.FC = () => {
       return [];
     }
   });
+
+  const [customMaisProvavel, setCustomMaisProvavel] = useState<MostLikelyCard[]>(() =>
+    safeParseJson<MostLikelyCard[]>('kama_custom_mais_provavel', [])
+  );
+
+  const [customPrefere, setCustomPrefere] = useState<PrefereCard[]>(() =>
+    safeParseJson<PrefereCard[]>('kama_custom_prefere', [])
+  );
 
   // Instalação PWA (Android/Chrome + instrução dedicada para iPhone/iOS Safari)
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -352,6 +360,24 @@ export const App: React.FC = () => {
     handleAddScore(40);
   };
 
+  const handleAddCustomMaisProvavel = (card: MostLikelyCard) => {
+    setCustomMaisProvavel((prev) => {
+      const next = [card, ...prev];
+      localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(next));
+      return next;
+    });
+    handleAddScore(30);
+  };
+
+  const handleAddCustomPrefere = (card: PrefereCard) => {
+    setCustomPrefere((prev) => {
+      const next = [card, ...prev];
+      localStorage.setItem('kama_custom_prefere', JSON.stringify(next));
+      return next;
+    });
+    handleAddScore(30);
+  };
+
   // Ativação VIP Mercado Pago
   const handleActivateVip = () => {
     setIsVip(true);
@@ -543,6 +569,8 @@ export const App: React.FC = () => {
               onResetGame={handleResetGame}
               isVip={isVip}
               onOpenVipModal={() => setIsVipModalOpen(true)}
+              customMaisProvavel={customMaisProvavel}
+              customPrefere={customPrefere}
             />
           )}
 
@@ -699,9 +727,16 @@ export const App: React.FC = () => {
           onClose={() => setIsCriarModalOpen(false)}
           onAddChallenge={handleAddCustomChallenge}
           onAddPosition={handleAddCustomPosition}
+          onAddMaisProvavel={handleAddCustomMaisProvavel}
+          onAddPrefere={handleAddCustomPrefere}
           onNotify={showToast}
           isVip={isVip}
-          customCount={customChallenges.length + customPositions.length}
+          customCount={
+            customChallenges.length +
+            customPositions.length +
+            customMaisProvavel.length +
+            customPrefere.length
+          }
           onOpenVipModal={() => setIsVipModalOpen(true)}
         />
 

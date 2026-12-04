@@ -3,6 +3,7 @@ import { Participant, Challenge, GameMode } from '../types';
 import { RotateCw, Users, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X } from 'lucide-react';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
+import { ComoJogarBox } from './ComoJogarBox';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -194,6 +195,15 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
           {isOrganizingWheel ? 'Fechar Roda' : '👥 Fazer / Organizar Roda'}
         </button>
       </div>
+
+      <ComoJogarBox
+        title="Roda da Garrafa"
+        steps={[
+          'Toque em "Girar Garrafa" para sortear quem recebe e quem faz o desafio.',
+          'Se cumprir, toque em "Cumpriram" para somar pontos no placar.',
+          'Não quer cumprir? Sem pressão: escolha "Beber" (1 gole) ou "Pular".'
+        ]}
+      />
 
       {/* Painel Expansível de Organização da Roda de Jogadores */}
       {isOrganizingWheel && (

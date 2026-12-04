@@ -3,6 +3,7 @@ import { Challenge, GameMode } from '../types';
 import { RotateCcw, Shuffle, Beer, Check, ChevronRight, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
+import { ComoJogarBox } from './ComoJogarBox';
 
 interface EuNuncaViewProps {
   challenges: Challenge[];
@@ -96,6 +97,15 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
           </button>
         </div>
       </div>
+
+      <ComoJogarBox
+        title="Eu Nunca"
+        steps={[
+          'Leiam a frase em voz alta para toda a roda.',
+          'Quem JÁ FEZ o que está escrito bebe 1 gole e toca em "Eu Já Fiz!" para somar pontos.',
+          'Quem nunca fez apenas passa para a próxima frase.'
+        ]}
+      />
 
       {/* Card Pergaminho Nobre do Eu Nunca */}
       <div className="card-pergaminho p-5 border-2 border-[#D4AF37]/60 text-center relative overflow-hidden shadow-xl">

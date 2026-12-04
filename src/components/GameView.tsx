@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Challenge, Participant, GameMode } from '../types';
+import { Challenge, Participant, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices, Lock } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
 import { DadosClimaView } from './DadosClimaView';
@@ -9,6 +9,7 @@ import { MaisProvavelView } from './MaisProvavelView';
 import { PrefereView } from './PrefereView';
 import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data/mockData';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
+import { ComoJogarBox } from './ComoJogarBox';
 import confetti from 'canvas-confetti';
 
 interface GameViewProps {
@@ -27,6 +28,8 @@ interface GameViewProps {
   onResetGame?: () => void;
   isVip?: boolean;
   onOpenVipModal?: () => void;
+  customMaisProvavel?: MostLikelyCard[];
+  customPrefere?: PrefereCard[];
 }
 
 export const GameView: React.FC<GameViewProps> = ({
@@ -44,7 +47,9 @@ export const GameView: React.FC<GameViewProps> = ({
   onGoToSetup,
   onResetGame,
   isVip = false,
-  onOpenVipModal
+  onOpenVipModal,
+  customMaisProvavel = [],
+  customPrefere = []
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
@@ -525,7 +530,7 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 3.5: QUEM É MAIS PROVÁVEL */}
       {selectedSubGame === 'mais_provavel' && (
         <MaisProvavelView
-          cards={INITIAL_MAIS_PROVAVEL}
+          cards={[...INITIAL_MAIS_PROVAVEL, ...customMaisProvavel]}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           participants={participants}
@@ -536,7 +541,7 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 3.6: O QUE VOCÊ PREFERE */}
       {selectedSubGame === 'prefere' && (
         <PrefereView
-          cards={INITIAL_PREFERE}
+          cards={[...INITIAL_PREFERE, ...customPrefere]}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}
@@ -546,6 +551,15 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 4: VERDADE OU DESAFIO */}
       {selectedSubGame === 'verdade_desafio' && (
         <>
+          <ComoJogarBox
+            title="Verdade ou Desafio"
+            steps={[
+              'Gire os nomes para sortear quem pergunta e quem responde.',
+              'A pessoa sorteada escolhe entre VERDADE ou DESAFIO antes de ver a carta.',
+              'Não quer responder a verdade ou cumprir o desafio? Sem problemas: toque em BEBER ou PRENDA!'
+            ]}
+          />
+
           {/* Banner de Sorteio de Vez / Roleta de Nomes */}
           <div className="bg-[#1F0307]/95 border-2 border-[#D4AF37]/50 rounded-2xl p-3 shadow-lg space-y-2.5">
               <div className="flex items-center justify-between">
@@ -767,8 +781,18 @@ export const GameView: React.FC<GameViewProps> = ({
                 className="w-full py-3 bg-gradient-to-r from-[#D4AF37] via-[#FFDF78] to-[#AA8010] hover:brightness-110 active:scale-[0.98] text-[#1F0307] font-cinzel font-bold text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#FFDF78]/50"
               >
                 <CheckCircle className="w-4 h-4 text-[#8A0E26]" />
-                CUMPRI O DESAFIO (+{currentChallenge.points} pts)
+                {currentChallenge.type === 'verdade'
+                  ? `RESPONDI A VERDADE (+${currentChallenge.points} pts)`
+                  : `CUMPRI O DESAFIO (+${currentChallenge.points} pts)`}
               </button>
+
+              <p className="text-[11px] text-[#5C2B1D] font-serif text-center bg-[#FAF2DF] border border-[#D4AF37]/30 rounded-lg px-2.5 py-1.5">
+                {currentChallenge.type === 'verdade'
+                  ? 'Não quer responder a verdade? Pode '
+                  : 'Não quer cumprir o desafio? Pode '}
+                <strong className="text-[#8A0E26]">Beber</strong> ou{' '}
+                <strong className="text-[#8A0E26]">Sortear uma Prenda</strong> abaixo:
+              </p>
 
               {/* Opções de Recusa / Beber / Pagar Prenda / Pular */}
               <div className="grid grid-cols-3 gap-2">

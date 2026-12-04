@@ -3,6 +3,7 @@ import { GameMode, PrefereCard } from '../types';
 import { RotateCcw, ChevronRight, Scale, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
+import { ComoJogarBox } from './ComoJogarBox';
 
 interface PrefereViewProps {
   cards: PrefereCard[];
@@ -101,6 +102,14 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
           </button>
         </div>
       </div>
+
+      <ComoJogarBox
+        title="O Que Você Prefere?"
+        steps={[
+          'Leiam as duas opções (A ou B) e cada participante escolhe a sua.',
+          'Toquem nas opções para contar os votos — quem ficar na minoria paga a prenda da carta!'
+        ]}
+      />
 
       {/* Card Pergaminho com as 2 Opções */}
       {currentItem && (
