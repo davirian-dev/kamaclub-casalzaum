@@ -7,7 +7,7 @@ import { GarrafaView } from './GarrafaView';
 import { EuNuncaView } from './EuNuncaView';
 import { MaisProvavelView } from './MaisProvavelView';
 import { PrefereView } from './PrefereView';
-import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE } from '../data/mockData';
+import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data/mockData';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import confetti from 'canvas-confetti';
 
@@ -60,8 +60,15 @@ export const GameView: React.FC<GameViewProps> = ({
   const [chosenType, setChosenType] = useState<'verdade' | 'desafio' | null>(null);
   const [isRevealPending, setIsRevealPending] = useState(false);
   const [isSafePauseActive, setIsSafePauseActive] = useState(false);
+  const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinIntervalRef = useRef<number | null>(null);
   const seenIdsRef = useRef<Set<string>>(new Set());
+  const prendaQueueRef = useRef<Record<GameMode, string[]>>({
+    amigos: [],
+    esquenta: [],
+    kama: []
+  });
+  const lastPrendaRef = useRef<string | null>(null);
   const [shuffledOrder, setShuffledOrder] = useState<string[]>([]);
 
   useEffect(() => {
@@ -258,9 +265,44 @@ export const GameView: React.FC<GameViewProps> = ({
     spinTurn();
   };
 
-  // Recusa / Beber / Pagar Prenda
+  // Recusa / Beber
   const handleRefusal = () => {
     audioPlayer.playDrinkAlert();
+    setChosenType(null);
+    setIsRevealPending(false);
+    setRoundNumber((r) => r + 1);
+    markCurrentSeenAndAdvance();
+    spinTurn();
+  };
+
+  // Sorteia prenda sem repetir até zerar o baralho do clima atual
+  const drawNextPrenda = (): string => {
+    const modePool = INITIAL_PRENDAS[gameMode] || INITIAL_PRENDAS.esquenta;
+    let queue = prendaQueueRef.current[gameMode];
+    if (!queue || queue.length === 0) {
+      const reshuffled = [...modePool].sort(() => Math.random() - 0.5);
+      // Evita repetir imediatamente a última prenda exibida
+      if (reshuffled.length > 1 && reshuffled[0] === lastPrendaRef.current) {
+        const first = reshuffled.shift()!;
+        reshuffled.push(first);
+      }
+      queue = reshuffled;
+    }
+    const nextRaw = queue.shift() || modePool[0];
+    prendaQueueRef.current[gameMode] = queue;
+    lastPrendaRef.current = nextRaw;
+    return injectNames(nextRaw, activeAuthor, activeTarget);
+  };
+
+  const handleOpenPrenda = () => {
+    audioPlayer.playCardReveal();
+    setIsTimerRunning(false);
+    setActivePrenda(drawNextPrenda());
+  };
+
+  const handleConfirmPrenda = () => {
+    audioPlayer.playSuccessChime();
+    setActivePrenda(null);
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
@@ -729,25 +771,25 @@ export const GameView: React.FC<GameViewProps> = ({
                 <button
                   onClick={handleRefusal}
                   className="py-2.5 px-1 bg-[#3D120B] hover:bg-[#52190F] active:scale-[0.97] text-[#F6EAD2] font-sans font-bold text-[11px] rounded-xl transition flex flex-col items-center justify-center border border-[#D4AF37]/30"
-                  title="Beber 1 gole (ou água/suco)"
+                  title="Beber 1 gole"
                 >
                   <span className="flex items-center gap-1">
                     <Beer className="w-3.5 h-3.5 text-amber-400" />
                     BEBER
                   </span>
-                  <span className="text-[8px] opacity-70 font-normal">1 gole / suco</span>
+                  <span className="text-[8px] opacity-70 font-normal">1 gole / shot</span>
                 </button>
 
                 <button
-                  onClick={handleRefusal}
+                  onClick={handleOpenPrenda}
                   className="py-2.5 px-1 bg-[#751124] hover:bg-[#8F162D] active:scale-[0.97] text-white font-sans font-bold text-[11px] rounded-xl transition flex flex-col items-center justify-center border border-[#FFDF78]/30"
-                  title="Pagar prenda combinada"
+                  title="Sortear uma prenda criativa"
                 >
                   <span className="flex items-center gap-1">
                     <Wine className="w-3.5 h-3.5 text-yellow-300" />
                     PRENDA
                   </span>
-                  <span className="text-[8px] opacity-70 font-normal">pagar prenda</span>
+                  <span className="text-[8px] opacity-70 font-normal">sortear prenda</span>
                 </button>
 
                 <button
@@ -801,6 +843,54 @@ export const GameView: React.FC<GameViewProps> = ({
               </div>
             </div>
           </div>
+          )}
+
+          {/* Modal de Prenda Sorteada (Sem Repetição) */}
+          {activePrenda && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+              <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#D4AF37] text-center space-y-4 shadow-2xl">
+                <div className="w-12 h-12 mx-auto rounded-full bg-[#8A0E26] flex items-center justify-center text-white shadow">
+                  <Wine className="w-6 h-6 text-[#FFDF78]" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-cinzel font-bold text-[#8A0E26] uppercase tracking-wider block">
+                    PRENDA SORTEADA • {gameMode.toUpperCase()}
+                  </span>
+                  <h3 className="font-cinzel font-bold text-base text-[#2E0B12] mt-0.5">
+                    {activeTarget ? `${activeTarget.name}, pague a prenda:` : 'Hora da Prenda!'}
+                  </h3>
+                </div>
+                <p className="font-serif text-sm sm:text-base font-bold text-[#2E0B12] leading-relaxed bg-[#FAF2DF] border border-[#D4AF37]/40 rounded-xl p-3.5">
+                  &ldquo;{activePrenda}&rdquo;
+                </p>
+                <div className="space-y-2 pt-1">
+                  <button
+                    onClick={handleConfirmPrenda}
+                    className="w-full py-2.5 bg-gradient-to-r from-[#D4AF37] via-[#FFDF78] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition"
+                  >
+                    ✓ PRENDA PAGA • PRÓXIMA RODADA
+                  </button>
+                  <button
+                    onClick={() => {
+                      audioPlayer.playCardReveal();
+                      setActivePrenda(drawNextPrenda());
+                    }}
+                    className="w-full py-2 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl transition flex items-center justify-center gap-1.5"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" /> Sortear Outra Prenda
+                  </button>
+                  <button
+                    onClick={() => {
+                      audioPlayer.playClick();
+                      setActivePrenda(null);
+                    }}
+                    className="text-xs text-[#6E3C2B] hover:text-[#2E0B12] font-medium block mx-auto pt-0.5"
+                  >
+                    Voltar para a Carta
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* Overlay de Parada Segura (Consentimento & Respeito) */}

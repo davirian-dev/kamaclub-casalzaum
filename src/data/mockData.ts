@@ -5939,3 +5939,57 @@ export const INITIAL_FETISHES: FetishItem[] = [
     intensity: 'Leve'
   }
 ];
+
+export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
+  amigos: [
+    'Falar com sotaque diferente (francês, português ou novela mexicana) até a sua próxima vez.',
+    'Imitar o jeito de andar ou falar de Pessoa A por 20 segundos.',
+    'Mandar um áudio dramático de novela para o grupo (ou ler em voz alta) declarando amor eterno a um objeto da sala.',
+    'Fazer 10 agachamentos enquanto elogia sinceramente cada pessoa da roda.',
+    'Ficar sem poder rir nem sorrir durante toda a próxima rodada — se rir, paga mais 1 gole.',
+    'Improvisar uma dancinha de 15 segundos sem música no meio da roda.',
+    'Contar o maior mico recente que pagou em público sem omitir detalhes.',
+    'Falar só rimando até chegar a sua próxima vez.',
+    'Deixar Pessoa A escolher um apelido engraçado para você usar pelo resto do jogo.',
+    'Fazer uma pose de estátua dramática e segurar por 30 segundos enquanto a roda tenta te fazer rir.',
+    'Cantar o refrão de uma música brega com toda emoção olhando nos olhos de Pessoa A.',
+    'Fazer uma propaganda de TV de 20 segundos tentando vender um sapato ou copo da mesa.',
+    'Trocar de lugar na roda com Pessoa A andando em câmera lenta.',
+    'Dar um discurso de vencedor do Oscar agradecendo à roda por 20 segundos.',
+    'Fazer mímica de um filme famoso até alguém da roda acertar.'
+  ],
+  esquenta: [
+    'Dar um beijo lento e demorado no pescoço de Pessoa A por 15 segundos.',
+    'Sussurrar no ouvido de Pessoa A algo ousado que você tem vontade de fazer hoje.',
+    'Fazer uma massagem provocante nos ombros e nuca de Pessoa A por 30 segundos.',
+    'Tirar uma peça de roupa ou acessório (relógio, blusa, sapato ou meia) à sua escolha.',
+    'Olhar fixamente nos olhos de Pessoa A a 5 cm de distância por 20 segundos sem desviar.',
+    'Dar 3 beijos lentos começando pelo ombro de Pessoa A até chegar perto da boca.',
+    'Sentar no colo de Pessoa A durante toda a próxima rodada.',
+    'Passar a ponta dos dedos suavemente pelo rosto, lábios e pescoço de Pessoa A com os olhos fechados.',
+    'Dar uma mordidinha leve no lóbulo da orelha de Pessoa A e sussurrar um elogio quente.',
+    'Deixar Pessoa A vendar seus olhos e te dar um beijo surpresa onde escolher.',
+    'Dançar coladinho(a) em Pessoa A por 20 segundos em ritmo bem lento.',
+    'Beijar a parte interna do pulso e subir beijando o braço de Pessoa A devagar.',
+    'Escolher uma música sensual e provocar Pessoa A olhando nos olhos por 15 segundos.',
+    'Deixar Pessoa A dar um tapa leve e consentido ou uma pegada firme na sua cintura.',
+    'Falar em voz baixa qual parte do corpo de Pessoa A mais te atrai hoje e beijar perto dela.'
+  ],
+  kama: [
+    'Tirar uma peça de roupa imediatamente e permanecer assim pelas próximas 2 rodadas.',
+    'Fazer um beijo de cinema intenso em Pessoa A usando as mãos na nuca e na cintura por 20 segundos.',
+    'Deixar Pessoa A conduzir suas mãos por onde quiser no corpo dela por 30 segundos.',
+    'Dar beijos lentos descendo do pescoço até a clavícula e colo de Pessoa A.',
+    'Ficar de olhos vendados enquanto Pessoa A provoca seu pescoço e orelha por 30 segundos.',
+    'Sussurrar detalhadamente no ouvido de Pessoa A uma fantasia +18 que você quer realizar.',
+    'Fazer um striptease lento de 20 segundos tirando uma peça para Pessoa A.',
+    'Receber ou dar uma massagem quente nas coxas internas de Pessoa A por 30 segundos.',
+    'Deixar Pessoa A escolher uma posição do catálogo para vocês testarem ainda hoje.',
+    'Beijar Pessoa A sem poder usar as mãos durante 20 segundos (mãos para trás).',
+    'Obedecer a um comando ousado e consensual de Pessoa A pelos próximos 30 segundos.',
+    'Passar gelo ou soprar ar quente suavemente no pescoço e nuca de Pessoa A.',
+    'Trocar de papel: na próxima rodada, Pessoa A escolhe diretamente o desafio que você vai cumprir.',
+    'Dar 5 beijos lentos em lugares diferentes escolhidos por Pessoa A.',
+    'Encostar o corpo inteiro em Pessoa A e manter contato físico contínuo até o fim da próxima rodada.'
+  ]
+};
