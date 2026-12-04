@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { GameMode, Participant } from '../types';
-import { Dices, CheckCircle, Sparkles, RefreshCw } from 'lucide-react';
+import { canParticipantsInteract } from '../utils/pronouns';
+import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 interface DadosClimaViewProps {
@@ -83,12 +84,26 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   const [isRolling, setIsRolling] = useState(false);
   const [hasRolled, setHasRolled] = useState(false);
 
+  useEffect(() => {
+    setDadoAcao(acoes[0]);
+    setDadoRitmo(ritmos[0]);
+    setDadoLocal(locais[0]);
+    setActivePair(null);
+    setHasRolled(false);
+  }, [gameMode]);
+
   const pickPair = (): [string, string] | null => {
     if (participants.length < 2) return null;
-    const firstIdx = Math.floor(Math.random() * participants.length);
-    const others = participants.filter((_, i) => i !== firstIdx);
-    const second = others[Math.floor(Math.random() * others.length)];
-    return [participants[firstIdx].name, second.name];
+    const first = participants[Math.floor(Math.random() * participants.length)];
+    const compatible = participants.filter((p) =>
+      canParticipantsInteract(first, p, gameMode)
+    );
+    const pool =
+      compatible.length > 0
+        ? compatible
+        : participants.filter((p) => p.id !== first.id);
+    const second = pool[Math.floor(Math.random() * pool.length)];
+    return second ? [first.name, second.name] : null;
   };
 
   const rollDices = () => {

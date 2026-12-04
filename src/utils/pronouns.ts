@@ -1,4 +1,41 @@
-import { Participant } from '../types';
+import { GameMode, Participant } from '../types';
+
+function acceptsPartner(self: Participant, other: Participant): boolean {
+  if (self.interactsWithAll) return true;
+  if (
+    self.orientation === 'bi_pan' ||
+    self.orientation === 'flexivel' ||
+    self.orientation === 'lgbtqia'
+  ) {
+    return true;
+  }
+  if (self.orientation === 'hetero') {
+    if (self.gender.includes('homem')) return other.gender.includes('mulher');
+    if (self.gender.includes('mulher')) return other.gender.includes('homem');
+    return true;
+  }
+  if (self.orientation === 'gay') {
+    return other.gender.includes('homem');
+  }
+  if (self.orientation === 'lesbica') {
+    return other.gender.includes('mulher');
+  }
+  return true;
+}
+
+/**
+ * Verifica compatibilidade mútua de orientação/interação entre dois participantes.
+ * No modo 'amigos' (sem cunho sexual), todos interagem livremente.
+ */
+export function canParticipantsInteract(
+  a: Participant,
+  b: Participant,
+  gameMode?: GameMode
+): boolean {
+  if (a.id === b.id) return false;
+  if (gameMode === 'amigos') return true;
+  return acceptsPartner(a, b) && acceptsPartner(b, a);
+}
 
 export function getPronouns(p: Participant | null) {
   if (!p) return { possessivo: 'do seu par', reto: 'você', obliquo: 'o(a)', artigo: 'o(a)' };

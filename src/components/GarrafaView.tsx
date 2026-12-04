@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Participant, Challenge, GameMode } from '../types';
 import { RotateCw, Users, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X } from 'lucide-react';
-import { injectNames } from '../utils/pronouns';
+import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -107,12 +107,25 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
     const targetIndex = Math.floor(Math.random() * total);
     const target = wheelParticipants[targetIndex];
 
-    // O autor é quem fica no lado oposto ou um parceiro da roda
-    let authorIndex = (targetIndex + Math.floor(total / 2)) % total;
-    if (authorIndex === targetIndex) {
-      authorIndex = (targetIndex + 1) % total;
+    // Prioriza o lado oposto se for mutuamente compatível; senão sorteia entre os compatíveis da roda
+    const oppositeIndex = (targetIndex + Math.floor(total / 2)) % total;
+    const oppositeCandidate = wheelParticipants[oppositeIndex];
+    let author: Participant;
+    if (
+      oppositeIndex !== targetIndex &&
+      canParticipantsInteract(oppositeCandidate, target, gameMode)
+    ) {
+      author = oppositeCandidate;
+    } else {
+      const compatibleAuthors = wheelParticipants.filter((p) =>
+        canParticipantsInteract(p, target, gameMode)
+      );
+      const fallbackPool =
+        compatibleAuthors.length > 0
+          ? compatibleAuthors
+          : wheelParticipants.filter((_, idx) => idx !== targetIndex);
+      author = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || target;
     }
-    const author = wheelParticipants[authorIndex];
 
     // Ângulo onde o gargalo da garrafa aponta para o participante alvo
     const targetAngle = targetIndex * angleStep;

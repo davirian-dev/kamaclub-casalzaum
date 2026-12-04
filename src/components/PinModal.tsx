@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, Unlock, KeyRound, X } from 'lucide-react';
+import { Lock, KeyRound } from 'lucide-react';
 
 interface PinModalProps {
   isOpen: boolean;
@@ -7,6 +7,7 @@ interface PinModalProps {
   currentPin: string;
   onSavePin: (pin: string) => void;
   onUnlockSuccess: () => void;
+  onLockNow?: () => void;
   isLockedScreen?: boolean;
 }
 
@@ -16,48 +17,70 @@ export const PinModal: React.FC<PinModalProps> = ({
   currentPin,
   onSavePin,
   onUnlockSuccess,
+  onLockNow,
   isLockedScreen = false
 }) => {
   const [enteredPin, setEnteredPin] = useState('');
+  const [currentPinCheck, setCurrentPinCheck] = useState('');
   const [newPin, setNewPin] = useState('');
   const [isConfiguring, setIsConfiguring] = useState(!currentPin);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [statusMsg, setStatusMsg] = useState<{ text: string; isSuccess?: boolean } | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       setIsConfiguring(!currentPin);
       setEnteredPin('');
+      setCurrentPinCheck('');
       setNewPin('');
-      setErrorMsg('');
+      setStatusMsg(null);
     }
   }, [isOpen, currentPin]);
 
   if (!isOpen) return null;
 
+  const sanitizePin = (val: string) => val.replace(/\D/g, '').slice(0, 6);
+
   const handleVerify = () => {
     if (enteredPin === currentPin) {
-      setErrorMsg('');
+      setStatusMsg(null);
       setEnteredPin('');
       onUnlockSuccess();
       onClose();
     } else {
-      setErrorMsg('Senha/PIN incorreto. Tente novamente.');
+      setStatusMsg({ text: 'Senha/PIN incorreto. Tente novamente.' });
       setEnteredPin('');
     }
   };
 
   const handleSave = () => {
+    if (currentPin && currentPinCheck !== currentPin) {
+      setStatusMsg({ text: 'Digite o PIN atual correto para alterar.' });
+      return;
+    }
     if (newPin.length < 4) {
-      setErrorMsg('O PIN deve conter no mínimo 4 dígitos.');
+      setStatusMsg({ text: 'O novo PIN deve conter de 4 a 6 números.' });
       return;
     }
     onSavePin(newPin);
     setIsConfiguring(false);
-    setErrorMsg('Novo PIN salvo com sucesso!');
+    setStatusMsg({ text: 'Novo PIN salvo com sucesso!', isSuccess: true });
     setTimeout(() => {
-      setErrorMsg('');
+      setStatusMsg(null);
       onClose();
-    }, 1200);
+    }, 1000);
+  };
+
+  const handleRemovePin = () => {
+    if (currentPinCheck !== currentPin) {
+      setStatusMsg({ text: 'Digite o PIN atual acima para remover o bloqueio.' });
+      return;
+    }
+    onSavePin('');
+    setStatusMsg({ text: 'PIN removido com sucesso!', isSuccess: true });
+    setTimeout(() => {
+      setStatusMsg(null);
+      onClose();
+    }, 900);
   };
 
   return (
@@ -68,21 +91,46 @@ export const PinModal: React.FC<PinModalProps> = ({
         </div>
 
         <h3 className="font-cinzel text-base font-bold text-[#2E0B12]">
-          {isConfiguring ? 'CONFIGURAR PIN DISCRETO' : 'DIGITE SEU PIN DE ACESSO'}
+          {isConfiguring
+            ? currentPin
+              ? 'ALTERAR PIN DE SEGURANÇA'
+              : 'CONFIGURAR PIN DISCRETO'
+            : isLockedScreen
+              ? 'DIGITE SEU PIN DE ACESSO'
+              : 'SEGURANÇA POR PIN'}
         </h3>
 
-        {errorMsg && (
-          <p className="text-[11px] text-red-700 font-bold font-sans">{errorMsg}</p>
+        {statusMsg && (
+          <p
+            className={`text-[11px] font-bold font-sans ${
+              statusMsg.isSuccess ? 'text-emerald-700' : 'text-red-700'
+            }`}
+          >
+            {statusMsg.text}
+          </p>
         )}
 
         {isConfiguring ? (
           <div className="space-y-2">
+            {currentPin && (
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                value={currentPinCheck}
+                onChange={(e) => setCurrentPinCheck(sanitizePin(e.target.value))}
+                placeholder="PIN atual"
+                className="w-full text-center tracking-widest text-base py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
+              />
+            )}
             <input
               type="password"
+              inputMode="numeric"
               maxLength={6}
               value={newPin}
-              onChange={(e) => setNewPin(e.target.value)}
-              placeholder="Criar PIN (4 a 6 números)"
+              onChange={(e) => setNewPin(sanitizePin(e.target.value))}
+              onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+              placeholder="Novo PIN (4 a 6 números)"
               className="w-full text-center tracking-widest text-lg py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
             />
             <button
@@ -91,14 +139,24 @@ export const PinModal: React.FC<PinModalProps> = ({
             >
               Salvar PIN de Segurança
             </button>
+            {currentPin && (
+              <button
+                onClick={handleRemovePin}
+                className="text-[10px] text-red-800 hover:text-red-950 underline block mx-auto pt-1"
+              >
+                Desativar proteção por PIN
+              </button>
+            )}
           </div>
-        ) : (
+        ) : isLockedScreen ? (
           <div className="space-y-2">
             <input
               type="password"
+              inputMode="numeric"
               maxLength={6}
               value={enteredPin}
-              onChange={(e) => setEnteredPin(e.target.value)}
+              onChange={(e) => setEnteredPin(sanitizePin(e.target.value))}
+              onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
               placeholder="••••"
               className="w-full text-center tracking-widest text-xl py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
             />
@@ -108,15 +166,30 @@ export const PinModal: React.FC<PinModalProps> = ({
             >
               Destravar Aplicativo
             </button>
-
-            {!isLockedScreen && (
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {onLockNow && (
               <button
-                onClick={() => setIsConfiguring(true)}
-                className="text-[10px] text-[#6E3C2B] hover:text-[#2E0B12] underline block mx-auto pt-1"
+                onClick={() => {
+                  onLockNow();
+                  onClose();
+                }}
+                className="w-full py-2.5 bg-[#8A0E26] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl hover:bg-[#A31230] transition flex items-center justify-center gap-1.5 shadow"
               >
-                Alterar PIN
+                <Lock className="w-3.5 h-3.5" />
+                Trancar Aplicativo Agora
               </button>
             )}
+            <button
+              onClick={() => {
+                setStatusMsg(null);
+                setIsConfiguring(true);
+              }}
+              className="w-full py-2 bg-[#EAD8B5] hover:bg-[#DFC699] text-[#2E0B12] font-cinzel font-bold text-xs rounded-xl transition"
+            >
+              Alterar ou Remover PIN
+            </button>
           </div>
         )}
 

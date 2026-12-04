@@ -7,13 +7,15 @@ interface CriarPersonalizadoModalProps {
   onClose: () => void;
   onAddChallenge: (ch: Challenge) => void;
   onAddPosition: (pos: Position) => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = ({
   isOpen,
   onClose,
   onAddChallenge,
-  onAddPosition
+  onAddPosition,
+  onNotify
 }) => {
   const [activeTab, setActiveTab] = useState<'desafio' | 'posicao'>('desafio');
 
@@ -53,7 +55,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
 
     onAddChallenge(newChallenge);
     setChText('');
-    alert('Desafio personalizado salvo com sucesso e adicionado ao baralho!');
+    onNotify?.('Desafio personalizado salvo e adicionado ao baralho! (+30 pts)');
     onClose();
   };
 
@@ -71,7 +73,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
       location: posLocation,
       focus: 'Conexão Personalizada',
       rating: 5,
-      illustrationUrl: '/assets/card-silhouette-gold.webp',
+      illustrationUrl: '/assets/art/art-lotus.webp',
       description: posSubtitle.trim() || 'Criada sob medida para a noite de vocês.',
       instructions: posInstructions
         ? posInstructions.split('\n').filter((l) => l.trim().length > 0)
@@ -85,7 +87,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
     setPosSubtitle('');
     setPosInstructions('');
     setPosComfortTip('');
-    alert('Posição personalizada criada com sucesso e adicionada ao catálogo!');
+    onNotify?.('Posição personalizada criada e adicionada ao catálogo! (+40 pts)');
     onClose();
   };
 
@@ -292,6 +294,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
                   <option value="acrobaticas">Acrobáticas</option>
                   <option value="oral">Oral</option>
                   <option value="menage">Ménage</option>
+                  <option value="swing">Swing</option>
                   <option value="lgbtqia">LGBTQIA+</option>
                 </select>
               </div>

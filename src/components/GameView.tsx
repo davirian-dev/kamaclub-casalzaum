@@ -8,7 +8,7 @@ import { EuNuncaView } from './EuNuncaView';
 import { MaisProvavelView } from './MaisProvavelView';
 import { PrefereView } from './PrefereView';
 import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE } from '../data/mockData';
-import { injectNames } from '../utils/pronouns';
+import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import confetti from 'canvas-confetti';
 
 interface GameViewProps {
@@ -190,20 +190,10 @@ export const GameView: React.FC<GameViewProps> = ({
     const author = participants[authorIdx];
     setActiveAuthor(author);
 
-    // Filtra alvos compatíveis (sempre excluindo o próprio autor)
-    let possibleTargets = participants.filter((p) => p.id !== author.id);
-    if (!author.interactsWithAll) {
-      if (author.orientation === 'hetero') {
-        const isAuthorMale = author.gender.includes('homem');
-        possibleTargets = possibleTargets.filter((p) =>
-          isAuthorMale ? p.gender.includes('mulher') : p.gender.includes('homem')
-        );
-      } else if (author.orientation === 'gay') {
-        possibleTargets = possibleTargets.filter((p) => p.gender.includes('homem'));
-      } else if (author.orientation === 'lesbica') {
-        possibleTargets = possibleTargets.filter((p) => p.gender.includes('mulher'));
-      }
-    }
+    // Filtra alvos mutuamente compatíveis (sempre excluindo o próprio autor)
+    let possibleTargets = participants.filter((p) =>
+      canParticipantsInteract(author, p, gameMode)
+    );
 
     if (possibleTargets.length === 0) {
       possibleTargets = participants.filter((p) => p.id !== author.id);
@@ -296,16 +286,15 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Esfriar / Voltar 1 nível imediatamente
   const handleCoolDown = () => {
-    setSelectedLevel((prev) => {
-      if (prev === 3) return 2;
-      if (prev === 2) return 1;
-      return 1;
-    });
-    setCurrentIdx((prev) => prev + 1);
+    const nextLevel = Math.max(1, effectiveLevel - 1);
+    setSelectedLevel(nextLevel);
+    markCurrentSeenAndAdvance();
+    onNotify?.(`Clima reduzido para o Nível ${nextLevel}.`);
   };
 
   // Saída Respeitosa / Safe Word / Limite
   const handleSafeExit = () => {
+    setIsTimerRunning(false);
     setIsSafePauseActive(true);
   };
 
@@ -433,7 +422,7 @@ export const GameView: React.FC<GameViewProps> = ({
         </span>
         {onResetGame && (
           <button
-            onClick={() => { setRoundNumber(1); onResetGame(); }}
+            onClick={onResetGame}
             className="flex items-center gap-1 text-[11px] bg-[#2A050B]/90 hover:bg-[#3D0811] text-[#FFDF78] border border-[#D4AF37]/40 px-2.5 py-1 rounded-lg transition"
             title="Resetar jogadores e iniciar nova partida"
           >
@@ -576,7 +565,7 @@ export const GameView: React.FC<GameViewProps> = ({
               {activeTarget?.name ?? 'Jogador'}, prepare-se...
             </p>
             <button
-              onClick={() => { setIsRevealPending(false); setCurrentIdx((prev) => prev + 1); }}
+              onClick={() => setIsRevealPending(false)}
               className="w-full py-4 bg-gradient-to-r from-[#8A0E26] via-[#B5173B] to-[#8A0E26] text-white font-cinzel font-bold text-sm rounded-xl shadow-xl hover:brightness-110 active:scale-95 transition border border-[#D4AF37]/50"
             >
               🃏 REVELAR {chosenType === 'verdade' ? 'VERDADE' : 'DESAFIO'}
@@ -779,6 +768,46 @@ export const GameView: React.FC<GameViewProps> = ({
               </div>
             </div>
           </div>
+          )}
+
+          {/* Overlay de Parada Segura (Consentimento & Respeito) */}
+          {isSafePauseActive && (
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+              <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#D4AF37] text-center space-y-4 shadow-2xl">
+                <div className="w-12 h-12 mx-auto rounded-full bg-[#8A0E26] flex items-center justify-center text-white shadow">
+                  <ShieldAlert className="w-6 h-6 text-[#FFDF78]" />
+                </div>
+                <h3 className="font-cinzel font-bold text-base text-[#2E0B12]">
+                  PARADA SEGURA ATIVADA
+                </h3>
+                <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
+                  A partida e o cronômetro estão pausados sem qualquer perda de pontos. Respirem, conversem e só continuem quando todos estiverem 100% confortáveis.
+                </p>
+                <div className="space-y-2 pt-1">
+                  <button
+                    onClick={() => {
+                      setIsSafePauseActive(false);
+                      const nextLevel = Math.max(1, effectiveLevel - 1);
+                      setSelectedLevel(nextLevel);
+                      setChosenType(null);
+                      setIsRevealPending(false);
+                      markCurrentSeenAndAdvance();
+                      spinTurn();
+                      onNotify?.(`Carta pulada com respeito • Nível ${nextLevel}`);
+                    }}
+                    className="w-full py-2.5 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl shadow transition"
+                  >
+                    Trocar Carta & Esfriar Clima (-1 Nível)
+                  </button>
+                  <button
+                    onClick={() => setIsSafePauseActive(false)}
+                    className="w-full py-2 bg-[#EAD8B5] hover:bg-[#DFC699] text-[#2E0B12] font-cinzel font-bold text-xs rounded-xl transition"
+                  >
+                    Retomar Mesma Carta
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
         </>
       )}

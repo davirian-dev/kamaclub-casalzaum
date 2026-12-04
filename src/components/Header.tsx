@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
   coringas
 }) => {
   return (
-    <header className="sticky top-0 z-40 bg-[#180206]/95 backdrop-blur-md border-b border-[#D4AF37]/35 px-3 py-2.5 flex items-center justify-between text-[#F6EAD2] shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
+    <header className="sticky top-0 z-40 bg-[#180206]/95 backdrop-blur-md border-b border-[#D4AF37]/35 px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-between text-[#F6EAD2] shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
       {/* Esquerda: Logo Oficial e Nome */}
       <div className="flex items-center gap-2.5 min-w-0">
         <img

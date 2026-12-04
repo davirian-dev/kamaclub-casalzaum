@@ -10,9 +10,17 @@
 html, body {
   touch-action: pan-y pinch-zoom;
   -webkit-overflow-scrolling: touch;
+  -webkit-text-size-adjust: 100%;
   margin: 0;
   padding: 0;
   width: 100%;
+}
+
+/* Impede auto-zoom forçado do iOS Safari ao focar em campos de texto (< 16px) */
+@media screen and (max-width: 640px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 * {

@@ -38,9 +38,14 @@ export default async function handler(req, res) {
     });
 
     const preference = new Preference(client);
-    const host = req.headers.host || 'kamaclub-casalzaum.vercel.app';
-    const protocol = host.includes('localhost') ? 'http' : 'https';
-    const baseUrl = `${protocol}://${host}`;
+    const baseUrl =
+      origin && ALLOWED_ORIGINS.includes(origin)
+        ? origin
+        : 'https://kamaclub-casalzaum.vercel.app';
+    const safeEmail =
+      typeof payer_email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer_email.trim())
+        ? payer_email.trim()
+        : 'membro@kamaclub.com.br';
 
     const preferenceData = {
       items: [
@@ -55,7 +60,7 @@ export default async function handler(req, res) {
         }
       ],
       payer: {
-        email: payer_email || 'membro@kamaclub.com.br'
+        email: safeEmail
       },
       external_reference: `kamaclub-vip-${Date.now()}`,
       back_urls: {
@@ -78,8 +83,7 @@ export default async function handler(req, res) {
   } catch (error) {
     console.error('Erro ao gerar preferência Mercado Pago:', error);
     return res.status(500).json({
-      error: 'Falha ao conectar com a API do Mercado Pago.',
-      details: error?.message || 'Erro desconhecido'
+      error: 'Falha ao conectar com a API do Mercado Pago.'
     });
   }
 }

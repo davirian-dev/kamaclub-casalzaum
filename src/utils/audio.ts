@@ -9,13 +9,13 @@ class SexyLoungeAudioPlayer {
   private gainNode: GainNode | null = null;
   private timer: number | null = null;
 
-  constructor() {
-    if (typeof window !== 'undefined') {
+  private ensureAudioElement() {
+    if (!this.audioElement && typeof window !== 'undefined') {
       try {
         this.audioElement = new Audio('/audio/sexy-lounge.mp3');
         this.audioElement.loop = true;
         this.audioElement.volume = this.volume;
-        this.audioElement.preload = 'auto';
+        this.audioElement.preload = 'none';
       } catch (e) {
         console.warn('Audio element error:', e);
       }
@@ -82,6 +82,7 @@ class SexyLoungeAudioPlayer {
 
   public start() {
     this.isPlaying = true;
+    this.ensureAudioElement();
 
     // Tentativa 1: Reproduzir arquivo MP3 nativo
     if (this.audioElement) {

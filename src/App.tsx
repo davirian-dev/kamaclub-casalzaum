@@ -92,9 +92,10 @@ export const App: React.FC = () => {
     }
   });
 
-  // Instalação PWA
+  // Instalação PWA (Android/Chrome + instrução dedicada para iPhone/iOS Safari)
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
+  const [showIosBanner, setShowIosBanner] = useState(false);
 
   useEffect(() => {
     const handler = (e: any) => {
@@ -103,6 +104,16 @@ export const App: React.FC = () => {
       setShowInstallBanner(true);
     };
     window.addEventListener('beforeinstallprompt', handler);
+
+    const ua = window.navigator.userAgent || '';
+    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
+    if (isIos && !isStandalone && !localStorage.getItem('kama_ios_install_dismissed')) {
+      setShowIosBanner(true);
+    }
+
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
@@ -268,11 +279,9 @@ export const App: React.FC = () => {
     localStorage.setItem('kama_coringas', '3');
     setRoundNumber(1);
     localStorage.setItem('kama_round_number', '1');
-    setDonePositionIds([]);
-    localStorage.removeItem('kama_done_positions');
     setCurrentTab('roda');
     setIsResetConfirmOpen(false);
-    showToast('Nova rodada iniciada! Configure os jogadores para começar.');
+    showToast('Nova rodada iniciada! Suas posições favoritas e concluídas foram mantidas.');
   };
   const handleToggleDone = (id: string) => {
     setDonePositionIds((prev) =>
@@ -413,14 +422,19 @@ export const App: React.FC = () => {
           currentPin={currentPin}
           onSavePin={(pin) => {
             setCurrentPin(pin);
-            localStorage.setItem('kama_pin', pin);
+            if (pin) {
+              localStorage.setItem('kama_pin', pin);
+            } else {
+              localStorage.removeItem('kama_pin');
+              setIsPinLocked(false);
+            }
           }}
           onUnlockSuccess={() => {
             setIsPinLocked(false);
             setIsPanicActive(false);
             setIsPinModalOpen(false);
           }}
-          isLockedScreen={false}
+          isLockedScreen={true}
         />
       </div>
     );
@@ -431,7 +445,7 @@ export const App: React.FC = () => {
       {/* Contêiner Principal: No celular ocupa 100% da largura/altura sem travar rolagem; no PC centraliza com moldura */}
       <div className="w-full sm:max-w-md min-h-screen bg-damasco text-[#F6EAD2] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#380710]">
         
-        {/* Banner de Instalação PWA no Celular */}
+        {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
         {showInstallBanner && (
           <div className="bg-gradient-to-r from-amber-600 to-yellow-500 text-black px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md sticky top-0">
             <div className="flex items-center gap-1.5">
@@ -448,10 +462,31 @@ export const App: React.FC = () => {
               <button
                 onClick={() => setShowInstallBanner(false)}
                 className="text-black/70 font-bold"
+                aria-label="Fechar aviso de instalação"
               >
                 ✕
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Dica de Instalação na Tela de Início para iPhone / iOS */}
+        {!showInstallBanner && showIosBanner && (
+          <div className="bg-gradient-to-r from-amber-600 to-yellow-500 text-black px-3 py-1.5 pt-[max(6px,env(safe-area-inset-top))] flex items-center justify-between gap-2 text-[11px] font-bold z-50 shadow-md">
+            <div className="flex items-center gap-1.5 leading-tight">
+              <Download className="w-3.5 h-3.5 shrink-0" />
+              <span>No iPhone: toque em Compartilhar (↑) e &ldquo;Adicionar à Tela de Início&rdquo;</span>
+            </div>
+            <button
+              onClick={() => {
+                localStorage.setItem('kama_ios_install_dismissed', 'true');
+                setShowIosBanner(false);
+              }}
+              className="text-black/80 font-bold px-1"
+              aria-label="Fechar dica para iPhone"
+            >
+              ✕
+            </button>
           </div>
         )}
 
@@ -600,12 +635,26 @@ export const App: React.FC = () => {
           currentPin={currentPin}
           onSavePin={(pin) => {
             setCurrentPin(pin);
-            localStorage.setItem('kama_pin', pin);
+            if (pin) {
+              localStorage.setItem('kama_pin', pin);
+            } else {
+              localStorage.removeItem('kama_pin');
+              setIsPinLocked(false);
+            }
           }}
           onUnlockSuccess={() => {
             setIsPinLocked(false);
             setIsPanicActive(false);
             setIsPinModalOpen(false);
+          }}
+          onLockNow={() => {
+            if (currentPin) {
+              if (isPlayingAudio) {
+                audioPlayer.stop();
+                setIsPlayingAudio(false);
+              }
+              setIsPinLocked(true);
+            }
           }}
           isLockedScreen={isPinLocked && Boolean(currentPin)}
         />
@@ -624,6 +673,7 @@ export const App: React.FC = () => {
           onClose={() => setIsCriarModalOpen(false)}
           onAddChallenge={handleAddCustomChallenge}
           onAddPosition={handleAddCustomPosition}
+          onNotify={showToast}
         />
 
         {/* Modal de Confirmação: Nova Rodada */}

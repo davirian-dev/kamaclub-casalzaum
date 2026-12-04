@@ -2,8 +2,13 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/jpeg" href="/assets/logo-crest.jpg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Kama & Desafios" />
     <meta name="color-scheme" content="dark" />
     <meta name="darkreader-lock" content="true" />
     <meta name="theme-color" content="#2B040B" />
@@ -54,6 +59,15 @@
     .cta-shine:hover::after {
       transform: translateX(100%);
     }
+    @keyframes rootFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #root {
+        animation: rootFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
   </style>
 </head>
   <body class="bg-[#110103] text-[#F6EAD2] antialiased overflow-x-hidden min-h-screen bg-grain-overlay">
@@ -72,8 +86,7 @@
       </div>
     </div>
 
-    <!-- GSAP + LGPD Consent -->
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <!-- LGPD Consent -->
     <script>
       (function () {
         const key = 'kamaclub_lgpd_consent';
@@ -89,22 +102,7 @@
           localStorage.setItem(key, 'declined');
           if (banner) banner.style.display = 'none';
         });
-        window.addEventListener('DOMContentLoaded', function () {
-          if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            window.gsap.from('#root', { opacity: 0, duration: 0.5, ease: 'power2.out', clearProps: 'opacity' });
-          }
-        });
       })();
-    </script>
-    <script>
-      document.addEventListener('pointermove', function (e) {
-        var cards = document.querySelectorAll('.profitize-spotlight, .card-pergaminho');
-        for (var i = 0; i < cards.length; i++) {
-          var rect = cards[i].getBoundingClientRect();
-          cards[i].style.setProperty('--mouse-x', (e.clientX - rect.left) + 'px');
-          cards[i].style.setProperty('--mouse-y', (e.clientY - rect.top) + 'px');
-        }
-      }, { passive: true });
     </script>
   </body>
 </html>
