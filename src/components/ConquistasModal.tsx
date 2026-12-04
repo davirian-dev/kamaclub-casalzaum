@@ -260,6 +260,18 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
           </div>
         </div>
 
+        {/* Explicação Clara: Para que servem os pontos? */}
+        <div className="bg-[#FAF2DF] border border-[#D4AF37]/45 rounded-xl p-3 text-left space-y-1">
+          <h3 className="font-cinzel font-bold text-[11px] text-[#8A0E26]">
+            💡 PARA QUE SERVEM OS PONTOS?
+          </h3>
+          <ul className="text-[11px] text-[#5C2B1D] font-sans leading-snug space-y-0.5 list-disc list-inside">
+            <li><strong>Trocar cartas (Coringa):</strong> cada Coringa custa <strong>20 pts</strong> para pular uma carta sem beber.</li>
+            <li><strong>Destravar selos:</strong> sua pontuação libera conquistas da noite automaticamente.</li>
+            <li><strong>Placar da noite:</strong> ganhe pontos cumprindo desafios, posições, lugares e fetiches.</li>
+          </ul>
+        </div>
+
         {/* Filtro por Categoria */}
         <div className="flex gap-1 overflow-x-auto pb-1">
           {(['Todas', 'Romântico', 'Simulação', 'Locais', 'Íntimo'] as ConquistaCategory[]).map((cat) => (

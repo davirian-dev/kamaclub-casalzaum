@@ -56,6 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <Trophy className="w-3 h-3 text-amber-400" />
           <span className="text-[#FFDF78] font-bold">{score}</span>
+          <span className="text-[9px] text-[#D4AF37]/85 font-semibold hidden sm:inline">pts</span>
         </button>
 
         {/* Botão Criar Desafio / Posição */}
