@@ -248,6 +248,7 @@ export const GameView: React.FC<GameViewProps> = ({
       colors: ['#D4AF37', '#8A0E26', '#FFDF78']
     });
     onAddScore(currentChallenge.points);
+    audioPlayer.playSuccessChime();
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
@@ -543,13 +544,13 @@ export const GameView: React.FC<GameViewProps> = ({
             </span>
             <div className="grid grid-cols-2 gap-2">
               <button
-                onClick={() => { setChosenType('verdade'); setIsRevealPending(true); }}
+                onClick={() => { audioPlayer.playClick(); setChosenType('verdade'); setIsRevealPending(true); }}
                 className="py-2 px-3 rounded-xl font-cinzel font-bold text-xs transition border bg-[#FCF8EE] text-[#184824] border-emerald-700/40 hover:bg-emerald-50"
               >
                 😇 VERDADE
               </button>
               <button
-                onClick={() => { setChosenType('desafio'); setIsRevealPending(true); }}
+                onClick={() => { audioPlayer.playClick(); setChosenType('desafio'); setIsRevealPending(true); }}
                 className="py-2 px-3 rounded-xl font-cinzel font-bold text-xs transition border bg-[#FCF8EE] text-[#8A0E26] border-rose-700/40 hover:bg-rose-50"
               >
                 🔥 DESAFIO
@@ -571,7 +572,7 @@ export const GameView: React.FC<GameViewProps> = ({
               {activeTarget?.name ?? 'Jogador'}, prepare-se...
             </p>
             <button
-              onClick={() => setIsRevealPending(false)}
+              onClick={() => { audioPlayer.playCardReveal(); setIsRevealPending(false); }}
               className="w-full py-4 bg-gradient-to-r from-[#8A0E26] via-[#B5173B] to-[#8A0E26] text-white font-cinzel font-bold text-sm rounded-xl shadow-xl hover:brightness-110 active:scale-95 transition border border-[#D4AF37]/50"
             >
               🃏 REVELAR {chosenType === 'verdade' ? 'VERDADE' : 'DESAFIO'}

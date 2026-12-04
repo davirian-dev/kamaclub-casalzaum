@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GameMode, PrefereCard } from '../types';
 import { RotateCcw, ChevronRight, Scale, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { audioPlayer } from '../utils/audio';
 
 interface PrefereViewProps {
   cards: PrefereCard[];
@@ -58,6 +59,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
 
   const handleNext = () => {
     if (totalVotes > 0) {
+      audioPlayer.playSuccessChime();
       confetti({
         particleCount: 35,
         spread: 55,
@@ -65,6 +67,8 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
         colors: ['#FFDF78', '#D4AF37', '#8A0E26']
       });
       onAddScore(currentItem?.points || 20);
+    } else {
+      audioPlayer.playClick();
     }
     setVotesA(0);
     setVotesB(0);
@@ -111,7 +115,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
           <div className="space-y-2.5">
             {/* Opção A */}
             <button
-              onClick={() => setVotesA((v) => v + 1)}
+              onClick={() => { audioPlayer.playClick(); setVotesA((v) => v + 1); }}
               className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
                 minoritySide === 'A'
                   ? 'bg-[#8A0E26]/15 border-[#8A0E26]'
@@ -145,7 +149,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
 
             {/* Opção B */}
             <button
-              onClick={() => setVotesB((v) => v + 1)}
+              onClick={() => { audioPlayer.playClick(); setVotesB((v) => v + 1); }}
               className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
                 minoritySide === 'B'
                   ? 'bg-[#8A0E26]/15 border-[#8A0E26]'

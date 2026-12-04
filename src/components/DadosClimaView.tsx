@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { GameMode, Participant } from '../types';
 import { canParticipantsInteract } from '../utils/pronouns';
+import { audioPlayer } from '../utils/audio';
 import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -109,6 +110,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   const rollDices = () => {
     if (isRolling) return;
     setIsRolling(true);
+    audioPlayer.playDiceRoll();
 
     let count = 0;
     const interval = setInterval(() => {
@@ -122,6 +124,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
         setActivePair(pickPair());
         setIsRolling(false);
         setHasRolled(true);
+        audioPlayer.playCardReveal();
         confetti({
           particleCount: 40,
           spread: 60,
@@ -133,6 +136,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   };
 
   const handleComplete = () => {
+    audioPlayer.playSuccessChime();
     onAddScore(50);
     setHasRolled(false);
     confetti({

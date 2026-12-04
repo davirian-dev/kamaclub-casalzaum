@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Challenge, GameMode } from '../types';
 import { RotateCcw, Shuffle, Beer, Check, ChevronRight, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { audioPlayer } from '../utils/audio';
 
 interface EuNuncaViewProps {
   challenges: Challenge[];
@@ -52,6 +53,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
 
   // Eu já fiz (bebo)
   const handleAlreadyDone = () => {
+    audioPlayer.playSuccessChime();
     confetti({
       particleCount: 40,
       spread: 60,
@@ -64,6 +66,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
 
   // Eu nunca fiz (passo)
   const handleNeverDone = () => {
+    audioPlayer.playClick();
     setCurrentIndex((prev) => prev + 1);
   };
 

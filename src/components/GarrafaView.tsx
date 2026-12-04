@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Participant, Challenge, GameMode } from '../types';
 import { RotateCw, Users, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X } from 'lucide-react';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
+import { audioPlayer } from '../utils/audio';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -96,6 +97,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const handleSpinBottle = () => {
     if (isSpinning || wheelParticipants.length < 2) return;
     setIsSpinning(true);
+    audioPlayer.playSpin(2.6);
     setActiveAuthor(null);
     setActiveTarget(null);
     setChosenChallenge(null);
@@ -158,6 +160,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
         nonRepeating[Math.floor(Math.random() * nonRepeating.length)] ||
         challenges[0];
       setChosenChallenge(chosen);
+      audioPlayer.playCardReveal();
 
       confetti({
         particleCount: 50,
@@ -543,6 +546,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                     }));
                   }
                   onAddScore(chosenChallenge.points);
+                  audioPlayer.playSuccessChime();
                   setActiveTarget(null);
                   setActiveAuthor(null);
                   setChosenChallenge(null);

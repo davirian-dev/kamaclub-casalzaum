@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { GameMode, MostLikelyCard, Participant } from '../types';
 import { RotateCcw, ChevronRight, Crown, Users } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { audioPlayer } from '../utils/audio';
 
 interface MaisProvavelViewProps {
   cards: MostLikelyCard[];
@@ -52,6 +53,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   };
 
   const handleSelectMostVoted = (participant: Participant) => {
+    audioPlayer.playSuccessChime();
     confetti({
       particleCount: 36,
       spread: 55,
@@ -68,6 +70,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   };
 
   const handleSkip = () => {
+    audioPlayer.playClick();
     setLastWinner(null);
     setCurrentIndex((prev) => prev + 1);
   };

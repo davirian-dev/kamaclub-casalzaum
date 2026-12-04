@@ -174,6 +174,133 @@ class SexyLoungeAudioPlayer {
       console.warn('Erro ao tocar chime do timer:', e);
     }
   }
+
+  // Clique sutil para votos, escolhas e botões de jogo
+  public playClick() {
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(260, now + 0.045);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
+    } catch {
+      // ignora
+    }
+  }
+
+  // Som de giro desacelerando (Garrafa / Roleta de Nomes)
+  public playSpin(durationSec = 2.4) {
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const ticks = 18;
+      for (let i = 0; i < ticks; i++) {
+        const progress = i / (ticks - 1);
+        const offset = durationSec * Math.pow(progress, 1.85);
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(680 - progress * 240, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + offset + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.045);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.055);
+      }
+    } catch {
+      // ignora
+    }
+  }
+
+  // Som de dados rolando na mesa
+  public playDiceRoll() {
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const offsets = [0, 0.08, 0.17, 0.27, 0.39, 0.52, 0.67, 0.84];
+      offsets.forEach((offset, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        osc.type = 'square';
+        const baseFreq = 260 + (idx % 3) * 95;
+        osc.frequency.setValueAtTime(baseFreq, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(120, now + offset + 0.035);
+        gain.gain.setValueAtTime(0.05, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.04);
+        const filter = this.ctx!.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now + offset);
+        osc.connect(gain);
+        gain.connect(filter);
+        filter.connect(this.ctx!.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.045);
+      });
+    } catch {
+      // ignora
+    }
+  }
+
+  // Brilho dourado ao revelar carta ou resultado
+  public playCardReveal() {
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [440, 554.37, 659.25].forEach((freq, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.11, now + idx * 0.06 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+        osc.connect(gain);
+        gain.connect(this.ctx!.destination);
+        osc.start(now + idx * 0.06);
+        osc.stop(now + idx * 0.06 + 0.32);
+      });
+    } catch {
+      // ignora
+    }
+  }
+
+  // Acorde alegre ao concluir desafio / pontuar
+  public playSuccessChime() {
+    try {
+      this.initContext();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+        const osc = this.ctx!.createOscillator();
+        const gain = this.ctx!.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.32);
+        osc.connect(gain);
+        gain.connect(this.ctx!.destination);
+        osc.start(now + idx * 0.07);
+        osc.stop(now + idx * 0.07 + 0.36);
+      });
+    } catch {
+      // ignora
+    }
+  }
 }
 
 export const audioPlayer = new SexyLoungeAudioPlayer();
