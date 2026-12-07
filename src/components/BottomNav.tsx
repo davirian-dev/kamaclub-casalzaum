@@ -11,7 +11,7 @@ interface BottomNavProps {
 export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onChangeTab }) => {
   const tabs: { id: TabType; label: string; icon: typeof Flame; badge?: string }[] = [
     { id: 'jogar', label: 'Jogar', icon: Flame },
-    { id: 'posicoes', label: 'Posições', icon: BookOpen, badge: 'Em breve' },
+    { id: 'posicoes', label: 'Posições', icon: BookOpen },
     { id: 'roda', label: 'Roda / Perfis', icon: Users },
     { id: 'lugares', label: 'Lugares', icon: Compass },
     { id: 'clube', label: 'O Clube', icon: Crown },

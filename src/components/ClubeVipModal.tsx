@@ -10,7 +10,7 @@ interface PendingPixData {
 }
 
 const PENDING_PIX_KEY = 'kama_pending_pix';
-const CHECKOUT_COMING_SOON = true;
+const CHECKOUT_COMING_SOON = false;
 
 function loadSavedPix(): PendingPixData | null {
   try {

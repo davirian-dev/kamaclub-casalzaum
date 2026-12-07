@@ -575,25 +575,20 @@ export const App: React.FC = () => {
           )}
 
           {currentTab === 'posicoes' && (
-            <div className="px-4 py-10 flex flex-col items-center justify-center text-center">
-              <div className="w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#2A040C] to-[#160104] border border-[#D4AF37]/40 p-7 shadow-[0_12px_40px_rgba(0,0,0,0.75)]">
-                <span className="inline-block px-3 py-1 rounded-full bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#FFDF78] text-[11px] font-bold uppercase tracking-widest mb-4">
-                  Em breve
-                </span>
-                <h2 className="text-2xl font-serif font-bold text-[#F6EAD2] mb-2">
-                  Galeria de Posições
-                </h2>
-                <p className="text-sm text-[#F6EAD2]/75 leading-relaxed mb-6">
-                  Estamos preparando novas ilustrações e filtros exclusivos para esta seção. Enquanto isso, aproveite todos os minijogos e desafios na aba Jogar.
-                </p>
-                <button
-                  onClick={() => setCurrentTab('jogar')}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] via-[#FFDF78] to-[#D4AF37] text-[#160104] font-bold text-sm shadow-[0_4px_18px_rgba(212,175,55,0.35)] active:scale-95 transition-transform"
-                >
-                  Ir para Jogar
-                </button>
-              </div>
-            </div>
+            <PositionsView
+              positions={[...INITIAL_POSITIONS, ...customPositions]}
+              doneIds={donePositionIds}
+              favoriteIds={favoritePositionIds}
+              todoIds={todoPositionIds}
+              onToggleDone={handleToggleDone}
+              onToggleFavorite={handleToggleFavorite}
+              onToggleTodo={handleToggleTodo}
+              hideLgbt={hideLgbt}
+              isVip={isVip}
+              onOpenVipModal={() => setIsVipModalOpen(true)}
+              gameMode={gameMode}
+              onGoToSetup={() => setCurrentTab('roda')}
+            />
           )}
 
           {currentTab === 'roda' && (
