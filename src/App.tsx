@@ -555,18 +555,6 @@ export const App: React.FC = () => {
       window.history.replaceState({}, document.title, window.location.pathname);
     } else if (vipStatus) {
       window.history.replaceState({}, document.title, window.location.pathname);
-    } else if (localStorage.getItem('kama_vip') !== 'true') {
-      const pendingPix = safeParseJson<{ payment_id?: string; expires_at?: string } | null>(
-        'kama_pending_pix',
-        null
-      );
-      if (
-        pendingPix?.payment_id &&
-        pendingPix?.expires_at &&
-        new Date(pendingPix.expires_at).getTime() > Date.now()
-      ) {
-        verifyAndUnlock(pendingPix.payment_id, false);
-      }
     }
   }, []);
 
