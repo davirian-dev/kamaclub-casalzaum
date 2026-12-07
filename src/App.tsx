@@ -17,7 +17,7 @@ import {
   INITIAL_IDEAS
 } from './data/mockData';
 import { Participant, GameMode, IdeaCard, Challenge, Position, PlaceCategory, MostLikelyCard, PrefereCard } from './types';
-import { ShieldCheck, ExternalLink, Heart, Sparkles, MessageSquare, Download } from 'lucide-react';
+import { ShieldCheck, ExternalLink, Heart, Sparkles, MessageSquare, Download, Upload } from 'lucide-react';
 
 function safeParseJson<T>(key: string, fallback: T): T {
   try {
@@ -54,6 +54,8 @@ export const App: React.FC = () => {
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const originalTitleRef = useRef<string>(document.title || 'KamaClub Casalzaum');
+  const backupFileInputRef = useRef<HTMLInputElement | null>(null);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -236,6 +238,142 @@ export const App: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [currentTab]);
+
+  // Troca título da aba no Modo Pânico para manter discrição total
+  useEffect(() => {
+    if (isPanicActive) {
+      document.title = 'Notícias Financeiras & Tech';
+    } else {
+      document.title = originalTitleRef.current;
+    }
+    return () => {
+      document.title = originalTitleRef.current;
+    };
+  }, [isPanicActive]);
+
+  // Pausa áudio ambiente automaticamente ao minimizar PWA ou bloquear a tela
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        audioPlayer.stop();
+        setIsPlayingAudio(false);
+      }
+    };
+    const handlePageHide = () => {
+      audioPlayer.stop();
+      setIsPlayingAudio(false);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, []);
+
+  // Exportar / Importar Backup JSON (protege cartas e progresso no iOS/troca de aparelho)
+  const handleExportBackup = () => {
+    try {
+      const donePlaceIds = places.flatMap((cat) =>
+        cat.items.filter((it) => it.done).map((it) => it.id)
+      );
+      const customIdeas = ideas.filter((i) => i.id.startsWith('custom-'));
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: {
+          participants,
+          gameMode,
+          hideLgbt,
+          score,
+          coringas,
+          roundNumber,
+          donePositionIds,
+          favoritePositionIds,
+          todoPositionIds,
+          donePlaceIds,
+          customChallenges,
+          customPositions,
+          customMaisProvavel,
+          customPrefere,
+          customIdeas
+        }
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kamaclub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup exportado com sucesso! Guarde o arquivo JSON em local seguro.');
+    } catch {
+      showToast('Não foi possível exportar o backup agora.');
+    }
+  };
+
+  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const d = parsed?.data;
+      if (!d || typeof d !== 'object') {
+        throw new Error('Formato inválido');
+      }
+
+      if (Array.isArray(d.participants)) setParticipants(d.participants);
+      if (d.gameMode === 'amigos' || d.gameMode === 'esquenta' || d.gameMode === 'kama') {
+        setGameMode(d.gameMode === 'kama' && !isVip ? 'esquenta' : d.gameMode);
+      }
+      if (typeof d.hideLgbt === 'boolean') setHideLgbt(d.hideLgbt);
+      if (typeof d.score === 'number' && Number.isFinite(d.score)) setScore(Math.max(0, d.score));
+      if (typeof d.coringas === 'number' && Number.isFinite(d.coringas)) setCoringas(Math.max(0, d.coringas));
+      if (typeof d.roundNumber === 'number' && Number.isFinite(d.roundNumber)) setRoundNumber(Math.max(1, d.roundNumber));
+      if (Array.isArray(d.donePositionIds)) setDonePositionIds(d.donePositionIds);
+      if (Array.isArray(d.favoritePositionIds)) setFavoritePositionIds(d.favoritePositionIds);
+      if (Array.isArray(d.todoPositionIds)) setTodoPositionIds(d.todoPositionIds);
+
+      if (Array.isArray(d.donePlaceIds)) {
+        const doneSet = new Set<string>(d.donePlaceIds);
+        setPlaces(
+          INITIAL_PLACES.map((cat) => ({
+            ...cat,
+            items: cat.items.map((it) => ({ ...it, done: doneSet.has(it.id) }))
+          }))
+        );
+      }
+      if (Array.isArray(d.customChallenges)) {
+        setCustomChallenges(d.customChallenges);
+        localStorage.setItem('kama_custom_challenges', JSON.stringify(d.customChallenges));
+      }
+      if (Array.isArray(d.customPositions)) {
+        setCustomPositions(d.customPositions);
+        localStorage.setItem('kama_custom_positions', JSON.stringify(d.customPositions));
+      }
+      if (Array.isArray(d.customMaisProvavel)) {
+        setCustomMaisProvavel(d.customMaisProvavel);
+        localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(d.customMaisProvavel));
+      }
+      if (Array.isArray(d.customPrefere)) {
+        setCustomPrefere(d.customPrefere);
+        localStorage.setItem('kama_custom_prefere', JSON.stringify(d.customPrefere));
+      }
+      if (Array.isArray(d.customIdeas)) {
+        localStorage.setItem('kama_custom_ideas', JSON.stringify(d.customIdeas));
+        setIdeas([...INITIAL_IDEAS, ...d.customIdeas]);
+      }
+
+      showToast('Backup restaurado com sucesso!');
+    } catch {
+      showToast('Arquivo inválido. Selecione um backup .json gerado pelo KamaClub.');
+    }
+  };
 
   // Alternar Áudio Sexy
   const handleToggleAudio = () => {
@@ -665,6 +803,42 @@ export const App: React.FC = () => {
                     </a>
                   </div>
                 </div>
+              </div>
+
+              {/* Backup Local (JSON) */}
+              <div className="card-pergaminho p-4 border border-[#D4AF37]/50 space-y-2.5 text-left">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#8A0E26] shrink-0" />
+                  <h3 className="font-cinzel text-xs font-bold text-[#2E0B12]">
+                    BACKUP DOS SEUS DADOS (JSON)
+                  </h3>
+                </div>
+                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
+                  Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador.
+                </p>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="py-2 px-3 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow"
+                  >
+                    <Download className="w-3.5 h-3.5" /> Exportar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => backupFileInputRef.current?.click()}
+                    className="py-2 px-3 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/60 rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition"
+                  >
+                    <Upload className="w-3.5 h-3.5" /> Importar
+                  </button>
+                </div>
+                <input
+                  ref={backupFileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportBackup}
+                  className="hidden"
+                />
               </div>
             </div>
           )}

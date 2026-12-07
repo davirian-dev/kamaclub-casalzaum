@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Participant, GameMode, GenderIdentity, SexualOrientation, IntimateRole } from '../types';
-import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock } from 'lucide-react';
+import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock, Zap } from 'lucide-react';
 
 // Mapeamento de rótulos elegantes para exibição dos badges
 const GENDER_LABELS: Record<string, string> = {
@@ -81,6 +81,30 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
 
   const handleRemove = (id: string) => {
     onUpdateParticipants(participants.filter((p) => p.id !== id));
+  };
+
+  const handleApplyPreset = (preset: 'casal_tradicional' | 'casal_livre' | 'grupo_4') => {
+    const baseId = Date.now();
+    if (preset === 'casal_tradicional') {
+      onUpdateParticipants([
+        { id: `p-${baseId}-1`, name: 'Ele', gender: 'homem_cis', orientation: 'hetero', role: 'versatil', interactsWithAll: false },
+        { id: `p-${baseId}-2`, name: 'Ela', gender: 'mulher_cis', orientation: 'hetero', role: 'versatil', interactsWithAll: false }
+      ]);
+      return;
+    }
+    if (preset === 'casal_livre') {
+      onUpdateParticipants([
+        { id: `p-${baseId}-1`, name: 'Jogador 1', gender: 'mulher_cis', orientation: 'bi_pan', role: 'versatil', interactsWithAll: true },
+        { id: `p-${baseId}-2`, name: 'Jogador 2', gender: 'homem_cis', orientation: 'bi_pan', role: 'versatil', interactsWithAll: true }
+      ]);
+      return;
+    }
+    onUpdateParticipants([
+      { id: `p-${baseId}-1`, name: 'Jogador 1', gender: 'homem_cis', orientation: hideLgbt ? 'hetero' : 'bi_pan', role: 'versatil', interactsWithAll: !hideLgbt },
+      { id: `p-${baseId}-2`, name: 'Jogador 2', gender: 'mulher_cis', orientation: hideLgbt ? 'hetero' : 'bi_pan', role: 'versatil', interactsWithAll: !hideLgbt },
+      { id: `p-${baseId}-3`, name: 'Jogador 3', gender: 'homem_cis', orientation: hideLgbt ? 'hetero' : 'bi_pan', role: 'versatil', interactsWithAll: !hideLgbt },
+      { id: `p-${baseId}-4`, name: 'Jogador 4', gender: 'mulher_cis', orientation: hideLgbt ? 'hetero' : 'bi_pan', role: 'versatil', interactsWithAll: !hideLgbt }
+    ]);
   };
 
   return (
@@ -194,6 +218,39 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
               Limpar Roda
             </button>
           )}
+        </div>
+
+        {/* Início Rápido (1 clique) */}
+        <div className="bg-[#FAF3E3] p-2.5 rounded-xl border border-[#D4AF37]/40 space-y-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-cinzel font-bold text-[#381A12]">
+            <Zap className="w-3.5 h-3.5 text-[#8A0E26]" />
+            <span>INÍCIO RÁPIDO (1 CLIQUE)</span>
+          </div>
+          <div className={`grid ${hideLgbt ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}>
+            <button
+              type="button"
+              onClick={() => handleApplyPreset('casal_tradicional')}
+              className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
+            >
+              💑 Casal Ele &amp; Ela
+            </button>
+            {!hideLgbt && (
+              <button
+                type="button"
+                onClick={() => handleApplyPreset('casal_livre')}
+                className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
+              >
+                🌈 Casal Livre
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleApplyPreset('grupo_4')}
+              className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
+            >
+              🎉 Grupo (4)
+            </button>
+          </div>
         </div>
 
         {/* Lista de Cadastrados */}
