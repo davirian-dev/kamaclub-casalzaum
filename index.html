@@ -1,6 +1,6 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
-  <head>
+<head>
   <!-- Google tag (gtag.js) - carregamento leve (idle/interacao) -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -9,108 +9,72 @@
     gtag('config', 'GTM-WW9ZW6DM');
     (function(){var l=false;function load(){if(l)return;l=true;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=GTM-WW9ZW6DM';document.head.appendChild(s);}['pointerdown','keydown','touchstart','scroll'].forEach(function(e){addEventListener(e,load,{once:true,passive:true});});if('requestIdleCallback' in window){requestIdleCallback(load,{timeout:2500});}else{setTimeout(load,2000);}})();
   </script>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Kama & Desafios" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="darkreader-lock" content="true" />
-    <meta name="theme-color" content="#2B040B" />
-    <meta name="description" content="Kama & Desafios — O guia de posições, desafios e jogos de esquenta definitivo do Clube do Casalzão." />
-    <link rel="canonical" href="https://kamaclub-casalzaum.vercel.app/" />
-    <link rel="manifest" href="/manifest.json" />
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Kama & Desafios",
-      "applicationCategory": "GameApplication",
-      "operatingSystem": "All",
-      "browserRequirements": "Requires JavaScript",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "BRL"
-      },
-      "author": {
-        "@type": "Organization",
-        "name": "Clube do Casalzão",
-        "url": "https://clubcasalzaum.vercel.app"
-      }
-    }
-    </script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <title>Kama & Desafios — Clube do Casalzão</title>
-    <style>
-    /* Grainient-inspired subtle texture & 60fps CTA micro-interaction */
-    .bg-grain-overlay {
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-    }
-    .cta-shine {
-      position: relative;
-      overflow: hidden;
-    }
-    .cta-shine::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      transform: translateX(-100%);
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .cta-shine:hover::after {
-      transform: translateX(100%);
-    }
-    @keyframes rootFadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      #root {
-        animation: rootFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Kama &amp; Desafios" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#170b26" />
+  <meta name="description" content="Kama &amp; Desafios — O guia de posições, desafios e jogos de esquenta definitivo do Clube do Casalzão." />
+  <link rel="canonical" href="https://kamaclub-casalzaum.vercel.app/" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KamaClub Casalzão" />
+  <meta property="og:title" content="Kama &amp; Desafios — Clube do Casalzão" />
+  <meta property="og:description" content="Desafios, cartas e combinados para casais, com consentimento, discrição e respeito. Exclusivo para maiores de 18 anos." />
+  <meta property="og:url" content="https://kamaclub-casalzaum.vercel.app/" />
+  <title>Kama &amp; Desafios — Clube do Casalzão</title>
+  <style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden;--acc:#c084fc;--onacc:#2a0a3d;--card:rgba(255,255,255,.07);--line:rgba(216,180,254,.3);background:radial-gradient(70vw 50vw at 15% 0%,rgba(192,132,252,.35),transparent 60%),radial-gradient(60vw 50vw at 90% 30%,rgba(244,114,182,.28),transparent 60%),#170b26;color:#f7efff}
+a{color:inherit;text-decoration:none}.wrap{max-width:1080px;margin:auto;padding:20px 18px 110px}
+.hero{padding:56px 0 30px;text-align:center}
+.eyebrow{letter-spacing:.22em;font-size:12px;font-weight:900;text-transform:uppercase;opacity:.75}
+h1{font-size:clamp(42px,9vw,84px);line-height:.98;letter-spacing:-.03em;margin:16px 0}h1 em{font-style:normal;color:var(--acc)}
+.sub{font-size:18px;line-height:1.55;opacity:.85;max-width:640px;margin:auto}
+.cta{display:inline-block;margin-top:26px;padding:16px 30px;border-radius:999px;background:var(--acc);color:var(--onacc);font-weight:900;transition:transform .2s}.cta:active{transform:scale(.96)}
+.age{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1.5px solid #e11d48;color:#fb7185;font-weight:900;font-size:13px;margin-top:18px}
+.nums{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:34px 0}
+.num{padding:16px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);min-width:130px;text-align:center}
+.num b{font-size:28px;display:block;color:var(--acc)}.num span{font-size:13px;opacity:.75}
+h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;margin:44px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{padding:24px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.card .ico{font-size:30px}.card h3{margin:12px 0 8px;font-size:19px}.card p{line-height:1.55;opacity:.82}
+.plan{padding:28px;border-radius:28px;background:var(--card);border:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.plan.hot{border:2px solid var(--acc);box-shadow:0 20px 60px -20px var(--acc)}
+.price{font-size:40px;font-weight:900;color:var(--acc)}.price small{font-size:15px;opacity:.7;color:inherit}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:900}
+.foot{text-align:center;opacity:.65;padding:44px 0 10px;font-size:14px;line-height:1.7}.foot a{text-decoration:underline}
+.fixed{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;text-align:center;padding:17px;border-radius:999px;background:var(--acc);color:var(--onacc);font-weight:900;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
+@media(min-width:760px){.fixed{display:none}.wrap{padding-bottom:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
-  <body class="bg-[#110103] text-[#F6EAD2] antialiased overflow-x-hidden min-h-screen bg-grain-overlay">
-    <div class="profitize-aurora" aria-hidden="true"></div>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-
-    <!-- Banner de Consentimento LGPD -->
-    <div id="lgpd-cookie-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:420px;z-index:9999;background:rgba(17,1,3,0.95);border:1px solid rgba(246,234,210,0.18);border-radius:16px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.6);backdrop-filter:blur(12px);font-size:12px;color:#e5d5b8;">
-      <p style="margin:0 0 12px 0;line-height:1.5;">
-        Usamos cookies essenciais e métricas para melhorar sua experiência no KamaClub. Veja nossa <a href="/privacidade.html" style="color:#f59e0b;text-decoration:underline;font-weight:600;">Política de Privacidade</a>.
-      </p>
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button id="lgpd-decline" style="padding:6px 12px;border-radius:8px;border:1px solid rgba(246,234,210,0.2);background:transparent;color:#e5d5b8;cursor:pointer;">Recusar</button>
-        <button id="lgpd-accept" style="padding:6px 12px;border-radius:8px;border:none;background:#f59e0b;color:#110103;font-weight:600;cursor:pointer;">Aceitar</button>
-      </div>
-    </div>
-
-    <!-- LGPD Consent -->
-    <script>
-      (function () {
-        const key = 'kamaclub_lgpd_consent';
-        const banner = document.getElementById('lgpd-cookie-banner');
-        if (banner && !localStorage.getItem(key)) {
-          banner.style.display = 'block';
-        }
-        document.getElementById('lgpd-accept')?.addEventListener('click', function () {
-          localStorage.setItem(key, 'accepted');
-          if (banner) banner.style.display = 'none';
-        });
-        document.getElementById('lgpd-decline')?.addEventListener('click', function () {
-          localStorage.setItem(key, 'declined');
-          if (banner) banner.style.display = 'none';
-        });
-      })();
-    </script>
-  </body>
+<body>
+<!-- Landing roxa elegante (prévia aprovada por Davi em 16/12/2026, tema fixo).
+     O app segue intacto em /app (index.html). Verificação de idade nesta vitrine. -->
+<main class="wrap">
+  <div class="hero"><p class="eyebrow">Kama &amp; Desafios · Clube do Casalzão</p>
+  <h1>O jogo de vocês,<br><em>no ritmo de vocês.</em></h1>
+  <p class="sub">Um app divertido e elegante para casais: desafios, cartas e combinados que aproximam — com consentimento, discrição e respeito sempre no centro.</p>
+  <a class="cta" href="/app" data-age-gate>Entrar no KamaClub</a>
+  <br><span class="age">🔞 Conteúdo exclusivo para maiores de 18 anos</span>
+  <div class="nums"><div class="num"><b>🎲</b><span>desafios para dois</span></div><div class="num"><b>💌</b><span>cartas e ideias</span></div><div class="num"><b>🤝</b><span>combinados do casal</span></div><div class="num"><b>🔒</b><span>sigilo e discrição</span></div></div></div>
+  <h2>Feito para aproximar</h2><div class="grid">
+    <div class="card"><div class="ico">🎲</div><h3>Desafios &amp; jogos</h3><p>Verdade ou Desafio, garrafa, Eu Nunca e dados — sorteios leves para sair da rotina, no nível que vocês escolherem.</p></div>
+    <div class="card"><div class="ico">📖</div><h3>Guia &amp; lugares</h3><p>Guia ilustrado com discrição e ideias de lugares e cartas românticas para inspirar o casal.</p></div>
+    <div class="card"><div class="ico">✅</div><h3>Consentimento claro</h3><p>Palavra de segurança e botão de esfriar o nível, respeitados na hora — consentimento contínuo.</p></div>
+    <div class="card"><div class="ico">📱</div><h3>App no celular</h3><p>PWA leve com bloqueio por PIN: instala na tela inicial e abre em tela cheia, sem loja de apps.</p></div></div>
+  <h2>Clube VIP</h2>
+  <div class="plan hot"><div><span class="badge">PAGAMENTO ÚNICO</span><h3 style="margin-top:10px">VIP Vitalício</h3><p style="opacity:.8;margin-top:6px">Acesso completo sem mensalidade, liberado automaticamente pelo Mercado Pago dentro do app.</p></div>
+  <div><div class="price">R$ 29,90<small> / vitalício</small></div><a class="cta" style="margin-top:8px" href="/app" data-age-gate>Ver no app</a></div></div>
+  <h2>Verificação de idade</h2>
+  <div class="plan"><div><h3>Área exclusiva +18</h3><p style="opacity:.8;margin-top:6px">Ao entrar, você confirma que tem 18 anos ou mais e aceita os <a href="/termos.html" style="text-decoration:underline">termos</a> e a <a href="/privacidade.html" style="text-decoration:underline">política de privacidade</a>.</p></div><a class="cta" href="/app" data-age-gate>Tenho 18+ e quero entrar</a></div>
+  <p class="foot">KamaClub Casalzão · <a href="/termos.html">Termos &amp; 18+</a> · <a href="/privacidade.html">Privacidade &amp; LGPD</a></p>
+</main>
+<a class="fixed" href="/app" data-age-gate>Entrar no KamaClub 🔞</a>
+<script>
+document.querySelectorAll('[data-age-gate]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('kama_age_confirmed',new Date().toISOString());}catch(e){}});});
+</script>
+</body>
 </html>

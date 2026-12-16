@@ -9,7 +9,13 @@ export default defineConfig({
     tailwindcss()
   ],
   build: {
+    // Landing roxa na raiz (index.html, prévia aprovada em 16/12/2026)
+    // e app intacto em /app (app.html = antigo index.html).
     rolldownOptions: {
+      input: {
+        main: 'index.html',
+        app: 'app.html'
+      },
       output: {
         codeSplitting: {
           groups: [
