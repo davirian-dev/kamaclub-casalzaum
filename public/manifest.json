@@ -2,10 +2,10 @@
   "name": "Kama & Desafios",
   "short_name": "KamaDesafios",
   "description": "Guia de Posições, Desafios Íntimos, Garrafa e Jogos de Esquenta - Clube do Casalzão",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
-  "background_color": "#150104",
-  "theme_color": "#2B040B",
+  "background_color": "#170b26",
+  "theme_color": "#170b26",
   "orientation": "portrait",
   "icons": [
     {
@@ -20,5 +20,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "/"
 }
