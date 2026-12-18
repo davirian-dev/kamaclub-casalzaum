@@ -21,7 +21,9 @@
     <meta name="darkreader-lock" content="true" />
     <meta name="theme-color" content="#2B040B" />
     <meta name="description" content="Kama & Desafios — O guia de posições, desafios e jogos de esquenta definitivo do Clube do Casalzão." />
-    <link rel="canonical" href="https://kamaclub-casalzaum.vercel.app/" />
+    <link rel="canonical" href="https://kamaclub-casalzaum.vercel.app/app" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="rating" content="adult" />
     <link rel="manifest" href="/manifest.json" />
     <script type="application/ld+json">
     {
@@ -84,7 +86,7 @@
     <script type="module" src="/src/main.tsx"></script>
 
     <!-- Banner de Consentimento LGPD -->
-    <div id="lgpd-cookie-banner" style="display:none;position:fixed;bottom:16px;left:16px;right:16px;max-width:420px;z-index:9999;background:rgba(17,1,3,0.95);border:1px solid rgba(246,234,210,0.18);border-radius:16px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.6);backdrop-filter:blur(12px);font-size:12px;color:#e5d5b8;">
+    <div id="lgpd-cookie-banner" style="display:none;position:fixed;bottom:96px;left:16px;right:16px;max-width:420px;z-index:9999;background:rgba(17,1,3,0.95);border:1px solid rgba(246,234,210,0.18);border-radius:16px;padding:16px;box-shadow:0 20px 40px rgba(0,0,0,0.6);backdrop-filter:blur(12px);font-size:12px;color:#e5d5b8;">
       <p style="margin:0 0 12px 0;line-height:1.5;">
         Usamos cookies essenciais e métricas para melhorar sua experiência no KamaClub. Veja nossa <a href="/privacidade.html" style="color:#f59e0b;text-decoration:underline;font-weight:600;">Política de Privacidade</a>.
       </p>
@@ -99,7 +101,8 @@
       (function () {
         const key = 'kamaclub_lgpd_consent';
         const banner = document.getElementById('lgpd-cookie-banner');
-        if (banner && !localStorage.getItem(key)) {
+        var ageOk=false;try{var t=Date.parse(localStorage.getItem('kama_age_confirmed')||'');ageOk=isFinite(t)&&Date.now()-t>=0&&Date.now()-t<=30*24*60*60*1000;}catch(e){}
+        if (banner && ageOk && !localStorage.getItem(key)) {
           banner.style.display = 'block';
         }
         document.getElementById('lgpd-accept')?.addEventListener('click', function () {

@@ -64,9 +64,9 @@ export default async function handler(req, res) {
       },
       external_reference: `kamaclub-vip-${Date.now()}`,
       back_urls: {
-        success: `${baseUrl}/?vip_status=success`,
-        failure: `${baseUrl}/?vip_status=failure`,
-        pending: `${baseUrl}/?vip_status=pending`
+        success: `${baseUrl}/app?vip_status=success`,
+        failure: `${baseUrl}/app?vip_status=failure`,
+        pending: `${baseUrl}/app?vip_status=pending`
       },
       auto_return: 'approved',
       statement_descriptor: 'KAMACLUB VIP'

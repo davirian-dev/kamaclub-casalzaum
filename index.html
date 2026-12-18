@@ -48,6 +48,11 @@ h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;margin:44px 0 18px}
 .foot{text-align:center;opacity:.65;padding:44px 0 10px;font-size:14px;line-height:1.7}.foot a{text-decoration:underline;display:inline-flex;align-items:center;min-height:40px;padding:0 4px;vertical-align:middle}
 .fixed{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;text-align:center;padding:17px;border-radius:999px;background:var(--acc);color:var(--onacc);font-weight:900;box-shadow:0 16px 40px -12px rgba(0,0,0,.5)}
 @media(min-width:760px){.fixed{display:none}.wrap{padding-bottom:40px}}
+.gate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,4,20,.82);backdrop-filter:blur(10px)}
+.gate.open{display:flex}.gate .box{max-width:380px;width:100%;text-align:center;background:rgba(35,16,58,.92);border:1px solid var(--line);border-radius:28px;padding:30px 24px;box-shadow:0 24px 60px -24px rgba(0,0,0,.8)}
+.gate h2{margin:14px 0 10px;font-size:28px}.gate p{opacity:.85;line-height:1.55}
+.gate button{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;font-weight:900;font-size:16px;cursor:pointer;transition:transform .2s}
+.gate .yes{border:none;background:var(--acc);color:var(--onacc)}.gate .no{border:1px solid var(--line);background:transparent;color:#f7efff;font-size:15px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
 <body>
@@ -68,13 +73,56 @@ h2{font-size:clamp(28px,5vw,42px);letter-spacing:-.02em;margin:44px 0 18px}
   <h2>Clube VIP</h2>
   <div class="plan hot"><div><span class="badge">PAGAMENTO ÚNICO</span><h3 style="margin-top:10px">VIP Vitalício</h3><p style="opacity:.8;margin-top:6px">Acesso completo sem mensalidade, liberado automaticamente pelo Mercado Pago dentro do app.</p></div>
   <div><div class="price">R$ 29,90<small> / vitalício</small></div><a class="cta" style="margin-top:8px" href="/app" data-age-gate>Ver no app</a></div></div>
+  <h2>Grátis ou VIP?</h2><div class="grid">
+    <div class="card"><div class="ico">🆓</div><h3>Grátis</h3><p>Jogos leves para sair da rotina, carta do dia que muda todo dia, favoritos, progresso do casal e PIN de bloqueio.</p></div>
+    <div class="card"><div class="ico">👑</div><h3>VIP Vitalício — R$ 29,90</h3><p>Pagamento único, sem mensalidade: modos +18, guia completo, lugares e cartas liberados neste aparelho, automaticamente ao voltar do Mercado Pago para o app.</p></div>
+    <div class="card"><div class="ico">🔒</div><h3>Privacidade de verdade</h3><p>Nomes, pontos, favoritos e cartas ficam só no seu celular. Nada disso vai para servidor. Pagamento é no Mercado Pago.</p></div>
+    <div class="card"><div class="ico">🥂</div><h3>Club Casalzaum</h3><p>Quer comunidade e encontros? O <a href="https://clubcasalzaum.vercel.app" style="text-decoration:underline">Club Casalzaum</a> é a casa do casal Davi e Mari — o KamaClub é o jogo de vocês em casa.</p></div></div>
   <h2>Verificação de idade</h2>
   <div class="plan"><div><h3>Área exclusiva +18</h3><p style="opacity:.8;margin-top:6px">Ao entrar, você confirma que tem 18 anos ou mais e aceita os <a href="/termos.html" style="text-decoration:underline">termos</a> e a <a href="/privacidade.html" style="text-decoration:underline">política de privacidade</a>.</p></div><a class="cta" href="/app" data-age-gate>Tenho 18+ e quero entrar</a></div>
   <p class="foot">KamaClub Casalzão · <a href="/termos.html">Termos &amp; 18+</a> · <a href="/privacidade.html">Privacidade &amp; LGPD</a></p>
 </main>
 <a class="fixed" href="/app" data-age-gate>Entrar no KamaClub 🔞</a>
+<div class="gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+  <div class="box">
+    <span class="age" style="margin-top:0">🔞 Somente para maiores de 18 anos</span>
+    <h2 id="age-gate-title">Você tem 18 anos ou mais?</h2>
+    <p id="age-gate-text">O KamaClub é um app para casais adultos, com consentimento e respeito sempre no centro. Ao confirmar, você declara ser maior de 18 anos e aceita os <a href="/termos.html" style="text-decoration:underline">termos</a> e a <a href="/privacidade.html" style="text-decoration:underline">privacidade</a>.</p>
+    <button type="button" class="yes" id="age-yes">Tenho 18 anos ou mais — entrar</button>
+    <button type="button" class="no" id="age-no">Sou menor de 18 anos</button>
+  </div>
+</div>
 <script>
-document.querySelectorAll('[data-age-gate]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('kama_age_confirmed',new Date().toISOString());}catch(e){}});});
+(function(){
+  // Retorno antigo do Mercado Pago caía na landing: manda para o app, que ativa o VIP.
+  try{
+    var q=new URLSearchParams(location.search);
+    if(q.get('vip_status')){location.replace('/app'+location.search);return;}
+  }catch(e){}
+  var KEY='kama_age_confirmed',MAX=30*24*60*60*1000,dest='/app';
+  function valid(){try{var t=Date.parse(localStorage.getItem(KEY)||'');return isFinite(t)&&Date.now()-t>=0&&Date.now()-t<=MAX;}catch(e){return false;}}
+  var gate=document.getElementById('age-gate');
+  document.querySelectorAll('[data-age-gate]').forEach(function(a){
+    a.addEventListener('click',function(ev){
+      if(valid())return; // já confirmou neste aparelho: entra direto
+      ev.preventDefault();dest=a.getAttribute('href')||'/app';
+      gate.classList.add('open');
+      document.getElementById('age-yes').focus();
+    });
+  });
+  document.getElementById('age-yes').addEventListener('click',function(){
+    try{localStorage.setItem(KEY,new Date().toISOString());}catch(e){}
+    location.href=dest;
+  });
+  document.getElementById('age-no').addEventListener('click',function(){
+    document.getElementById('age-gate-text').textContent='Sem problemas — este conteúdo é exclusivo para adultos, então o app não abre por aqui. Obrigado pela honestidade. 💜';
+    document.getElementById('age-yes').style.display='none';
+    this.textContent='Fechar';
+    this.onclick=function(){gate.classList.remove('open');};
+  });
+  gate.addEventListener('click',function(ev){if(ev.target===gate)gate.classList.remove('open');});
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')gate.classList.remove('open');});
+})();
 </script>
 </body>
 </html>

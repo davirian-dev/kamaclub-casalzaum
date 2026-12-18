@@ -36,6 +36,27 @@ function safeParseNumber(key: string, fallback: number): number {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
+
+// Carta/desafio do dia: muda com a data, sem repetir as já vistas
+// até fechar o ciclo. Tudo local, nada sai do celular.
+function localDateKey(d = new Date()): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function pickDailyIdea(seenIds: string[]): IdeaCard {
+  const today = localDateKey();
+  let hash = 0;
+  for (let i = 0; i < today.length; i++) hash = (hash * 31 + today.charCodeAt(i)) >>> 0;
+  const start = hash % INITIAL_IDEAS.length;
+  for (let step = 0; step < INITIAL_IDEAS.length; step++) {
+    const candidate = INITIAL_IDEAS[(start + step) % INITIAL_IDEAS.length];
+    if (!seenIds.includes(candidate.id)) return candidate;
+  }
+  return INITIAL_IDEAS[start];
+}
+
 export const App: React.FC = () => {
   // Se o usuário ainda não tiver cadastrado jogadores, inicia diretamente na tela de configuração
   const [currentTab, setCurrentTab] = useState<TabType>(() => {
@@ -76,6 +97,71 @@ export const App: React.FC = () => {
   const [score, setScore] = useState(() => safeParseNumber('kama_score', 120));
   const [coringas, setCoringas] = useState(() => safeParseNumber('kama_coringas', 3));
   const [roundNumber, setRoundNumber] = useState(() => safeParseNumber('kama_round_number', 1));
+
+  // Retenção local: sequência de dias, carta do dia e cartas favoritas
+  const [streak, setStreak] = useState(() => safeParseNumber('kama_streak', 0));
+  const [seenIdeaIds, setSeenIdeaIds] = useState<string[]>(() =>
+    safeParseJson<string[]>('kama_seen_ideas', [])
+  );
+  const [favIdeaIds, setFavIdeaIds] = useState<string[]>(() =>
+    safeParseJson<string[]>('kama_fav_ideas', [])
+  );
+  const [dailyDoneDate, setDailyDoneDate] = useState(
+    () => localStorage.getItem('kama_daily_done') || ''
+  );
+  // A carta de hoje fica fixada na data (recarregar não troca a carta)
+  const [dailyIdea] = useState<IdeaCard>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kama_daily_idea') || 'null');
+      if (saved?.date === localDateKey()) {
+        const found = INITIAL_IDEAS.find((i) => i.id === saved.id);
+        if (found) return found;
+      }
+    } catch { /* segue para sortear */ }
+    const picked = pickDailyIdea(safeParseJson<string[]>('kama_seen_ideas', []));
+    try {
+      localStorage.setItem('kama_daily_idea', JSON.stringify({ date: localDateKey(), id: picked.id }));
+    } catch { /* sem armazenamento, vale nesta visita */ }
+    return picked;
+  });
+  const isDailyDone = dailyDoneDate === localDateKey();
+
+  useEffect(() => {
+    const today = localDateKey();
+    const yesterday = localDateKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
+    const last = localStorage.getItem('kama_last_visit') || '';
+    if (last !== today) {
+      const next = last === yesterday ? safeParseNumber('kama_streak', 0) + 1 : 1;
+      setStreak(next);
+      localStorage.setItem('kama_streak', String(next));
+      localStorage.setItem('kama_last_visit', today);
+    }
+    // Marca a carta de hoje como vista (não repete até fechar o ciclo)
+    setSeenIdeaIds((prev) => {
+      if (prev.includes(dailyIdea.id)) return prev;
+      const next = prev.length >= INITIAL_IDEAS.length - 1 ? [dailyIdea.id] : [...prev, dailyIdea.id];
+      localStorage.setItem('kama_seen_ideas', JSON.stringify(next));
+      return next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleDailyDone = () => {
+    if (isDailyDone) return;
+    const today = localDateKey();
+    setDailyDoneDate(today);
+    localStorage.setItem('kama_daily_done', today);
+    handleAddScore(20);
+    showToast('Carta do dia feita! +20 pontos para o casal. 💜');
+  };
+
+  const handleToggleFavIdea = (id: string) => {
+    setFavIdeaIds((prev) => {
+      const next = prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id];
+      localStorage.setItem('kama_fav_ideas', JSON.stringify(next));
+      return next;
+    });
+  };
 
   // Desafios e Posições Customizadas salvas no navegador
   const [customChallenges, setCustomChallenges] = useState<Challenge[]>(() => {
@@ -296,7 +382,11 @@ export const App: React.FC = () => {
           customPositions,
           customMaisProvavel,
           customPrefere,
-          customIdeas
+          customIdeas,
+          streak,
+          seenIdeaIds,
+          favIdeaIds,
+          dailyDoneDate
         }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -367,6 +457,23 @@ export const App: React.FC = () => {
       if (Array.isArray(d.customIdeas)) {
         localStorage.setItem('kama_custom_ideas', JSON.stringify(d.customIdeas));
         setIdeas([...INITIAL_IDEAS, ...d.customIdeas]);
+      }
+
+      if (typeof d.streak === 'number' && Number.isFinite(d.streak)) {
+        setStreak(Math.max(0, d.streak));
+        localStorage.setItem('kama_streak', String(Math.max(0, d.streak)));
+      }
+      if (Array.isArray(d.seenIdeaIds)) {
+        setSeenIdeaIds(d.seenIdeaIds);
+        localStorage.setItem('kama_seen_ideas', JSON.stringify(d.seenIdeaIds));
+      }
+      if (Array.isArray(d.favIdeaIds)) {
+        setFavIdeaIds(d.favIdeaIds);
+        localStorage.setItem('kama_fav_ideas', JSON.stringify(d.favIdeaIds));
+      }
+      if (typeof d.dailyDoneDate === 'string') {
+        setDailyDoneDate(d.dailyDoneDate);
+        localStorage.setItem('kama_daily_done', d.dailyDoneDate);
       }
 
       showToast('Backup restaurado com sucesso!');
@@ -679,6 +786,41 @@ export const App: React.FC = () => {
         {/* Conteúdo Principal com Rolagem 100% Livre */}
         <main className="flex-1 p-3.5 pb-28">
           {currentTab === 'jogar' && (
+            <section aria-label="Carta do dia" className="card-pergaminho p-4 mb-3.5 border border-[#D4AF37]/60 text-left space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-cinzel text-xs font-bold text-[#2E0B12]">💌 CARTA DO DIA</h2>
+                <span className="text-[11px] font-bold text-[#8A0E26]">
+                  🔥 {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
+                </span>
+              </div>
+              <p className="font-cinzel text-sm font-bold text-[#2E0B12]">{dailyIdea.title}</p>
+              <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">{dailyIdea.description}</p>
+              <p className="text-[11px] text-[#5C2B1D]/80">
+                Progresso do casal: {score} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
+              </p>
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleDailyDone}
+                  disabled={isDailyDone}
+                  className="min-h-[48px] py-2.5 px-3 bg-[#8A0E26] hover:bg-[#A31230] disabled:opacity-60 text-[#FFDF78] rounded-xl text-xs font-cinzel font-bold transition shadow"
+                >
+                  {isDailyDone ? '✓ Feita hoje (+20)' : 'Fizemos hoje (+20 pts)'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleFavIdea(dailyIdea.id)}
+                  aria-pressed={favIdeaIds.includes(dailyIdea.id)}
+                  className="min-h-[48px] py-2.5 px-3 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/60 rounded-xl text-xs font-cinzel font-bold transition"
+                >
+                  {favIdeaIds.includes(dailyIdea.id) ? '♥ Favoritada' : '♡ Favoritar carta'}
+                </button>
+              </div>
+              <p className="text-[11px] text-[#5C2B1D]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p>
+            </section>
+          )}
+
+          {currentTab === 'jogar' && (
             <GameView
               challenges={[...INITIAL_CHALLENGES, ...customChallenges]}
               participants={participants}
@@ -791,6 +933,30 @@ export const App: React.FC = () => {
                     </a>
                   </div>
                 </div>
+              </div>
+
+              {/* VIP + privacidade: ponte Club/VIP e discrição */}
+              <div className="card-pergaminho p-4 border-2 border-[#D4AF37] space-y-2.5 text-left">
+                <h3 className="font-cinzel text-xs font-bold text-[#2E0B12]">
+                  {isVip ? '👑 VIP VITALÍCIO ATIVO NESTE APARELHO' : '👑 VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
+                </h3>
+                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
+                  {isVip
+                    ? 'Acesso completo liberado neste celular, sem mensalidade. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.'
+                    : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app.'}
+                </p>
+                {!isVip && (
+                  <button
+                    type="button"
+                    onClick={() => setIsVipModalOpen(true)}
+                    className="w-full min-h-[48px] py-3 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] rounded-xl text-xs font-cinzel font-bold transition shadow"
+                  >
+                    Quero o VIP Vitalício
+                  </button>
+                )}
+                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
+                  🔒 <strong>Privacidade:</strong> nomes, pontos, favoritos e cartas ficam só neste celular (nada disso vai para servidor). Pagamento é no Mercado Pago; métricas de visita são anônimas/agregadas.
+                </p>
               </div>
 
               {/* Backup Local (JSON) */}
