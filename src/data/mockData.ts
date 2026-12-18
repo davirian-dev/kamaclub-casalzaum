@@ -213,10 +213,11 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Penetração Traseira & Estímulo G',
     rating: 5,
-    illustrationUrl: '/assets/art/art-puppy-arch.webp',
+    illustrationUrl: '/assets/art/art-duplo-paralelo-swing.webp',
+    illustrationCrop: 'left-half',
     description: 'A mais famosa e praticada posição por trás. Permite penetração profunda com carícias simultâneas em todo o corpo.',
     instructions: [
-      'A mulher fica de quatro na cama com joelhos na largura dos ombros.',
+      'A mulher fica de quatro na cama, joelhos na largura dos ombros e antebraços apoiados no colchão ou num travesseiro firme, com o quadril elevado.',
       'O parceiro ajoelha-se atrás segurando firme na cintura ou quadris.',
       'A mão livre pode alcançar o clitóris para orgasmo duplo.'
     ],
@@ -499,7 +500,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Conexão Clássica, Beijos & Olhos nos Olhos',
     rating: 5,
-    illustrationUrl: '/assets/art/art-missionary.webp',
+    illustrationUrl: '/assets/art/art-sussurro-lateral.webp',
     description: 'A clássica que nunca perde a majestade. O homem por cima e a mulher por baixo, perfeita para beijos na boca e romance ardente.',
     instructions: [
       'A mulher deita de costas com pernas confortavelmente abertas.',
@@ -2313,10 +2314,10 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Profissional • Dirty Talk',
     rating: 4,
-    illustrationUrl: '/assets/art/art-sussurro-lateral.webp',
-    description: 'Encaixe lateral próximo onde o ativo mantém os lábios junto ao ouvido do par para provocar com palavras ousadas.',
+    illustrationUrl: '/assets/art/art-missionary.webp',
+    description: 'Deitados colados, um sobre o outro de frente, o ativo mantém os lábios junto ao ouvido do par para provocar com palavras ousadas.',
     instructions: [
-      'Deitem em Conchinha ajustando o quadril para encaixe firme.',
+      'Deitem colados de frente, um sobre o outro, ajustando o quadril para encaixe firme.',
       'O ativo aproxima o rosto do pescoço e orelha do par.',
       'Combine movimentos lentos e profundos com dirty talk no ouvido.'
     ],

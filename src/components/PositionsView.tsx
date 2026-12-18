@@ -268,6 +268,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
               src={selectedPosition.illustrationUrl}
               alt={selectedPosition.title}
               className={`w-full h-full object-contain transition ${isLocked ? 'blur-md opacity-40' : ''}`}
+              style={selectedPosition.illustrationCrop === 'left-half' ? { transform: 'scale(2.45) translateX(27%)' } : undefined}
             /> {canNavigate && (
               <button
                 type="button" onClick={handleNextPosition}
@@ -460,7 +461,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
                 className="card-pergaminho p-3 border border-[#E9C987]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]" > <div className="flex items-center gap-3"> <div className="w-12 h-12 rounded-lg overflow-hidden border border-[#E9C987]/40 bg-[#150104] flex-shrink-0 p-0.5"> <img
                       src={pos.illustrationUrl}
                       alt={pos.title}
-                      loading="lazy" decoding="async" className="w-full h-full object-contain brightness-125 contrast-125" /> </div> <div> <h3 className="font-cinzel font-bold text-sm text-[#38101C] flex items-center gap-1.5"> {pos.title}
+                      loading="lazy" decoding="async" className="w-full h-full object-contain brightness-125 contrast-125" style={pos.illustrationCrop === 'left-half' ? { transform: 'scale(2.45) translateX(27%)' } : undefined} /> </div> <div> <h3 className="font-cinzel font-bold text-sm text-[#38101C] flex items-center gap-1.5"> {pos.title}
                       {pos.isVip && !isVip && <Lock className="w-3 h-3 text-amber-700" />}
                     </h3> <p className="text-[11px] text-[#7A3B47] line-clamp-1 font-serif"> {pos.subtitle}
                     </p> <span className="text-[10px] text-[#6D1629] font-semibold mt-0.5 block"> {pos.complexity} • {pos.location}

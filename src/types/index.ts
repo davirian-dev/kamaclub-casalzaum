@@ -26,6 +26,7 @@ export interface Position {
   focus: string;
   rating: number;
   illustrationUrl: string;
+  illustrationCrop?: 'left-half';
   description: string;
   instructions: string[];
   comfortTip: string;
