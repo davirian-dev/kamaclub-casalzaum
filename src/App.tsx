@@ -10,6 +10,8 @@ import { PinModal } from './components/PinModal';
 import { ConquistasModal } from './components/ConquistasModal';
 import { CriarPersonalizadoModal } from './components/CriarPersonalizadoModal';
 import { audioPlayer } from './utils/audio';
+import { track } from './utils/analytics';
+import { ShareButtons } from './components/ShareButtons';
 import {
   INITIAL_POSITIONS,
   INITIAL_CHALLENGES,
@@ -94,6 +96,7 @@ export const App: React.FC = () => {
   const [currentPin, setCurrentPin] = useState(() => localStorage.getItem('kama_pin') || '');
   const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem('kama_pin')));
   const [isVip, setIsVip] = useState(() => localStorage.getItem('kama_vip') === 'true');
+  const [vipCode, setVipCode] = useState(() => localStorage.getItem('kama_vip_code') || '');
   const [score, setScore] = useState(() => safeParseNumber('kama_score', 120));
   const [coringas, setCoringas] = useState(() => safeParseNumber('kama_coringas', 3));
   const [roundNumber, setRoundNumber] = useState(() => safeParseNumber('kama_round_number', 1));
@@ -628,12 +631,18 @@ export const App: React.FC = () => {
     handleAddScore(30);
   };
 
-  // Ativação VIP Mercado Pago
-  const handleActivateVip = () => {
+  // Código de restauração: guardar neste aparelho p/ mostrar no modal VIP.
+  const handleRestoreCodeSaved = (code: string) => {
+    setVipCode(code);
+    try { localStorage.setItem('kama_vip_code', code); } catch { /* vale nesta visita */ }
+  };
+
+  // Restauração confirmada pelo servidor (assinatura + pagamento aprovado).
+  const handleVipRestored = (code: string) => {
     setIsVip(true);
     localStorage.setItem('kama_vip', 'true');
-    setIsVipModalOpen(false);
-    showToast('Parabéns! Seu Acesso VIP do Clube do Casalzão foi ativado com sucesso!');
+    handleRestoreCodeSaved(code);
+    showToast('VIP restaurado neste aparelho. Bem-vindos de volta!');
   };
 
   // Verificação automática de retorno do Checkout Mercado Pago OU Pix pendente salvo no navegador
@@ -650,7 +659,12 @@ export const App: React.FC = () => {
             localStorage.removeItem('kama_pending_pix');
             setIsVip(true);
             localStorage.setItem('kama_vip', 'true');
-            showToast('Pagamento aprovado no Mercado Pago! Seu Acesso VIP foi liberado.');
+            if (data?.restore_code) {
+              setVipCode(data.restore_code);
+              try { localStorage.setItem('kama_vip_code', data.restore_code); } catch { /* segue */ }
+            }
+            track('vip_activated');
+            showToast('Pagamento aprovado! VIP liberado — guarde seu código de restauração no botão VIP.');
           } else if (showPendingToast) {
             showToast('Pagamento ainda em processamento. Assim que aprovar, seu VIP será liberado.');
           }
@@ -816,20 +830,20 @@ export const App: React.FC = () => {
                   src="/assets/logo-crest.jpg" alt="Clube do Casalzão" className="w-20 h-20 rounded-full mx-auto border-2 border-[#E9C987] object-cover shadow-lg" /> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> ECOSSISTEMA CLUBE DO CASALZÃO
                 </h2> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Bem-vindo ao espaço oficial do Davi e Mari. Aqui você encontra novidades exclusivas, bastidores, nossa comunidade e atualizações do Kama & Desafios.
                 </p> <div className="space-y-2 pt-2"> <a
-                    href="https://clubcasalzaum.vercel.app" target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-[#6D1629] hover:bg-[#9C2740] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <ExternalLink className="w-3.5 h-3.5" /> Acessar Landing Page Oficial
+                    href="https://clubcasalzaum.vercel.app" target="_blank" rel="noopener noreferrer" onClick={() => track('club_click')} className="w-full py-2.5 bg-[#6D1629] hover:bg-[#9C2740] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <ExternalLink className="w-3.5 h-3.5" /> Acessar Landing Page Oficial
                   </a> <a
                     href="https://casalzaumofc.vercel.app/links" target="_blank" rel="noopener noreferrer" className="w-full py-2.5 kama-gold-btn rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <Heart className="w-3.5 h-3.5" /> Nossas Redes Sociais Oficiais
                   </a> <div className="pt-4 flex items-center justify-center gap-4 text-[11px] text-[#6D3542]/80"> <a href="/privacidade.html" className="hover:text-[#38101C] underline underline-offset-2"> Privacidade & LGPD
                     </a> <span>•</span> <a href="/termos.html" className="hover:text-[#38101C] underline underline-offset-2"> Termos & 18+
                     </a> </div> </div> </div> {/* VIP + privacidade: ponte Club/VIP e discrição */}
-              <div className="card-pergaminho p-4 border-2 border-[#E9C987] space-y-2.5 text-left"> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> {isVip ? ' VIP VITALÍCIO ATIVO NESTE APARELHO' : ' VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
+              <div className="card-pergaminho p-4 border-2 border-[#E9C987] space-y-2.5 text-left"> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> {isVip ? ' VIP VITALÍCIO ATIVO' : ' VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
                 </h3> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> {isVip
-                    ? 'Acesso completo liberado neste celular, sem mensalidade. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.' : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app.'}
-                </p> {!isVip && (
-                  <button
+                    ? 'Acesso completo liberado, sem mensalidade. Seu código de restauração (no botão VIP) leva o VIP para outro aparelho. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.' : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app — com código de restauração para trocar de aparelho sem perder o VIP.'}
+                </p> <button
                     type="button" onClick={() => setIsVipModalOpen(true)}
-                    className="w-full min-h-[48px] py-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow" > Quero o VIP Vitalício
-                  </button> )}
+                    className="w-full min-h-[48px] py-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow" > {isVip ? 'Meu código de restauração' : 'Quero o VIP Vitalício'}
+                  </button>
+                <ShareButtons />
                 <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> <strong>Privacidade:</strong> nomes, pontos, favoritos e cartas ficam só neste celular (nada disso vai para servidor). Pagamento é no Mercado Pago; métricas de visita são anônimas/agregadas.
                 </p> </div> {/* Backup Local (JSON) */}
               <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2.5 text-left"> <div className="flex items-center gap-2"> <ShieldCheck className="w-4 h-4 text-[#6D1629] shrink-0" /> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> BACKUP DOS SEUS DADOS (JSON)
@@ -850,7 +864,9 @@ export const App: React.FC = () => {
           isOpen={isVipModalOpen}
           onClose={() => setIsVipModalOpen(false)}
           isVip={isVip}
-          onActivateVip={handleActivateVip}
+          vipCode={vipCode}
+          onVipRestored={handleVipRestored}
+          onRestoreCodeSaved={handleRestoreCodeSaved}
         /> <PinModal
           isOpen={isPinModalOpen || (isPinLocked && Boolean(currentPin))}
           onClose={() => {

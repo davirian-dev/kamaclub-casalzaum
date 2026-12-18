@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Volume2, VolumeX, Shield, AlertTriangle, Crown, Trophy, PlusCircle, MoreHorizontal } from 'lucide-react';
+import { Volume2, VolumeX, Shield, AlertTriangle, Crown, Trophy, PlusCircle, MoreHorizontal, Heart } from 'lucide-react';
+import { shareWithPartner } from '../utils/share';
 
 interface HeaderProps {
   isPlayingAudio: boolean;
@@ -120,6 +121,13 @@ export const Header: React.FC<HeaderProps> = ({
                   ? <Volume2 className="w-5 h-5 text-[#E9C987]" />
                   : <VolumeX className="w-5 h-5 text-[#E9C987]" />}
                 {isPlayingAudio ? 'Silenciar música' : 'Tocar música ambiente'}
+              </button>
+              <button
+                role="menuitem"
+                onClick={run(() => void shareWithPartner())}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                <Heart className="w-5 h-5 text-[#E9C987]" /> Compartilhar com meu par
               </button>
               <button
                 role="menuitem"

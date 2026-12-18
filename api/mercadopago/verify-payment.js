@@ -1,18 +1,12 @@
-import { MercadoPagoConfig, Payment } from 'mercadopago';
-
-const ALLOWED_ORIGINS = [
-  'https://kamaclub-casalzaum.vercel.app',
-  'http://localhost:5173',
-  'http://localhost:3000'
-];
+import {
+  applyCors,
+  fetchApprovedVipPayment,
+  issueRestoreCode,
+  rateLimited
+} from './_restore-lib.js';
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin;
-  if (ALLOWED_ORIGINS.includes(origin)) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCors(req, res, 'GET,OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -27,6 +21,13 @@ export default async function handler(req, res) {
     return res.status(400).json({ approved: false, error: 'payment_id inválido ou ausente.' });
   }
 
+  if (rateLimited(req, 'verify-payment', 30)) {
+    return res.status(429).json({
+      approved: false,
+      error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
+    });
+  }
+
   const accessToken = process.env.MP_ACCESS_TOKEN;
   if (!accessToken) {
     return res.status(500).json({
@@ -36,26 +37,23 @@ export default async function handler(req, res) {
   }
 
   try {
-    const client = new MercadoPagoConfig({
-      accessToken,
-      options: { timeout: 5000 }
-    });
-    const payment = new Payment(client);
-    const data = await payment.get({ id: rawPaymentId });
-
-    const isValidReference = String(data.external_reference || '').startsWith('kamaclub-vip-');
-    const isValidAmount =
-      data.currency_id === 'BRL' && Number(data.transaction_amount) >= 29.9;
-    const isApproved =
-      data.status === 'approved' && isValidReference && isValidAmount;
+    const { approved, status, payment_id } = await fetchApprovedVipPayment(
+      rawPaymentId,
+      accessToken
+    );
 
     return res.status(200).json({
-      approved: isApproved,
-      status: data.status,
-      payment_id: data.id
+      approved,
+      status,
+      payment_id,
+      // Código de restauração nasce junto com a ativação: trocar de
+      // aparelho depois não perde o VIP (guardar em segredo, é uma chave).
+      ...(approved
+        ? { restore_code: issueRestoreCode(rawPaymentId, accessToken) }
+        : {})
     });
   } catch (error) {
-    console.error('Erro ao verificar pagamento Mercado Pago:', error);
+    console.error('Erro ao verificar pagamento Mercado Pago:', error?.message || error);
     return res.status(500).json({
       approved: false,
       error: 'Falha ao verificar pagamento no Mercado Pago.'
