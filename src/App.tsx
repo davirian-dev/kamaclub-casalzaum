@@ -12,6 +12,8 @@ import { CriarPersonalizadoModal } from './components/CriarPersonalizadoModal';
 import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
 import { ShareButtons } from './components/ShareButtons';
+import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
+import { isReminderDue, downloadReminderIcs } from './utils/reminder';
 import {
   INITIAL_POSITIONS,
   INITIAL_CHALLENGES,
@@ -126,6 +128,24 @@ export const App: React.FC = () => {
   });
   const isDailyDone = dailyDoneDate === localDateKey();
 
+  // Foto do armazenamento na abertura, ANTES dos efeitos gravarem os
+  // defaults (score inicial 120, rodada 1): é o que separa usuário novo
+  // de quem já tem progresso real neste aparelho.
+  const [openingSnapshot] = useState(() => ({
+    lastVisit: localStorage.getItem('kama_last_visit') || '',
+    seenCount: safeParseJson<string[]>('kama_seen_ideas', []).length,
+    hadScore: localStorage.getItem('kama_score') !== null,
+  }));
+
+  // Lembrete opt-in local (Etapa 2): preferência só neste aparelho.
+  const [reminderEnabled, setReminderEnabled] = useState(
+    () => localStorage.getItem('kama_reminder_enabled') === 'true');
+  const [reminderTime, setReminderTime] = useState(
+    () => localStorage.getItem('kama_reminder_time') || '21:00');
+  const [showReminderBanner, setShowReminderBanner] = useState(false);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(
+    () => ('Notification' in window ? Notification.permission : 'unsupported'));
+
   useEffect(() => {
     const today = localDateKey();
     const yesterday = localDateKey(new Date(Date.now() - 24 * 60 * 60 * 1000));
@@ -151,6 +171,7 @@ export const App: React.FC = () => {
     const today = localDateKey();
     setDailyDoneDate(today);
     localStorage.setItem('kama_daily_done', today);
+    track('daily_card_done');
     handleAddScore(20);
     showToast('Carta do dia feita! +20 pontos para o casal. ');
   };
@@ -271,6 +292,108 @@ export const App: React.FC = () => {
     return saved.length > 0 ? [...INITIAL_IDEAS, ...saved] : INITIAL_IDEAS;
   });
 
+  // --- Retenção (Etapa 2) ---
+  const isReturningUser =
+    (openingSnapshot.lastVisit !== '' && openingSnapshot.lastVisit !== localDateKey()) ||
+    openingSnapshot.seenCount > 1;
+  // Progresso real: rodada avançada, ou pontos diferentes do bônus inicial
+  // (120) já gravados, ou posições feitas. Usuário novo não vê card vazio.
+  const hasGameProgress =
+    roundNumber > 1 ||
+    donePositionIds.length > 0 ||
+    (openingSnapshot.hadScore && score > 0 && score !== 120);
+  const showContinueCard = hasGameProgress || (isReturningUser && !isDailyDone);
+  const gameModeLabel =
+    gameMode === 'kama' ? 'Kama +18' : gameMode === 'amigos' ? 'Amigos' : 'Esquenta';
+
+  const handleOpenDaily = () => {
+    track('daily_card_open');
+    setShowReminderBanner(false);
+    setCurrentTab('clube');
+  };
+
+  const handleContinue = () => {
+    track('continue_click');
+    if (hasGameProgress) {
+      setCurrentTab('jogar');
+      // Leva até o jogo (o card fica no topo da aba Jogar).
+      window.setTimeout(() => {
+        document
+          .getElementById('kama-game-anchor')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    } else {
+      handleOpenDaily();
+    }
+  };
+
+  const handleToggleReminder = (next: boolean) => {
+    setReminderEnabled(next);
+    try {
+      localStorage.setItem('kama_reminder_enabled', String(next));
+      localStorage.setItem('kama_reminder_time', reminderTime);
+    } catch { /* vale nesta visita */ }
+    if (next) {
+      track('reminder_optin');
+      showToast('Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
+    } else {
+      setShowReminderBanner(false);
+      showToast('Lembrete desligado.');
+    }
+  };
+
+  const handleReminderTimeChange = (time: string) => {
+    if (!time) return;
+    setReminderTime(time);
+    try { localStorage.setItem('kama_reminder_time', time); } catch { /* idem */ }
+  };
+
+  const handleRequestNotification = async () => {
+    if (!('Notification' in window)) return;
+    try {
+      const result = await Notification.requestPermission();
+      setNotifPermission(result);
+      if (result === 'granted') showToast('Notificação permitida neste aparelho.');
+    } catch { /* navegador recusou; lembrete interno segue */ }
+  };
+
+  const handleAddToCalendar = () => {
+    downloadReminderIcs(reminderTime);
+    track('calendar_add');
+    showToast('Arquivo do lembrete baixado — abra pra adicionar no calendário.');
+  };
+
+  // Lembrete interno: ao abrir/voltar ao app depois do horário, com a carta
+  // pendente, mostra 1x por dia (+ Notification local se houver permissão).
+  // Não é push: com o app fechado nada dispara (ver texto no card).
+  useEffect(() => {
+    if (!reminderEnabled || isDailyDone) return;
+    const check = () => {
+      const today = localDateKey();
+      if (!isReminderDue(reminderTime)) return;
+      if (localStorage.getItem('kama_reminder_last_shown') === today) return;
+      try { localStorage.setItem('kama_reminder_last_shown', today); } catch { /* idem */ }
+      setShowReminderBanner(true);
+      track('reminder_shown');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('Nosso momento 💛', {
+            body: 'A carta de hoje está esperando vocês.',
+            tag: 'kamaclub-lembrete',
+          });
+        } catch { /* banner interno já cobre */ }
+      }
+    };
+    check();
+    const timer = window.setInterval(check, 60 * 1000);
+    const onVisible = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [reminderEnabled, reminderTime, isDailyDone]);
+
   // Persistência no LocalStorage
   useEffect(() => {
     localStorage.setItem('kama_participants', JSON.stringify(participants));
@@ -378,7 +501,9 @@ export const App: React.FC = () => {
           streak,
           seenIdeaIds,
           favIdeaIds,
-          dailyDoneDate
+          dailyDoneDate,
+          reminderEnabled,
+          reminderTime
         }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -466,6 +591,14 @@ export const App: React.FC = () => {
       if (typeof d.dailyDoneDate === 'string') {
         setDailyDoneDate(d.dailyDoneDate);
         localStorage.setItem('kama_daily_done', d.dailyDoneDate);
+      }
+      if (typeof d.reminderEnabled === 'boolean') {
+        setReminderEnabled(d.reminderEnabled);
+        localStorage.setItem('kama_reminder_enabled', String(d.reminderEnabled));
+      }
+      if (typeof d.reminderTime === 'string' && /^\d{2}:\d{2}$/.test(d.reminderTime)) {
+        setReminderTime(d.reminderTime);
+        localStorage.setItem('kama_reminder_time', d.reminderTime);
       }
 
       showToast('Backup restaurado com sucesso!');
@@ -747,8 +880,29 @@ export const App: React.FC = () => {
           score={score}
           coringas={coringas}
         /> {/* Conteúdo Principal com Rolagem 100% Livre */}
-        <main className="flex-1 p-3.5 pb-40"> {currentTab === 'jogar' && (
-            <GameView
+        <main className="flex-1 p-3.5 pb-40"> {showReminderBanner && !isDailyDone && (
+            <ReminderBanner
+              onOpenDaily={handleOpenDaily}
+              onDismiss={() => setShowReminderBanner(false)}
+            /> )} {currentTab === 'jogar' && showContinueCard && (
+            <ContinueCard
+              modeLabel={gameModeLabel}
+              roundNumber={roundNumber}
+              score={score}
+              streak={streak}
+              dailyPending={!isDailyDone}
+              onContinue={handleContinue}
+              onOpenDaily={handleOpenDaily}
+            /> )} {currentTab === 'jogar' && (
+            <DailyStrip
+              dailyIdea={dailyIdea}
+              isDailyDone={isDailyDone}
+              streak={streak}
+              isFav={favIdeaIds.includes(dailyIdea.id)}
+              onOpenDaily={handleOpenDaily}
+              onToggleFav={() => handleToggleFavIdea(dailyIdea.id)}
+            /> )} {currentTab === 'jogar' && (
+            <div id="kama-game-anchor"> <GameView
               challenges={allChallenges}
               participants={participants}
               gameMode={gameMode}
@@ -766,7 +920,7 @@ export const App: React.FC = () => {
               onOpenVipModal={() => setIsVipModalOpen(true)}
               customMaisProvavel={customMaisProvavel}
               customPrefere={customPrefere}
-            /> )}
+            /> </div> )}
 
           {currentTab === 'posicoes' && (
             <PositionsView
@@ -824,6 +978,17 @@ export const App: React.FC = () => {
                   aria-pressed={favIdeaIds.includes(dailyIdea.id)}
                   className="min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition" > {favIdeaIds.includes(dailyIdea.id) ? '♥ Favoritada' : '♡ Favoritar carta'}
                 </button> </div> <p className="text-[11px] text-[#6D3542]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p> </section> )}
+
+          {currentTab === 'clube' && (
+            <ReminderCard
+              enabled={reminderEnabled}
+              time={reminderTime}
+              notifPermission={notifPermission}
+              onToggle={handleToggleReminder}
+              onTimeChange={handleReminderTimeChange}
+              onRequestNotification={handleRequestNotification}
+              onAddToCalendar={handleAddToCalendar}
+            /> )}
 
           {currentTab === 'clube' && (
             <div className="space-y-4 text-center"> <div className="card-pergaminho p-5 border border-[#E9C987]/60 space-y-3"> <img

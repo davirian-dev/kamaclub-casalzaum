@@ -9,7 +9,13 @@ export type FunnelEvent =
   | 'share_click'
   | 'vip_restore_success'
   | 'vip_restore_fail'
-  | 'vip_activated';
+  | 'vip_activated'
+  | 'continue_click'
+  | 'reminder_optin'
+  | 'reminder_shown'
+  | 'calendar_add'
+  | 'daily_card_open'
+  | 'daily_card_done';
 
 export function track(event: FunnelEvent): void {
   try {
