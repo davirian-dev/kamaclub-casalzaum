@@ -51,7 +51,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'amazona',
     title: 'Amazona',
-    subtitle: 'Uau! A mulher no controle. Indispensável.',
+    subtitle: 'De joelhos sobre ele, ela dita o ritmo',
     category: 'controle',
     complexity: 'Iniciante',
     intensity: 'Alta',
@@ -59,11 +59,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Estímulo Clitoriano & Ritmo Feminino',
     rating: 5,
     illustrationUrl: '/assets/art/art-cowgirl-hug.webp',
-    description: 'Uma das posições favoritas em todo o mundo. A mulher senta-se sobre o homem deitado e dita as regras do jogo com total liberdade.',
+    description: 'Ela fica de joelhos sobre o parceiro deitado, inclinada para a frente com as mãos apoiadas, ditando o ritmo e a profundidade com total liberdade.',
     instructions: [
-      'O parceiro deita-se de costas na cama, totalmente relaxado.',
-      'A parceira monta de frente, apoiando os joelhos ou os pés firmes no colchão.',
-      'Ela movimenta o quadril para frente e para trás, garantindo atrito clitoriano constante.'
+      'Ele deita de costas com as pernas estendidas.',
+      'Ela fica de joelhos sobre ele, inclinada para a frente com as mãos apoiadas.',
+      'Ela controla profundidade e ritmo com o movimento dos quadris.'
     ],
     comfortTip: 'O homem pode segurar as coxas dela para aliviar o peso dos joelhos.',
     activeTip: 'Aproveite o controle total para ditar o ritmo exato que mais dá prazer.',
@@ -160,8 +160,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'bebedouro',
-    title: 'Bebedouro',
-    subtitle: 'Sacie a sua sede. Beba com as duas mãos.',
+    title: 'Adoração na Cama',
+    subtitle: 'Adoração lenta, de frente um para o outro',
     category: 'oral',
     complexity: 'Iniciante',
     intensity: 'Leve',
@@ -169,11 +169,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Sexo Oral Feminino Focado',
     rating: 5,
     illustrationUrl: '/assets/art/art-worship-bed.webp',
-    description: 'Uma postura consagrada onde a mulher fica perfeitamente posicionada para receber sexo oral prolongado sem pressa.',
+    description: 'Sentados de frente na cama, um adora o outro com beijos nas mãos, no pescoço e descendo devagar para o sexo oral prolongado, sem pressa.',
     instructions: [
-      'A mulher deita na beirada da cama com pernas abertas e descansadas.',
-      'O parceiro ajoelha-se no chão entre as pernas dela na altura ideal.',
-      'As mãos do parceiro ficam livres para carícias nos seios e coxas.'
+      'Sentem-se de frente na cama, pernas entrelaçadas ou estendidas.',
+      'Um beija as mãos, os braços e o pescoço do outro sem pressa.',
+      'Desça devagar para o oral, mantendo contato visual e carícias.'
     ],
     comfortTip: 'Coloque um travesseiro macio sob os joelhos do parceiro no chão.',
     activeTip: 'Varie entre toques suaves com a ponta da língua e sucção compassada.',
@@ -183,7 +183,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'bruto',
     title: 'Bruto',
-    subtitle: 'Uma variação potente da Amazona tradicional.',
+    subtitle: 'Venda nos olhos e pegada firme',
     category: 'controle',
     complexity: 'Intermediário',
     intensity: 'Intensa',
@@ -191,11 +191,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Pegada Firme & Dominação Consensual',
     rating: 5,
     illustrationUrl: '/assets/art/art-blindfold-kiss.webp',
-    description: 'Para quem gosta de intensidade, pegada nos cabelos e atrito pélvico vigoroso com contato visual elétrico.',
+    description: 'Intensidade com venda nos olhos: pegada firme, beijo guiado pelo tato e atrito vigoroso, sempre com palavra de segurança combinada.',
     instructions: [
-      'A mulher monta inclinando o tronco para a frente contra o peito do parceiro.',
-      'O homem segura firme nos quadris ou nádegas dela ditando um ritmo forte.',
-      'Beijos vorazes e sussurros no ouvido intensificam a temperatura.'
+      'Combinem a palavra de segurança antes de começar.',
+      'Um venda os olhos do outro e guia tudo pelo tato e pela voz.',
+      'Pegada firme nos cabelos e quadris, sempre checando o consentimento.'
     ],
     comfortTip: 'Sincronizem a força para que o atrito não cause desconforto na pele.',
     activeTip: 'Puxe-a contra seu corpo mantendo pressão constante.',
@@ -212,7 +212,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Penetração Traseira & Estímulo G',
     rating: 5,
-    illustrationUrl: '/assets/art/art-puppy-arch.webp',
+    illustrationUrl: '/assets/art/art-doggy-sofa.webp',
     description: 'A mais famosa e praticada posição por trás. Permite penetração profunda com carícias simultâneas em todo o corpo.',
     instructions: [
       'A mulher fica de quatro na cama com joelhos na largura dos ombros.',
@@ -226,8 +226,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'cachorrinho-sentado',
-    title: 'Cachorrinho Sentado',
-    subtitle: 'Uma forma mais íntima do estilo cachorrinho tradicional.',
+    title: 'Colo Abraçado Sentado',
+    subtitle: 'No colo, de frente e abraçados',
     category: 'classicas',
     complexity: 'Intermediário',
     intensity: 'Média',
@@ -235,11 +235,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Abraço por Trás & Intimidade',
     rating: 5,
     illustrationUrl: '/assets/art/art-spooning-recline.webp',
-    description: 'O parceiro senta-se na cama e ela senta-se no colo dele de costas, unindo a penetração traseira ao abraço acolhedor.',
+    description: 'O parceiro senta-se na cama e ela senta-se no colo dele de frente, abraçada, unindo encaixe profundo ao abraço acolhedor e ao contato visual.',
     instructions: [
-      'O homem senta de pernas cruzadas ou semiabertas.',
-      'A mulher senta-se no colo de costas para ele.',
-      'Ele a envolve com os braços, beijando ombros e pescoço enquanto conduzem o ritmo.'
+      'Ele senta-se na cama com as pernas semiabertas e apoio nas costas.',
+      'Ela senta-se no colo dele de frente, pernas ao redor da cintura.',
+      'Abraçados, o ritmo vem do balanço conjunto dos quadris.'
     ],
     comfortTip: 'Excelente para quem cansa de joelhos no cachorrinho tradicional.',
     activeTip: 'Abrace firme a cintura dela e ajude na elevação do quadril.',
@@ -278,7 +278,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Preguiça Gostosa & Relaxamento',
     rating: 5,
-    illustrationUrl: '/assets/art/art-spooning.webp',
+    illustrationUrl: '/assets/art/art-passivo-acolhido-lado.webp',
     description: 'Perfeita para manhãs preguiçosas ou noites cansativas. Zero esforço físico, carinho total e penetração suave.',
     instructions: [
       'Ambos deitam-se de lado virados para a mesma direção.',
@@ -292,8 +292,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'cruz',
-    title: 'Cruz',
-    subtitle: 'Cruzem olhares enquanto a conexão acontece.',
+    title: 'Carregada de Frente',
+    subtitle: 'Em pé, carregada de frente',
     category: 'profundidade',
     complexity: 'Intermediário',
     intensity: 'Média',
@@ -301,11 +301,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Corpos Perpendiculares em 90 Graus',
     rating: 5,
     illustrationUrl: '/assets/art/art-star-cross.webp',
-    description: 'Os corpos ficam posicionados em formato de cruz (+), proporcionando um ângulo oblíquo que estimula áreas inéditas.',
+    description: 'Em pé, um carrega o outro de frente com as pernas enroladas na cintura, apoiando-se na parede para equilíbrio e ritmo.',
     instructions: [
-      'A mulher deita de costas esticada.',
-      'O homem deita de lado perpendicularmente (formando um T ou cruz).',
-      'As pernas se cruzam e o movimento acontece em fricção lateral.'
+      'De frente um para o outro, ela enrola as pernas na cintura dele.',
+      'Ele sustenta o peso segurando as coxas e apoia as costas dela na parede.',
+      'O ritmo é curto e firme, com beijos e contato visual.'
     ],
     comfortTip: 'Usar travesseiros sob as costas dela para nivelar a altura.',
     activeTip: 'Deslize com movimentos laterais em vez de frontais.',
@@ -498,7 +498,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Conexão Clássica, Beijos & Olhos nos Olhos',
     rating: 5,
-    illustrationUrl: '/assets/art/art-missionary.webp',
+    illustrationUrl: '/assets/art/art-serpente-wave.webp',
     description: 'A clássica que nunca perde a majestade. O homem por cima e a mulher por baixo, perfeita para beijos na boca e romance ardente.',
     instructions: [
       'A mulher deita de costas com pernas confortavelmente abertas.',
@@ -557,19 +557,19 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'rodeio',
     title: 'Rodeio',
-    subtitle: 'Às vezes, o contato visual não é tão necessário: foque no visual traseiro.',
+    subtitle: 'Montada de costas sobre ele de bruços',
     category: 'controle',
     complexity: 'Intermediário',
     intensity: 'Alta',
     location: 'Cama',
     focus: 'Vaqueira Invertida & Vista Privilegiada',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-reverse.webp',
-    description: 'A mulher senta por cima, mas virada de costas para o parceiro. Ele tem uma visão esplêndida das costas e nádegas dela.',
+    illustrationUrl: '/assets/art/art-beijo-grego-devotion.webp',
+    description: 'Ela monta sobre o parceiro deitado de bruços, de costas para o rosto dele, ditando o ritmo do rodeio com as mãos apoiadas nas costas dele.',
     instructions: [
-      'O parceiro deita de costas.',
-      'A mulher monta por cima voltada para os pés dele.',
-      'Ela comanda a velocidade inclinando o tronco para a frente ou para trás.'
+      'Ele deita de bruços com as pernas estendidas.',
+      'Ela monta sobre ele de costas para o rosto dele, mãos nas costas dele.',
+      'Ela dita o ritmo do rodeio com o balanço dos quadris.'
     ],
     comfortTip: 'O homem pode esticar as mãos para acariciar o bumbum dela durante o galope.',
     activeTip: 'Aproveite o controle e use os pés no colchão para impulsionar.',
@@ -623,7 +623,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'terapia-oral',
     title: 'Terapia Oral',
-    subtitle: 'Sem muita conversa. Mas alguém vai sair sorrindo.',
+    subtitle: 'Do pescoço ao oral, sem pressa',
     category: 'oral',
     complexity: 'Iniciante',
     intensity: 'Leve',
@@ -631,11 +631,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Felação Acolhedora na Cama',
     rating: 5,
     illustrationUrl: '/assets/art/art-neck-kiss-recline.webp',
-    description: 'O homem deita de costas e a parceira posiciona-se ao lado em posição relaxada para um sexo oral sem pressa de acabar.',
+    description: 'Ele deita de costas e a parceira começa pelos beijos demorados no pescoço, descendo sem pressa para o sexo oral relaxado ao lado dele.',
     instructions: [
-      'O parceiro relaxa de costas na cama.',
-      'A parceira deita de lado ou ajoelha-se confortavelmente ao lado das pernas dele.',
-      'Carícias manuais nos testículos acompanham o movimento dos lábios.'
+      'Ele deita de costas totalmente relaxado.',
+      'Ela começa com beijos demorados no pescoço e no peito.',
+      'Desce devagar para o oral, alternando ritmo e carícias.'
     ],
     comfortTip: 'Uso de travesseiros sob o braço da parceira evita fadiga muscular.',
     activeTip: 'Varie entre beijos molhados e sucção na glande.',
@@ -674,7 +674,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Liberdade Feminina & Controle de Velocidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-front.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-lean.webp',
     description: 'A rainha de todas as posições de controle feminino. Ela escolhe a profundidade, o ângulo e dita quando acelerar.',
     instructions: [
       'O homem deita de costas na cama.',
@@ -1007,7 +1007,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Ponto G / Próstata • Controle Visual',
     rating: 5,
-    illustrationUrl: '/assets/art/art-reverse-lean-back.webp',
+    illustrationUrl: '/assets/art/art-cowgirl-reverse.webp',
     description: 'Quem está por cima senta de costas para o rosto do par, criando um ângulo de curvatura natural super estimulante.',
     instructions: [
       'O ativo deita-se de costas com as pernas estendidas ou levemente dobradas.',
@@ -1391,7 +1391,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Oral Anal • Zona Erógena',
     rating: 5,
-    illustrationUrl: '/assets/art/art-beijo-grego-devotion.webp',
+    illustrationUrl: '/assets/art/art-kneel-cushion-arch.webp',
     description: 'Preliminar intensa que relaxa a musculatura e desperta milhares de terminações nervosas.',
     instructions: [
       'Tomem um banho quente antes para conforto e higiene total.',
@@ -1579,7 +1579,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'pos-69',
     title: 'Duplo Oral Sincronizado (Ménage)',
-    subtitle: 'Duas bocas em ação simultânea em uma pessoa (MMF ou MFF)',
+    subtitle: 'Dois adorando quem está no centro',
     category: 'menage',
     complexity: 'Iniciante',
     intensity: 'Intensa',
@@ -1587,11 +1587,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Ménage • Oral Duplo',
     rating: 5,
     illustrationUrl: '/assets/art/art-duplo-oral-trio.webp',
-    description: 'Uma pessoa deita-se relaxada enquanto as outras duas dividem beijos, peito/pescoço e sexo oral ao mesmo tempo.',
+    description: 'Uma pessoa senta-se no centro enquanto as outras duas, ajoelhadas dos lados, dividem beijos nas mãos, nos braços e no corpo, alternando para o oral.',
     instructions: [
-      'Quem recebe deita de costas com travesseiros confortáveis.',
-      'Uma pessoa foca no sexo oral enquanto a outra estimula mamilos, boca e orelhas (ou duas bocas alternam na região íntima).',
-      'Revezem quem fica no centro para que todos sintam a intensidade.'
+      'Uma pessoa senta-se no centro, confortável e relaxada.',
+      'As outras duas ajoelham dos lados beijando mãos, braços e corpo.',
+      'Alternem a adoração para o oral, combinando os limites antes.'
     ],
     comfortTip: 'Perfeito para quebrar o gelo no início de um ménage antes da penetração.',
     activeTip: 'Sincronizem o ritmo das mãos e da boca para não sobrecarregar de uma vez só.',
@@ -1650,8 +1650,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-72',
-    title: 'Conchinha Anal Versátil (Gay / LGBTQIA+)',
-    subtitle: 'Conforto total lateral para relaxamento e troca de papéis',
+    title: 'Abraço em Pé Versátil (Gay / LGBTQIA+)',
+    subtitle: 'Abraço em pé com troca de papéis',
     category: 'lgbtqia',
     complexity: 'Iniciante',
     intensity: 'Alta',
@@ -1659,11 +1659,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Gay / Bi • Conforto & Ponto P',
     rating: 5,
     illustrationUrl: '/assets/art/art-conchinha-versatil.webp',
-    description: 'Posição lateral acolhedora onde o ativo controla o ritmo suave por trás enquanto acaricia o parceiro pela frente.',
+    description: 'Em pé, um abraça o outro por trás segurando-o no colo, com ritmo suave e carícias pela frente, no clima acolhedor da conchinha.',
     instructions: [
-      'Ambos deitam de lado no mesmo sentido, com o passivo elevando levemente a perna de cima.',
-      'Com lubrificante generoso, o ativo encaixa devagar sem pressionar o peso do corpo.',
-      'A mão livre do ativo estimula o parceiro pela frente durante todo o ato.'
+      'Em pé, um abraça o outro por trás e o sustenta no colo.',
+      'Quem está no colo relaxa o peso e guia com as pernas.',
+      'Ritmo suave, carícias pela frente e conversa no ouvido.'
     ],
     comfortTip: 'Excelente para quem está começando ou quer duração prolongada sem cansar.',
     activeTip: 'Mantenha estocadas curtas e firmes mirando levemente para cima.',
@@ -1733,7 +1733,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Clitóris • Orgasmo Sincronizado',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cat-embrace.webp',
+    illustrationUrl: '/assets/art/art-missionary.webp',
     description: 'Técnica famosa baseada no Papai e Mamãe onde o ativo sobe alguns centímetros o corpo, criando pressão constante no clitóris.',
     instructions: [
       'Iniciem no Papai e Mamãe tradicional, com o corpo bem próximo.',
@@ -2064,8 +2064,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-89',
-    title: 'Lótus Invertida (Seleção de Mestre)',
-    subtitle: 'Sentado de costas no colo com abertura profunda',
+    title: 'Lótus do Sussurro (Seleção de Mestre)',
+    subtitle: 'Sussurro no ouvido, pernas entrelaçadas',
     category: 'controle',
     complexity: 'Avançado',
     intensity: 'Intensa',
@@ -2073,11 +2073,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Mestre • Equilíbrio & Profundidade',
     rating: 5,
     illustrationUrl: '/assets/art/art-ear-whisper-sit.webp',
-    description: 'O ativo senta com pernas cruzadas ou estendidas e quem recebe senta de costas no colo inclinando o tronco para frente.',
+    description: 'Sentados de frente com pernas entrelaçadas, um sussurra no ouvido do outro enquanto o encaixe acontece no colo, em ritmo lento e íntimo.',
     instructions: [
-      'O ativo senta-se confortavelmente apoiado em almofadas.',
-      'Quem recebe senta de costas no colo, apoiando as mãos nos tornozelos do par.',
-      'Movimente o quadril em círculos lentos.'
+      'Sentem-se de frente com as pernas entrelaçadas e almofadas de apoio.',
+      'Um sussurra no ouvido do outro enquanto se encaixam no colo.',
+      'Movimento lento de balanço, respiração sincronizada.'
     ],
     comfortTip: 'Mantenha a coluna alongada para não perder o equilíbrio.',
     activeTip: 'Apoie as mãos nas coxas ou seios/peito do par.',
@@ -2168,7 +2168,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Antiga • Sensualidade',
     rating: 5,
-    illustrationUrl: '/assets/art/art-serpente-wave.webp',
+    illustrationUrl: '/assets/art/art-cat-embrace.webp',
     description: 'Posição clássica do Kamasutra antigo onde os corpos deslizam em ondas suaves da cabeça aos pés.',
     instructions: [
       'Quem recebe deita de bruços com as pernas relaxadas.',
@@ -2424,20 +2424,20 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-104',
-    title: 'Mola (Spring — Seleção de Mestre)',
-    subtitle: 'Agachamento profundo sobre o ativo para controle vertical',
+    title: 'Apoio Ajoelhado (Seleção de Mestre)',
+    subtitle: 'Controle ajoelhada ao lado dele',
     category: 'controle',
     complexity: 'Avançado',
     intensity: 'Intensa',
     location: 'Cama',
     focus: 'Mestre • Força nas Pernas',
     rating: 5,
-    illustrationUrl: '/assets/art/art-cowgirl-lean.webp',
-    description: 'Em vez de apoiar os joelhos na Vaqueira, quem está por cima apoia os pés inteiros na cama em agachamento.',
+    illustrationUrl: '/assets/art/art-cowgirl-front.webp',
+    description: 'Quem está por cima ajoelha ao lado do parceiro deitado, apoiando a mão no peito dele e controlando ângulo e profundidade sem cansar os joelhos.',
     instructions: [
-      'O ativo deita de costas com as mãos na cintura do par.',
-      'Quem está por cima agacha apoiando a planta dos pés no colchão ao lado dos quadris do par.',
-      'Suba e desça usando a força das coxas como uma mola.'
+      'Ele deita de costas relaxado, mãos livres para acariciar.',
+      'Ela ajoelha ao lado, apoiando uma mão no peito dele.',
+      'Ela controla ângulo e profundidade com o movimento dos quadris.'
     ],
     comfortTip: 'Descanse apoiando os joelhos sempre que as coxas cansarem.',
     activeTip: 'Ajude sustentando parte do peso pelos quadris.',
@@ -2955,20 +2955,20 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-126',
-    title: 'Ativo Dominante no Sofá (Foco Ativo)',
-    subtitle: 'Pressão firme por trás apoiando no encosto do sofá',
+    title: 'Ativo Dominante Ajoelhado (Foco Ativo)',
+    subtitle: 'Pressão firme ajoelhado de frente',
     category: 'profundidade',
     complexity: 'Iniciante',
     intensity: 'Intensa',
     location: 'Sofá',
     focus: 'Papel Ativo • Pegada Firme',
     rating: 5,
-    illustrationUrl: '/assets/art/art-doggy-sofa.webp',
-    description: 'Quem recebe ajoelha no sofá virado para o encosto enquanto o ativo conduz por trás em pé ou ajoelhado.',
+    illustrationUrl: '/assets/art/art-puppy-arch.webp',
+    description: 'Quem recebe deita de costas e o ativo ajoelha entre as pernas, segurando os quadris e conduzindo o ritmo de frente, com contato visual total.',
     instructions: [
-      'Quem recebe apoia os braços no encosto do sofá e empina o quadril.',
-      'O ativo posiciona-se atrás segurando firme na cintura ou ombros.',
-      'Mantenha estocadas firmes combinadas com beijos na nuca.'
+      'Quem recebe deita de costas com os joelhos flexionados.',
+      'O ativo ajoelha entre as pernas segurando os quadris com firmeza.',
+      'Ritmo conduzido de frente, com contato visual e pegada nos quadris.'
     ],
     comfortTip: 'Apoiar os cotovelos no encosto deixa a posição muito confortável.',
     activeTip: 'Controle a profundidade com as mãos na cintura.',
@@ -3011,7 +3011,7 @@ export const INITIAL_POSITIONS: Position[] = [
     location: 'Cama',
     focus: 'Papel Passivo • Relaxamento',
     rating: 5,
-    illustrationUrl: '/assets/art/art-passivo-acolhido-lado.webp',
+    illustrationUrl: '/assets/art/art-spooning.webp',
     description: 'Feita para o passivo relaxar completamente: deitado de lado com a perna superior apoiada no quadril do ativo, sem esforço muscular.',
     instructions: [
       'O passivo deita de lado sobre um travesseiro confortável.',
@@ -3078,8 +3078,8 @@ export const INITIAL_POSITIONS: Position[] = [
   // ==========================================
   {
     id: 'pos-131',
-    title: '68 - Dela',
-    subtitle: 'Oral unilateral relaxante com foco total nela/passivo',
+    title: 'Aconchego Dela',
+    subtitle: 'Pausa acolhida no peito dele',
     category: 'oral',
     complexity: 'Iniciante',
     intensity: 'Alta',
@@ -3087,11 +3087,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Oral • Conforto Total',
     rating: 5,
     illustrationUrl: '/assets/art/art-68-dela.webp',
-    description: 'Quem faz o oral deita de costas enquanto quem recebe deita por cima no mesmo sentido, apoiando a cabeça nas coxas do par.',
+    description: 'Ela reclina-se acolhida no peito dele, cabeça apoiada e corpo relaxado: pausa íntima e carinhosa entre uma rodada e outra do oral.',
     instructions: [
-      'Quem faz o oral deita de costas com travesseiro confortável.',
-      'Quem recebe deita de costas sobre o par em direção oposta, posicionando o quadril junto à boca.',
-      'Desfrute de oral sem precisar dividir atenção.'
+      'Ela reclina-se de lado com a cabeça apoiada no peito dele.',
+      'Ele abraça e acaricia as costas e os cabelos dela.',
+      'Respirem juntos e retomem quando quiserem, sem pressa.'
     ],
     comfortTip: 'Muito mais relaxante que o 69 quando o objetivo é focar 100% em uma pessoa por vez.',
     activeTip: 'Use as mãos livres nas coxas e quadris para guiar a pressão.',
@@ -3102,8 +3102,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-132',
-    title: '68 - Dele',
-    subtitle: 'Oral unilateral intenso com mãos livres',
+    title: 'Aconchego Dele',
+    subtitle: 'Pausa acolhida no colo dela',
     category: 'oral',
     complexity: 'Iniciante',
     intensity: 'Alta',
@@ -3111,11 +3111,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Oral • Foco no Ativo',
     rating: 5,
     illustrationUrl: '/assets/art/art-68-dele.webp',
-    description: 'Inversão da 68 - Dela, garantindo conforto total para receber sexo oral demorado.',
+    description: 'Inversão do Aconchego Dela: ele reclina-se acolhido nela, deitado de lado com a cabeça no colo, para recuperar o fôlego sem sair do clima.',
     instructions: [
-      'Quem faz o oral deita confortavelmente de costas.',
-      'Quem recebe posiciona-se por cima controlando o ângulo com cuidado.',
-      'Mantenham comunicação constante sobre ritmo e pressão.'
+      'Ele deita de lado com a cabeça apoiada no colo dela.',
+      'Ela acaricia o rosto, o peito e os cabelos dele.',
+      'Momento de recuperação e intimidade entre as rodadas.'
     ],
     comfortTip: 'Apoie os joelhos no colchão para não soltar peso excessivo.',
     activeTip: 'Conduza com suavidade respeitando a respiração do par.',
@@ -3223,19 +3223,19 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'pos-137',
     title: 'Bulldog',
-    subtitle: 'Variação firme do Cachorrinho com base baixa',
+    subtitle: 'Baixo e colado, de lado',
     category: 'profundidade',
     complexity: 'Intermediário',
     intensity: 'Intensa',
     location: 'Cama',
     focus: 'Profundidade • Ritmo Forte',
     rating: 5,
-    illustrationUrl: '/assets/art/art-kneel-cushion-arch.webp',
-    description: 'Quem recebe apoia cotovelos e joelhos bem firmes enquanto o ativo entra por cima com pegada intensa.',
+    illustrationUrl: '/assets/art/art-reverse-lean-back.webp',
+    description: 'Versão baixa e colada: corpos deitados de lado, encaixe por trás com ritmo curto e pegada firme nos quadris.',
     instructions: [
-      'Quem recebe apoia antebraços e joelhos bem afastados na cama.',
-      'O ativo encaixa por trás segurando firme nos quadris.',
-      'Mantenham ritmo firme e constante.'
+      'Deitem-se de lado no mesmo sentido, corpos bem colados.',
+      'O ativo encaixa por trás segurando firme os quadris.',
+      'Ritmo curto e cadenciado, com carícias no pescoço.'
     ],
     comfortTip: 'Base baixa dá muita estabilidade para ambos.',
     activeTip: 'Use a força das pernas para controlar a intensidade.',
@@ -3535,7 +3535,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'pos-150',
     title: 'Êxtase de Eva',
-    subtitle: 'Controle total de costas na borda com apoio firme',
+    subtitle: 'Perna elevada na ponta da cama',
     category: 'controle',
     complexity: 'Intermediário',
     intensity: 'Intensa',
@@ -3543,11 +3543,11 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Controle • Clímax',
     rating: 5,
     illustrationUrl: '/assets/art/art-cowgirl-arch-back.webp',
-    description: 'O ativo deita na ponta da cama e quem recebe monta de frente ou costas com pés apoiados no chão ou colchão.',
+    description: 'Quem recebe deita na ponta da cama com uma perna elevada e o ativo ajoelha ao lado segurando a perna, ajustando o ângulo com as mãos.',
     instructions: [
-      'O ativo deita de costas próximo à borda da cama.',
-      'Quem está por cima usa o apoio firme para controlar velocidade e profundidade.',
-      'Mantenham o ritmo até atingir o ápice juntos.'
+      'Quem recebe deita na ponta da cama com uma perna elevada.',
+      'O ativo ajoelha ao lado segurando a perna com firmeza.',
+      'Ajustem o ângulo juntos até achar o ponto ideal.'
     ],
     comfortTip: 'Apoiar os pés dá muito mais resistência para quem comanda.',
     activeTip: 'Segure os quadris ajudando a manter o ritmo no momento final.',
