@@ -205,7 +205,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
       Adicionar lembrete no calendário
     </button>
     <p className="text-[11px] text-[#6D3542]/80 font-serif">
-      Baixa um arquivo .ics diário e discreto (“Nosso momento 💛”) pra importar
+      Baixa um arquivo .ics diário e discreto (“Nosso momento ♥”) pra importar
       no calendário — funciona no Android e no iPhone, mesmo com o app fechado.
       Pra parar, apague o evento no calendário.
     </p>
@@ -224,7 +224,7 @@ export const ReminderBanner: React.FC<ReminderBannerProps> = ({ onOpenDaily, onD
   >
     <Bell className="w-5 h-5 text-[#6D1629] shrink-0" aria-hidden />
     <p className="flex-1 text-[13px] font-serif text-[#38101C] leading-snug">
-      Nosso momento 💛 — a carta de hoje ainda está esperando vocês.
+      Nosso momento ♥ — a carta de hoje ainda está esperando vocês.
     </p>
     <button
       type="button"

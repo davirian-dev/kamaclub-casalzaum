@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/media/:name",
+      "destination": "/api/media?name=:name"
+    },
+    {
       "source": "/app",
       "destination": "/app.html"
     },

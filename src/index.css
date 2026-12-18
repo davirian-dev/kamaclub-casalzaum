@@ -1,11 +1,35 @@
 @import "tailwindcss";
 @import "./mobile.css";
 
+/* Tokens KamaClub (ver DESIGN.md) — código novo usa token, não hex solto. */
+@theme {
+  --color-kama-bg: #1D050B;
+  --color-kama-bg2: #3A0C18;
+  --color-kama-plum: #6D1629;
+  --color-kama-gold: #E9C987;
+  --color-kama-gold2: #B98A3E;
+  --color-kama-ivory: #FBF4E4;
+  --color-kama-ink: #38101C;
+  --color-kama-txt: #FDF1EC;
+  --color-kama-mut: #E6C2B8;
+  --color-kama-rose: #C0455C;
+}
+
 @layer base {
   :root {
     --font-serif: 'Fraunces', Georgia, serif;
     --font-cinzel: 'Fraunces', Georgia, serif;
     --font-sans: 'Manrope', system-ui, sans-serif;
+    --kama-bg: #1D050B;
+    --kama-bg2: #3A0C18;
+    --kama-plum: #6D1629;
+    --kama-gold: #E9C987;
+    --kama-gold2: #B98A3E;
+    --kama-ivory: #FBF4E4;
+    --kama-ink: #38101C;
+    --kama-txt: #FDF1EC;
+    --kama-mut: #E6C2B8;
+    --kama-rose: #C0455C;
   }
 
   body {

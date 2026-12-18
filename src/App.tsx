@@ -384,7 +384,7 @@ export const App: React.FC = () => {
       track('reminder_shown');
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
-          new Notification('Nosso momento 💛', {
+          new Notification('Nosso momento ♥', {
             body: 'A carta de hoje está esperando vocês.',
             tag: 'kamaclub-lembrete',
           });
