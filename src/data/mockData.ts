@@ -408,13 +408,13 @@ export const INITIAL_POSITIONS: Position[] = [
     complexity: 'Avançado',
     intensity: 'Intensa',
     location: 'Cama',
-    focus: 'Pernas Elevadas nos Ombros & Ponto G',
+    focus: 'Pernas Elevadas Seguradas & Ponto G',
     rating: 5,
     illustrationUrl: '/assets/art/art-legs-on-shoulders.webp',
-    description: 'A mulher deita de costas e apoia as pernas sobre os ombros dele, permitindo o encaixe mais profundo possível da anatomia.',
+    description: 'A mulher deita de costas com as pernas bem elevadas e ele, sentado de frente, segura as pernas dela ajustando o ângulo para o encaixe mais profundo.',
     instructions: [
       'A mulher deita de costas e eleva ambas as pernas.',
-      'O homem apoia os tornozelos dela sobre os ombros e penetra de joelhos.',
+      'O homem senta de frente segurando as pernas elevadas dela e ajusta o ângulo com as mãos.',
       'A pélvis dela fica exposta em um ângulo reto perfeito.'
     ],
     comfortTip: 'Travesseiro alto sob o bumbum dela eleva o quadril e elimina pressão nas costas.',
@@ -1506,19 +1506,19 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-66',
-    title: 'Bondage na Cama (Algemas & Venda)',
+    title: 'Bondage Sensorial (Seda & Venda)',
     subtitle: 'Restrição consensual com entrega sensorial total',
     category: 'controle',
     complexity: 'Intermediário',
     intensity: 'Intensa',
-    location: 'Cama',
+    location: 'Quarto',
     focus: 'Fetiche BDSM • Privação Sensorial',
     rating: 5,
     illustrationUrl: '/assets/art/art-bdsm-sensory.webp',
     description: 'Pulsos presos com faixas de seda ou algemas acolchoadas e olhos vendados para multiplicar cada toque e provocação.',
     instructions: [
       'Combinem uma palavra de segurança antes de prender os pulsos.',
-      'Coloque a venda nos olhos do par submisso e prenda as mãos na cabeceira ou com faixa.',
+      'Coloque a venda nos olhos do par submisso e prenda os pulsos com faixa de seda, em pé ou sentado.',
       'Explore gelo, pena, respiração quente, oral demorado e penetração surpresa.'
     ],
     comfortTip: 'Nunca prenda com força que corte a circulação; deixe folga para dois dedos.',
@@ -1607,13 +1607,13 @@ export const INITIAL_POSITIONS: Position[] = [
     category: 'swing',
     complexity: 'Intermediário',
     intensity: 'Intensa',
-    location: 'Cama',
+    location: 'Quarto',
     focus: 'Suruba / Grupo • Ritmo Coletivo',
     rating: 5,
     illustrationUrl: '/assets/art/art-group-train.webp',
-    description: 'Clássica de grupo/suruba com 3 ou mais pessoas alinhadas em conchinha ou de quatro, conectando cada participante ao próximo.',
+    description: 'Clássica de grupo/suruba com 3 ou mais pessoas alinhadas em pé, em fila, cada um conectado ao próximo com as mãos nos quadris.',
     instructions: [
-      'Alinhem-se de lado (em conchinha) ou ajoelhados em sequência sobre a cama.',
+      'Alinhem-se em pé, em fila, com as mãos nos quadris de quem está à frente.',
       'Quem está no meio recebe por trás enquanto penetra ou estimula quem está à frente.',
       'Sincronizem o balanço para criar uma onda contínua de prazer.'
     ],
@@ -1650,8 +1650,8 @@ export const INITIAL_POSITIONS: Position[] = [
   },
   {
     id: 'pos-72',
-    title: 'Abraço em Pé Versátil (Gay / LGBTQIA+)',
-    subtitle: 'Abraço em pé com troca de papéis',
+    title: 'Abraço no Colo Versátil (Gay / LGBTQIA+)',
+    subtitle: 'Abraço no colo com troca de papéis',
     category: 'lgbtqia',
     complexity: 'Iniciante',
     intensity: 'Alta',
@@ -1659,9 +1659,9 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Gay / Bi • Conforto & Ponto P',
     rating: 5,
     illustrationUrl: '/assets/art/art-conchinha-versatil.webp',
-    description: 'Em pé, um abraça o outro por trás segurando-o no colo, com ritmo suave e carícias pela frente, no clima acolhedor da conchinha.',
+    description: 'Sentados abraçados, um sustenta o outro no colo de frente, com ritmo suave e carícias, no clima acolhedor da conchinha.',
     instructions: [
-      'Em pé, um abraça o outro por trás e o sustenta no colo.',
+      'Sentados, um sustenta o outro no colo de frente, bem abraçados.',
       'Quem está no colo relaxa o peso e guia com as pernas.',
       'Ritmo suave, carícias pela frente e conversa no ouvido.'
     ],
@@ -2868,7 +2868,7 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Suruba 5-6+ • Foco Total no Centro',
     rating: 5,
     illustrationUrl: '/assets/art/art-rei-rainha-centro.webp',
-    description: 'Uma pessoa deita no centro da cama grande enquanto 4 ou 5 pessoas se distribuem ao redor (boca, mãos, seios, pés e penetração) e depois revezam quem vai ao centro.',
+    description: 'Uma pessoa senta no centro, como rei ou rainha, enquanto 4 ou 5 pessoas se distribuem ao redor (boca, mãos, seios, pés e penetração) e depois revezam quem vai ao centro.',
     instructions: [
       'Escolham quem será o primeiro(a) protagonista no centro da cama.',
       'As outras 4 ou 5 pessoas escolhem uma zona: boca/beijos, mãos, seios/peito, pés ou penetração/oral.',
@@ -2956,7 +2956,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'pos-126',
     title: 'Ativo Dominante Ajoelhado (Foco Ativo)',
-    subtitle: 'Pressão firme ajoelhado de frente',
+    subtitle: 'Pressão firme ajoelhado por trás',
     category: 'profundidade',
     complexity: 'Iniciante',
     intensity: 'Intensa',
@@ -2964,10 +2964,10 @@ export const INITIAL_POSITIONS: Position[] = [
     focus: 'Papel Ativo • Pegada Firme',
     rating: 5,
     illustrationUrl: '/assets/art/art-puppy-arch.webp',
-    description: 'Quem recebe deita de costas e o ativo ajoelha entre as pernas, segurando os quadris e conduzindo o ritmo de frente, com contato visual total.',
+    description: 'Quem recebe deita de bruços e o ativo ajoelha por trás, segurando os quadris e conduzindo o ritmo com pegada firme.',
     instructions: [
-      'Quem recebe deita de costas com os joelhos flexionados.',
-      'O ativo ajoelha entre as pernas segurando os quadris com firmeza.',
+      'Quem recebe deita de bruços, relaxando o tronco.',
+      'O ativo ajoelha por trás segurando os quadris com firmeza.',
       'Ritmo conduzido de frente, com contato visual e pegada nos quadris.'
     ],
     comfortTip: 'Apoiar os cotovelos no encosto deixa a posição muito confortável.',
