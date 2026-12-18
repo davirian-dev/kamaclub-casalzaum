@@ -13,6 +13,7 @@ import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
 import { ShareButtons } from './components/ShareButtons';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
+import { PacksView } from './components/PacksView';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
 import {
   INITIAL_POSITIONS,
@@ -174,6 +175,12 @@ export const App: React.FC = () => {
     track('daily_card_done');
     handleAddScore(20);
     showToast('Carta do dia feita! +20 pontos para o casal. ');
+  };
+
+  // Pacotes temáticos (Etapa 3): pontos e rodada integrados ao jogo.
+  const handleCompletePackCard = (points: number, advanceRound: boolean) => {
+    if (points > 0) handleAddScore(points);
+    if (advanceRound) setRoundNumber((prev) => prev + 1);
   };
 
   const handleToggleFavIdea = (id: string) => {
@@ -902,6 +909,12 @@ export const App: React.FC = () => {
               onOpenDaily={handleOpenDaily}
               onToggleFav={() => handleToggleFavIdea(dailyIdea.id)}
             /> )} {currentTab === 'jogar' && (
+            <PacksView
+              isVip={isVip}
+              onOpenVipModal={() => setIsVipModalOpen(true)}
+              onCompleteCard={handleCompletePackCard}
+              onNotify={showToast}
+            /> )} {currentTab === 'jogar' && (
             <div id="kama-game-anchor"> <GameView
               challenges={allChallenges}
               participants={participants}
@@ -1003,7 +1016,7 @@ export const App: React.FC = () => {
                     </a> </div> </div> </div> {/* VIP + privacidade: ponte Club/VIP e discrição */}
               <div className="card-pergaminho p-4 border-2 border-[#E9C987] space-y-2.5 text-left"> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> {isVip ? ' VIP VITALÍCIO ATIVO' : ' VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
                 </h3> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> {isVip
-                    ? 'Acesso completo liberado, sem mensalidade. Seu código de restauração (no botão VIP) leva o VIP para outro aparelho. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.' : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app — com código de restauração para trocar de aparelho sem perder o VIP.'}
+                    ? 'Acesso completo liberado, sem mensalidade. Seu código de restauração (no botão VIP) leva o VIP para outro aparelho. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.' : 'Grátis: jogos leves, carta do dia, favoritos e prévia dos pacotes temáticos (3 cartas por pacote). VIP: tudo liberado (modos +18, guia completo, lugares, cartas e os pacotes completos de aniversário, viagem e reconciliação), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app — com código de restauração para trocar de aparelho sem perder o VIP.'}
                 </p> <button
                     type="button" onClick={() => setIsVipModalOpen(true)}
                     className="w-full min-h-[48px] py-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow" > {isVip ? 'Meu código de restauração' : 'Quero o VIP Vitalício'}

@@ -15,7 +15,10 @@ export type FunnelEvent =
   | 'reminder_shown'
   | 'calendar_add'
   | 'daily_card_open'
-  | 'daily_card_done';
+  | 'daily_card_done'
+  | 'pack_open'
+  | 'pack_card'
+  | 'pack_vip_click';
 
 export function track(event: FunnelEvent): void {
   try {
