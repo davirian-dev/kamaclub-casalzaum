@@ -1,5 +1,6 @@
 import { Position, PlaceCategory, Challenge, IdeaCard, MostLikelyCard, PrefereCard, FetishItem } from '../types';
 import { EXTRA_CHALLENGES, EXTRA_MAIS_PROVAVEL, EXTRA_PREFERE, EXTRA_IDEAS, EXTRA_PRENDAS } from './extraContent';
+import { EXTRA2_EU_NUNCA, EXTRA2_MAIS_PROVAVEL, EXTRA2_PREFERE } from './extraContent2';
 
 export const INITIAL_POSITIONS: Position[] = [
   {
@@ -5996,10 +5997,10 @@ const BASE_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
 };
 
 // Catálogo completo = base + conteúdo extra anti-repetição (18/12/2026)
-export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES];
+export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA];
 export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS];
-export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL];
-export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE];
+export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL, ...EXTRA2_MAIS_PROVAVEL];
+export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE, ...EXTRA2_PREFERE];
 export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
   amigos: [...BASE_PRENDAS.amigos, ...EXTRA_PRENDAS.amigos],
   esquenta: [...BASE_PRENDAS.esquenta, ...EXTRA_PRENDAS.esquenta],
