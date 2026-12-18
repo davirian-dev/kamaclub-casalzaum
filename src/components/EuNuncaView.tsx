@@ -1,75 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Challenge, GameMode } from '../types';
 import { RotateCcw, Shuffle, Beer, Check, ChevronRight, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
+import { useShuffleDeck } from '../utils/deck';
 
 interface EuNuncaViewProps {
   challenges: Challenge[];
   gameMode: GameMode;
   hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
+  onAdvanceRound?: () => void;
 }
 
 export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   challenges,
   gameMode,
   hideLgbt = false,
-  onAddScore
+  onAddScore,
+  onAdvanceRound
 }) => {
   // Filtra as afirmações de Eu Nunca para o modo selecionado
   const rawList = challenges.filter(
     (c) => c.mode === gameMode && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
   );
 
-  const [deck, setDeck] = useState<Challenge[]>(() => {
-    return [...rawList].sort(() => Math.random() - 0.5);
+  // Baralho sem repetir até esgotar, salvo no aparelho (reload/aba não reseta)
+  const deck = useShuffleDeck(`eununca-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, rawList, {
+    order: (c) => c.level,
   });
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const currentItem = deck.current || rawList[0];
 
-  // Atualiza deck quando o modo de jogo ou filtro mudar
-  useEffect(() => {
-    const filtered = challenges.filter(
-      (c) => c.mode === gameMode && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
-    );
-    setDeck([...filtered].sort(() => Math.random() - 0.5));
-    setCurrentIndex(0);
-  }, [gameMode, challenges, hideLgbt]);
-
-  const currentItem = deck[currentIndex % (deck.length || 1)] || rawList[0];
-
-  // Reiniciar o Eu Nunca
   const handleResetEuNunca = () => {
     audioPlayer.playClick();
-    confetti({
-      particleCount: 30,
-      spread: 50,
-      origin: { y: 0.6 },
-      colors: ['#D4AF37', '#FFDF78']
-    });
-    const shuffled = [...rawList].sort(() => Math.random() - 0.5);
-    setDeck(shuffled);
-    setCurrentIndex(0);
+    confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 }, colors: ['#D4AF37', '#FFDF78'] });
+    deck.reset();
   };
 
-  // Eu já fiz (bebo)
   const handleAlreadyDone = () => {
     audioPlayer.playSuccessChime();
-    confetti({
-      particleCount: 40,
-      spread: 60,
-      origin: { y: 0.7 },
-      colors: ['#FFDF78', '#D4AF37', '#8A0E26']
-    });
+    confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 }, colors: ['#FFDF78', '#D4AF37', '#8A0E26'] });
     onAddScore(currentItem.points || 20);
-    setCurrentIndex((prev) => prev + 1);
+    onAdvanceRound?.();
+    deck.next();
   };
 
-  // Eu nunca fiz (passo)
   const handleNeverDone = () => {
     audioPlayer.playClick();
-    setCurrentIndex((prev) => prev + 1);
+    deck.next();
+  };
+
+  const handleBan = () => {
+    audioPlayer.playClick();
+    deck.banCurrent();
   };
 
   return (
@@ -85,7 +69,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
 
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] text-[#D4AF37]/80 bg-[#120104] px-2 py-0.5 rounded border border-[#D4AF37]/20">
-            {deck.length > 0 ? `${(currentIndex % deck.length) + 1} / ${deck.length}` : '0 / 0'}
+            {deck.total > 0 ? `restam ${deck.remaining} de ${deck.total}` : '0 / 0'}
           </span>
           <button
             onClick={handleResetEuNunca}
@@ -164,6 +148,13 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
               Próxima Frase <ChevronRight className="w-4 h-4" />
             </button>
 
+            <button
+              onClick={handleBan}
+              className="px-3 py-2 bg-[#FAF4E6] hover:bg-[#F3E5CA] border border-[#D4AF37]/50 rounded-xl text-xs font-cinzel font-bold text-[#5C2B1D] transition"
+              title="Tirar esta frase do baralho (volta só ao Reiniciar)"
+            >
+              Não curtimos
+            </button>
             <button
               onClick={handleResetEuNunca}
               className="px-4 py-2 bg-[#FAF4E6] hover:bg-[#F3E5CA] border border-[#D4AF37]/50 rounded-xl text-xs font-cinzel font-bold text-[#8A0E26] transition flex items-center justify-center gap-1"

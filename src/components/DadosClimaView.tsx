@@ -3,6 +3,7 @@ import { GameMode, Participant } from '../types';
 import { canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
+import { drawFromBag } from '../utils/deck';
 import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -10,12 +11,14 @@ interface DadosClimaViewProps {
   gameMode: GameMode;
   participants: Participant[];
   onAddScore: (pts: number) => void;
+  onAdvanceRound?: () => void;
 }
 
 export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   gameMode,
   participants,
-  onAddScore
+  onAddScore,
+  onAdvanceRound
 }) => {
   // Ações por modo
   const ACOES_AMIGOS = [
@@ -24,7 +27,13 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Fazer uma dança engraçada',
     'Falar com sotaque diferente',
     'Mandar um elogio sincero',
-    'Dar um abraço caloroso'
+    'Dar um abraço caloroso',
+    'Fazer uma mímica até adivinharem',
+    'Contar uma piada ruim com confiança',
+    'Dançar forró imaginário',
+    'Falar como locutor de futebol',
+    'Fazer pose de super-herói',
+    'Cantar um refrão brega'
   ];
 
   const ACOES_INTIMAS = [
@@ -35,7 +44,13 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Despir uma peça de roupa',
     'Beijo ardente de cinema',
     'Passar gelo ou calor na pele',
-    'Mordidinhas no lóbulo da orelha'
+    'Mordidinhas no lóbulo da orelha',
+    'Massagem nas costas e ombros',
+    'Beijos lentos no ombro e clavícula',
+    'Carinho no cabelo olhando nos olhos',
+    'Dançar coladinho(a) sem música',
+    'Elogio demorado sussurrando',
+    'Abraço apertado com respiração junto'
   ];
 
   const RITMOS_AMIGOS = [
@@ -44,7 +59,11 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Falando rimado',
     'Em tom dramático de novela',
     'Durante 30 segundos',
-    'Com os olhos fechados'
+    'Com os olhos fechados',
+    'Como repórter de TV',
+    'Sussurrando bem baixinho',
+    'Com sotaque inventado',
+    'Segurando o riso a todo custo'
   ];
 
   const RITMOS_INTIMOS = [
@@ -54,7 +73,11 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Sem poder usar as mãos',
     'Ritmo acelerado & intenso',
     'Sussurrando palavras quentes',
-    'Durante 1 minuto ininterrupto'
+    'Durante 1 minuto ininterrupto',
+    'Parando a 1 cm antes de encostar',
+    'Com um elogio entre cada toque',
+    'Sem usar as mãos',
+    'Trocando de papel no meio'
   ];
 
   const LOCAIS_AMIGOS = [
@@ -63,7 +86,10 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Sentado no chão',
     'Perto da porta',
     'No sofá de braços abertos',
-    'Em volta da mesa'
+    'Em volta da mesa',
+    'Na varanda ou janela',
+    'Sentado na escada',
+    'De costas pra roda'
   ];
 
   const LOCAIS_INTIMOS = [
@@ -72,7 +98,11 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'No tapete da sala à meia-luz',
     'No sofá macio',
     'No balcão da cozinha',
-    'No chuveiro morno'
+    'No chuveiro morno',
+    'Encostado(a) na parede',
+    'No chão, sobre um cobertor',
+    'Sentado(a) na beira da cama',
+    'Perto da janela à meia-luz'
   ];
 
   const acoes = gameMode === 'amigos' ? ACOES_AMIGOS : ACOES_INTIMAS;
@@ -96,7 +126,11 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
 
   const pickPair = (): [string, string] | null => {
     if (participants.length < 2) return null;
-    const first = participants[Math.floor(Math.random() * participants.length)];
+    const firstId = drawFromBag(
+      `dados-autor-${participants.map((p) => p.id).join('-')}`,
+      participants.map((p) => p.id)
+    );
+    const first = participants.find((p) => p.id === firstId) || participants[0];
     const compatible = participants.filter((p) =>
       canParticipantsInteract(first, p, gameMode)
     );
@@ -120,8 +154,12 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
       setDadoLocal(locais[Math.floor(Math.random() * locais.length)]);
       count++;
 
-      if (count > 10) {
+      if (count > 8) {
         clearInterval(interval);
+        // resultado final sem repetir componente até esgotar cada dado
+        setDadoAcao(drawFromBag(`dado-acao-${gameMode}`, acoes, { avoidId: dadoAcao }) || acoes[0]);
+        setDadoRitmo(drawFromBag(`dado-ritmo-${gameMode}`, ritmos, { avoidId: dadoRitmo }) || ritmos[0]);
+        setDadoLocal(drawFromBag(`dado-local-${gameMode}`, locais, { avoidId: dadoLocal }) || locais[0]);
         setActivePair(pickPair());
         setIsRolling(false);
         setHasRolled(true);
@@ -139,6 +177,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   const handleComplete = () => {
     audioPlayer.playSuccessChime();
     onAddScore(50);
+    onAdvanceRound?.();
     setHasRolled(false);
     confetti({
       particleCount: 50,

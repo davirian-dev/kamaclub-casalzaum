@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PlaceCategory, IdeaCard, GameMode, Participant } from '../types';
 import { MapPin, CheckCircle2, Circle, Lightbulb, Plus, Check, Dices } from 'lucide-react';
 import { FetichesView } from './FetichesView';
+import { drawFromBag } from '../utils/deck';
 
 interface LugaresIdeiasViewProps {
   places: PlaceCategory[];
@@ -184,8 +185,12 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
                     ? ideas
                     : ideas.filter((i) => i.category === selectedIdeaCategory);
                 if (pool.length === 0) return;
-                const picked = pool[Math.floor(Math.random() * pool.length)];
-                setHighlightedIdeaId(picked.id);
+                const pickedId = drawFromBag(
+                  `ideias-${selectedIdeaCategory}`,
+                  pool.map((i) => i.id),
+                  { avoidId: highlightedIdeaId || undefined }
+                );
+                setHighlightedIdeaId(pickedId || pool[0].id);
               }}
               className="py-1 px-2 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-[10px] rounded-lg shadow flex items-center gap-1 shrink-0"
               title="Sortear uma ideia aleatória"

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Position } from '../types';
 import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { drawFromBag } from '../utils/deck';
 
 interface PositionsViewProps {
   positions: Position[];
@@ -189,8 +190,16 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
 
   const handleRandomPosition = () => {
     if (filtered.length === 0) return;
-    const rand = filtered[Math.floor(Math.random() * filtered.length)];
-    setSelectedPosition(rand);
+    // sem repetir até esgotar o filtro atual (salvo no aparelho);
+    // prefere as que ainda não foram feitas, se houver
+    const notDone = filtered.filter((p) => !doneIds.includes(p.id));
+    const pool = notDone.length >= 3 ? notDone : filtered;
+    const id = drawFromBag(
+      `posicoes-${selectedCategory}-${selectedComplexity}-${selectedLocation}-${selectedRole}-${filterTab}`,
+      pool.map((p) => p.id),
+      { avoidId: selectedPosition?.id }
+    );
+    setSelectedPosition(pool.find((p) => p.id === id) || pool[0]);
   };
 
   const handlePositionOfToday = () => {

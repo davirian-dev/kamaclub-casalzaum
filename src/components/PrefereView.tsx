@@ -1,60 +1,46 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { GameMode, PrefereCard } from '../types';
 import { RotateCcw, ChevronRight, Scale, Sparkles } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
+import { useShuffleDeck } from '../utils/deck';
 
 interface PrefereViewProps {
   cards: PrefereCard[];
   gameMode: GameMode;
   hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
+  onAdvanceRound?: () => void;
 }
 
 export const PrefereView: React.FC<PrefereViewProps> = ({
   cards,
   gameMode,
   hideLgbt = false,
-  onAddScore
+  onAddScore,
+  onAdvanceRound
 }) => {
   const getFiltered = (mode: GameMode) => {
     const byMode = cards.filter((c) => c.mode === mode && !(hideLgbt && c.isLiberalOrLgbt));
     return byMode.length > 0 ? byMode : cards.filter((c) => !(hideLgbt && c.isLiberalOrLgbt));
   };
 
-  const [deck, setDeck] = useState<PrefereCard[]>(() =>
-    [...getFiltered(gameMode)].sort(() => Math.random() - 0.5)
-  );
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [votesA, setVotesA] = useState(0);
   const [votesB, setVotesB] = useState(0);
-
-  useEffect(() => {
-    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
-    setCurrentIndex(0);
-    setVotesA(0);
-    setVotesB(0);
-  }, [gameMode, cards, hideLgbt]);
-
-  const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
+  const pool = useMemo(() => getFiltered(gameMode), [cards, gameMode, hideLgbt]);
+  const deck = useShuffleDeck(`prefere-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, pool);
+  const currentItem = deck.current || cards[0];
   const totalVotes = votesA + votesB;
   const pctA = totalVotes > 0 ? Math.round((votesA / totalVotes) * 100) : 0;
   const pctB = totalVotes > 0 ? 100 - pctA : 0;
-
   const minoritySide =
     totalVotes >= 2 && votesA !== votesB ? (votesA < votesB ? 'A' : 'B') : null;
 
   const handleReset = () => {
     audioPlayer.playClick();
-    confetti({
-      particleCount: 30,
-      spread: 50,
-      origin: { y: 0.6 },
-      colors: ['#D4AF37', '#FFDF78']
-    });
-    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
-    setCurrentIndex(0);
+    confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 }, colors: ['#D4AF37', '#FFDF78'] });
+    deck.reset();
     setVotesA(0);
     setVotesB(0);
   };
@@ -62,19 +48,22 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
   const handleNext = () => {
     if (totalVotes > 0) {
       audioPlayer.playSuccessChime();
-      confetti({
-        particleCount: 35,
-        spread: 55,
-        origin: { y: 0.7 },
-        colors: ['#FFDF78', '#D4AF37', '#8A0E26']
-      });
+      confetti({ particleCount: 35, spread: 55, origin: { y: 0.7 }, colors: ['#FFDF78', '#D4AF37', '#8A0E26'] });
       onAddScore(currentItem?.points || 20);
+      onAdvanceRound?.();
     } else {
       audioPlayer.playClick();
     }
     setVotesA(0);
     setVotesB(0);
-    setCurrentIndex((prev) => prev + 1);
+    deck.next();
+  };
+
+  const handleBan = () => {
+    audioPlayer.playClick();
+    setVotesA(0);
+    setVotesB(0);
+    deck.banCurrent();
   };
 
   return (
@@ -90,7 +79,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
 
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] text-[#D4AF37]/80 bg-[#120104] px-2 py-0.5 rounded border border-[#D4AF37]/20">
-            {deck.length > 0 ? `${(currentIndex % deck.length) + 1} / ${deck.length}` : '0 / 0'}
+            {deck.total > 0 ? `restam ${deck.remaining} de ${deck.total}` : '0 / 0'}
           </span>
           <button
             onClick={handleReset}
@@ -206,6 +195,13 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
             >
               {totalVotes > 0 ? 'Concluir & Próximo Dilema' : 'Pular Dilema'}
               <ChevronRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleBan}
+              className="px-3 py-2.5 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold transition"
+              title="Tirar este dilema do baralho (volta só ao Reiniciar)"
+            >
+              Não curtimos
             </button>
           </div>
         </div>

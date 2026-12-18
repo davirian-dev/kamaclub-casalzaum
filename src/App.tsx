@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Header } from './components/Header';
 import { BottomNav, TabType } from './components/BottomNav';
 import { GameView } from './components/GameView';
@@ -482,6 +482,17 @@ export const App: React.FC = () => {
     }
   };
 
+  // Arrays estáveis pros sub-jogos (identidade nova a cada render
+  // resetava o baralho do Eu Nunca/Mais Provável/Prefere a cada ponto)
+  const allChallenges = useMemo(
+    () => [...INITIAL_CHALLENGES, ...customChallenges],
+    [customChallenges]
+  );
+  const allPositions = useMemo(
+    () => [...INITIAL_POSITIONS, ...customPositions],
+    [customPositions]
+  );
+
   // Alternar Áudio Sexy
   const handleToggleAudio = () => {
     const isPlaying = audioPlayer.toggle();
@@ -540,11 +551,20 @@ export const App: React.FC = () => {
     showToast('Nova rodada iniciada! Suas posições favoritas e concluídas foram mantidas.');
   };
   const handleToggleDone = (id: string) => {
+    const wasDone = donePositionIds.includes(id);
     setDonePositionIds((prev) =>
       prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
-    if (!donePositionIds.includes(id)) {
-      handleAddScore(40);
+    if (!wasDone) {
+      // só pontua na primeira vez (desmarcar/remarcar não vira farm)
+      let scored: string[] = [];
+      try {
+        scored = JSON.parse(localStorage.getItem('kama_scored_positions') || '[]');
+      } catch { /* ignore */ }
+      if (!scored.includes(id)) {
+        localStorage.setItem('kama_scored_positions', JSON.stringify([...scored, id]));
+        handleAddScore(40);
+      }
     }
   };
 
@@ -822,7 +842,7 @@ export const App: React.FC = () => {
 
           {currentTab === 'jogar' && (
             <GameView
-              challenges={[...INITIAL_CHALLENGES, ...customChallenges]}
+              challenges={allChallenges}
               participants={participants}
               gameMode={gameMode}
               hideLgbt={hideLgbt}
@@ -844,7 +864,7 @@ export const App: React.FC = () => {
 
           {currentTab === 'posicoes' && (
             <PositionsView
-              positions={[...INITIAL_POSITIONS, ...customPositions]}
+              positions={allPositions}
               doneIds={donePositionIds}
               favoriteIds={favoritePositionIds}
               todoIds={todoPositionIds}

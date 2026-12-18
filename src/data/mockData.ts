@@ -1,4 +1,5 @@
 import { Position, PlaceCategory, Challenge, IdeaCard, MostLikelyCard, PrefereCard, FetishItem } from '../types';
+import { EXTRA_CHALLENGES, EXTRA_MAIS_PROVAVEL, EXTRA_PREFERE, EXTRA_IDEAS, EXTRA_PRENDAS } from './extraContent';
 
 export const INITIAL_POSITIONS: Position[] = [
   {
@@ -3557,7 +3558,7 @@ export const INITIAL_POSITIONS: Position[] = [
   }
 ];
 
-export const INITIAL_CHALLENGES: Challenge[] = [
+const BASE_CHALLENGES: Challenge[] = [
   // ==========================================
   // MODO AMIGOS (LEVE / RESENHA / ZERO EXPLÍCITO)
   // ==========================================
@@ -4897,7 +4898,7 @@ export const INITIAL_PLACES: PlaceCategory[] = [
   }
 ];
 
-export const INITIAL_IDEAS: IdeaCard[] = [
+const BASE_IDEAS: IdeaCard[] = [
   {
     id: 'id-1',
     title: 'Chuva de Pétalas & Visor do Carro',
@@ -5096,7 +5097,7 @@ export const INITIAL_IDEAS: IdeaCard[] = [
   }
 ];
 
-export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [
+const BASE_MAIS_PROVAVEL: MostLikelyCard[] = [
   // Modo Amigos (Leve & Divertido)
   {
     id: 'mp-a-1',
@@ -5308,7 +5309,7 @@ export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [
   }
 ];
 
-export const INITIAL_PREFERE: PrefereCard[] = [
+const BASE_PREFERE: PrefereCard[] = [
   // Modo Amigos (Leve & Divertido)
   {
     id: 'pf-a-1',
@@ -5940,7 +5941,7 @@ export const INITIAL_FETISHES: FetishItem[] = [
   }
 ];
 
-export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
+const BASE_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
   amigos: [
     'Falar com sotaque diferente (francês, português ou novela mexicana) até a sua próxima vez.',
     'Imitar o jeito de andar ou falar de Pessoa A por 20 segundos.',
@@ -5992,4 +5993,15 @@ export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> =
     'Dar 5 beijos lentos em lugares diferentes escolhidos por Pessoa A.',
     'Encostar o corpo inteiro em Pessoa A e manter contato físico contínuo até o fim da próxima rodada.'
   ]
+};
+
+// Catálogo completo = base + conteúdo extra anti-repetição (18/12/2026)
+export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES];
+export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS];
+export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL];
+export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE];
+export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
+  amigos: [...BASE_PRENDAS.amigos, ...EXTRA_PRENDAS.amigos],
+  esquenta: [...BASE_PRENDAS.esquenta, ...EXTRA_PRENDAS.esquenta],
+  kama: [...BASE_PRENDAS.kama, ...EXTRA_PRENDAS.kama],
 };

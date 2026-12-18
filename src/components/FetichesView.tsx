@@ -108,8 +108,19 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
   const handleSetStatus = (fetishId: string, status: FetishStatus) => {
     if (activePlayerId === 'match') return;
     const currentStatus = mapsByPlayer[activePlayerId]?.[fetishId];
+    // só pontua na primeira vez por pessoa/item (alternar status não vira farm)
+    let scoredFetishes: string[] = [];
+    try {
+      scoredFetishes = JSON.parse(localStorage.getItem('kama_scored_fetishes') || '[]');
+    } catch { /* ignore */ }
+    const scoreKey = `${activePlayerId}:${fetishId}`;
     const shouldAddScore =
-      currentStatus !== status && (status === 'quero' || status === 'feito');
+      currentStatus !== status &&
+      (status === 'quero' || status === 'feito') &&
+      !scoredFetishes.includes(scoreKey);
+    if (shouldAddScore) {
+      localStorage.setItem('kama_scored_fetishes', JSON.stringify([...scoredFetishes, scoreKey]));
+    }
 
     setMapsByPlayer((prev) => {
       const playerMap = prev[activePlayerId] || {};

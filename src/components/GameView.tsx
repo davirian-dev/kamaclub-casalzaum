@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Challenge, Participant, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices, Lock } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
@@ -10,6 +10,7 @@ import { PrefereView } from './PrefereView';
 import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data/mockData';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
+import { useShuffleDeck, drawFromBag, shuffle } from '../utils/deck';
 import confetti from 'canvas-confetti';
 
 interface GameViewProps {
@@ -51,7 +52,6 @@ export const GameView: React.FC<GameViewProps> = ({
   customMaisProvavel = [],
   customPrefere = []
 }) => {
-  const [currentIdx, setCurrentIdx] = useState(0);
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [activeAuthor, setActiveAuthor] = useState<Participant | null>(null);
@@ -67,14 +67,19 @@ export const GameView: React.FC<GameViewProps> = ({
   const [isSafePauseActive, setIsSafePauseActive] = useState(false);
   const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinIntervalRef = useRef<number | null>(null);
-  const seenIdsRef = useRef<Set<string>>(new Set());
-  const prendaQueueRef = useRef<Record<GameMode, string[]>>({
-    amigos: [],
-    esquenta: [],
-    kama: []
-  });
   const lastPrendaRef = useRef<string | null>(null);
-  const [shuffledOrder, setShuffledOrder] = useState<string[]>([]);
+  const [surprise, setSurprise] = useState<string | null>(null);
+  const maisCards = useMemo(
+    () => [...INITIAL_MAIS_PROVAVEL, ...customMaisProvavel],
+    [customMaisProvavel]
+  );
+  const prefereCards = useMemo(
+    () => [...INITIAL_PREFERE, ...customPrefere],
+    [customPrefere]
+  );
+  const authorQueueRef = useRef<string[]>([]);
+  const lastAuthorRef = useRef<string | null>(null);
+  const lastTargetRef = useRef<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -84,12 +89,11 @@ export const GameView: React.FC<GameViewProps> = ({
     };
   }, []);
 
-  // Calcula o nível incremental automático baseado na rodada atual
-  // Rodadas 1-3: Nível 1 (Aquecimento)
-  // Rodadas 4-7: Nível 2 (Esquenta)
-  // Rodadas 8+: Nível 3 (Kama Picante)
-  const rawAutoLevel = roundNumber <= 3 ? 1 : roundNumber <= 7 ? 2 : 3;
-  const autoLevel = isVip ? rawAutoLevel : Math.min(2, rawAutoLevel);
+  // Nível incremental automático (só sobe cumprindo carta, não pulando):
+  // Rodadas 1-4: Nível 1 | 5-9: Nível 2 | 10+: Nível 3 (VIP; amigos até N2)
+  const rawAutoLevel = roundNumber <= 4 ? 1 : roundNumber <= 9 ? 2 : 3;
+  const modeCap = gameMode === 'amigos' ? 2 : 3;
+  const autoLevel = Math.min(modeCap, isVip ? rawAutoLevel : Math.min(2, rawAutoLevel));
   const effectiveLevel =
     selectedLevel === 'todos' ? autoLevel : isVip ? selectedLevel : Math.min(2, selectedLevel);
 
@@ -109,58 +113,50 @@ export const GameView: React.FC<GameViewProps> = ({
     return true;
   });
 
+  // Pool cumulativo: nível é teto de intensidade, não gaveta fechada.
+  // (Antes era nível exato: esquenta N3 tinha 1 carta e repetia toda rodada.)
+  // O baralho ordena suave por nível, então a sessão aquece aos poucos
+  // e só repete depois de esgotar o pool inteiro.
   const levelFilteredChallenges =
     selectedSubGame === 'verdade_desafio'
-      ? baseChallenges.filter((c) => c.level === effectiveLevel)
+      ? baseChallenges.filter((c) => c.level <= effectiveLevel)
       : baseChallenges;
 
   const availableChallenges =
     levelFilteredChallenges.length > 0 ? levelFilteredChallenges : baseChallenges;
 
-  // Embaralha sem repetir cartas até esgotar o baralho do filtro atual
-  const availableKey = availableChallenges.map((c) => c.id).join(',');
-  useEffect(() => {
-    const ids = availableChallenges.map((c) => c.id);
-    const unseen = ids.filter((id) => !seenIdsRef.current.has(id));
-    const pool = unseen.length > 0 ? unseen : ids;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    setShuffledOrder(shuffled);
-    setCurrentIdx(0);
-  }, [availableKey]);
+  const vdPool = useMemo(
+    () => (chosenType ? availableChallenges : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [chosenType, gameMode, hideLgbt, effectiveLevel, challenges]
+  );
+  const deck = useShuffleDeck(
+    `vd-${gameMode}-${chosenType ?? 'none'}-${hideLgbt ? 'trad' : 'livre'}`,
+    vdPool,
+    { order: selectedLevel === 'todos' ? (c) => c.level : undefined }
+  );
+  const currentChallenge = deck.current || availableChallenges[0] || challenges[0];
 
-  const activeId = shuffledOrder[currentIdx % (shuffledOrder.length || 1)];
-  const currentChallenge =
-    availableChallenges.find((c) => c.id === activeId) ||
-    availableChallenges[0] ||
-    challenges[0];
+  const SURPRISES = [
+    '🎲 Carta Surpresa: cumpram olhando nos olhos o tempo todo!',
+    '🎲 Carta Surpresa: vale o dobro de pontos se cumprirem sem rir!',
+    '🎲 Carta Surpresa: sussurrando, bem pertinho do ouvido!',
+    '🎲 Carta Surpresa: em câmera lenta, sem pressa nenhuma!',
+    '🎲 Carta Surpresa: antes de começar, um elogio caprichado pra pessoa!',
+    '🎲 Carta Surpresa: troquem os papéis na hora de cumprir!',
+  ];
 
-  const markCurrentSeenAndAdvance = () => {
-    if (currentChallenge?.id) {
-      seenIdsRef.current.add(currentChallenge.id);
-    }
-    setCurrentIdx((prev) => {
-      const next = prev + 1;
-      if (shuffledOrder.length > 0 && next >= shuffledOrder.length) {
-        // Reembaralha evitando repetir imediatamente a última carta
-        const ids = availableChallenges.map((c) => c.id);
-        ids.forEach((id) => seenIdsRef.current.delete(id));
-        const nextPool = ids.length > 1 ? ids.filter((id) => id !== currentChallenge?.id) : ids;
-        const reshuffled = [...nextPool].sort(() => Math.random() - 0.5);
-        if (ids.length > 1 && currentChallenge?.id) {
-          reshuffled.push(currentChallenge.id);
-        }
-        setShuffledOrder(reshuffled);
-        return 0;
-      }
-      return next;
-    });
+  const advanceCard = () => {
+    deck.next();
+    // evento surpresa raro (~1 em 7) pra quebrar o ritmo igual
+    setSurprise(Math.random() < 0.15 ? SURPRISES[Math.floor(Math.random() * SURPRISES.length)] : null);
   };
 
   // Sorteia quem faz e quem recebe com animação de roleta de nomes
   const spinTurn = () => {
     if (participants.length < 2 || isSpinningTurn) return;
     setIsSpinningTurn(true);
-    audioPlayer.playSpin(1.25);
+    audioPlayer.playSpin(0.85);
     setChosenType(null); // Reseta a escolha para escolher Verdade ou Desafio
     setIsRevealPending(false);
 
@@ -174,7 +170,7 @@ export const GameView: React.FC<GameViewProps> = ({
       setActiveTarget(randomTarget);
       counter++;
 
-      if (counter > 12) {
+      if (counter > 9) {
         if (spinIntervalRef.current) {
           clearInterval(spinIntervalRef.current);
           spinIntervalRef.current = null;
@@ -190,10 +186,11 @@ export const GameView: React.FC<GameViewProps> = ({
           colors: ['#D4AF37', '#FFDF78', '#8A0E26']
         });
       }
-    }, 100);
+    }, 80);
   };
 
-  // Sorteia quem faz e quem recebe garantindo que sejam participantes distintos
+  // Sorteia quem faz/recebe com rotação: ninguém repete como autor
+  // até todo mundo ter jogado (casal alterna a vez automaticamente).
   const sortParticipants = () => {
     if (participants.length === 0) {
       setActiveAuthor(null);
@@ -205,33 +202,46 @@ export const GameView: React.FC<GameViewProps> = ({
       setActiveTarget(participants[0]);
       return;
     }
-
-    const authorIdx = Math.floor(Math.random() * participants.length);
-    const author = participants[authorIdx];
+    let queue = authorQueueRef.current.filter((id) =>
+      participants.some((p) => p.id === id)
+    );
+    if (queue.length === 0) {
+      queue = shuffle(participants.map((p) => p.id));
+      if (queue.length > 1 && queue[0] === lastAuthorRef.current) {
+        [queue[0], queue[1]] = [queue[1], queue[0]];
+      }
+    }
+    const authorId = queue.shift()!;
+    authorQueueRef.current = queue;
+    const author = participants.find((p) => p.id === authorId) || participants[0];
+    lastAuthorRef.current = author.id;
     setActiveAuthor(author);
 
-    // Filtra alvos mutuamente compatíveis (sempre excluindo o próprio autor)
     let possibleTargets = participants.filter((p) =>
       canParticipantsInteract(author, p, gameMode)
     );
-
     if (possibleTargets.length === 0) {
       possibleTargets = participants.filter((p) => p.id !== author.id);
     }
-
-    const targetIdx = Math.floor(Math.random() * possibleTargets.length);
-    setActiveTarget(possibleTargets[targetIdx] || participants.find((p) => p.id !== author.id) || author);
+    // evita o mesmo alvo da rodada anterior quando há alternativa
+    const fresh = possibleTargets.filter((p) => p.id !== lastTargetRef.current);
+    const pool = fresh.length > 0 ? fresh : possibleTargets;
+    const target = pool[Math.floor(Math.random() * pool.length)] || author;
+    lastTargetRef.current = target.id;
+    setActiveTarget(target);
   };
 
+  const participantIdsKey = participants.map((p) => p.id).join(',');
   useEffect(() => {
-    sortParticipants();
+    if (chosenType) sortParticipants();
     if (currentChallenge?.timeSeconds) {
       setTimerLeft(currentChallenge.timeSeconds);
     } else {
       setTimerLeft(null);
     }
     setIsTimerRunning(false);
-  }, [currentIdx, gameMode, participants]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentChallenge?.id, gameMode, participantIdsKey]);
 
   // Controle do Cronômetro
   useEffect(() => {
@@ -261,12 +271,12 @@ export const GameView: React.FC<GameViewProps> = ({
       origin: { y: 0.7 },
       colors: ['#D4AF37', '#8A0E26', '#FFDF78']
     });
-    onAddScore(currentChallenge.points);
+    onAddScore(currentChallenge.points * (surprise?.includes('dobro') ? 2 : 1));
     audioPlayer.playSuccessChime();
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
-    markCurrentSeenAndAdvance();
+    advanceCard();
     spinTurn();
   };
 
@@ -275,28 +285,18 @@ export const GameView: React.FC<GameViewProps> = ({
     audioPlayer.playDrinkAlert();
     setChosenType(null);
     setIsRevealPending(false);
-    setRoundNumber((r) => r + 1);
-    markCurrentSeenAndAdvance();
+    advanceCard();
     spinTurn();
   };
 
-  // Sorteia prenda sem repetir até zerar o baralho do clima atual
+  // Prenda sem repetir até esgotar, salvo no aparelho
   const drawNextPrenda = (): string => {
     const modePool = INITIAL_PRENDAS[gameMode] || INITIAL_PRENDAS.esquenta;
-    let queue = prendaQueueRef.current[gameMode];
-    if (!queue || queue.length === 0) {
-      const reshuffled = [...modePool].sort(() => Math.random() - 0.5);
-      // Evita repetir imediatamente a última prenda exibida
-      if (reshuffled.length > 1 && reshuffled[0] === lastPrendaRef.current) {
-        const first = reshuffled.shift()!;
-        reshuffled.push(first);
-      }
-      queue = reshuffled;
-    }
-    const nextRaw = queue.shift() || modePool[0];
-    prendaQueueRef.current[gameMode] = queue;
-    lastPrendaRef.current = nextRaw;
-    return injectNames(nextRaw, activeAuthor, activeTarget);
+    const picked =
+      drawFromBag(`prenda-${gameMode}`, modePool, { avoidId: lastPrendaRef.current || undefined }) ||
+      modePool[0];
+    lastPrendaRef.current = picked;
+    return injectNames(picked, activeAuthor, activeTarget);
   };
 
   const handleOpenPrenda = () => {
@@ -311,7 +311,7 @@ export const GameView: React.FC<GameViewProps> = ({
     setChosenType(null);
     setIsRevealPending(false);
     setRoundNumber((r) => r + 1);
-    markCurrentSeenAndAdvance();
+    advanceCard();
     spinTurn();
   };
 
@@ -320,7 +320,7 @@ export const GameView: React.FC<GameViewProps> = ({
     const success = onUseCoringa();
     if (success) {
       audioPlayer.playCardReveal();
-      markCurrentSeenAndAdvance();
+      advanceCard();
     } else if (coringas <= 0) {
       onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
     } else {
@@ -346,9 +346,13 @@ export const GameView: React.FC<GameViewProps> = ({
   // Esfriar / Voltar 1 nível imediatamente
   const handleCoolDown = () => {
     audioPlayer.playClick();
-    const nextLevel = Math.max(1, effectiveLevel - 1);
+    if (effectiveLevel <= 1) {
+      onNotify?.('Já está no nível mais leve (N1). Troquei a carta pra vocês.');
+      advanceCard();
+      return;
+    }
+    const nextLevel = effectiveLevel - 1;
     setSelectedLevel(nextLevel);
-    markCurrentSeenAndAdvance();
     onNotify?.(`Clima reduzido para o Nível ${nextLevel}.`);
   };
 
@@ -364,8 +368,18 @@ export const GameView: React.FC<GameViewProps> = ({
     audioPlayer.playClick();
     setChosenType(null);
     setIsRevealPending(false);
-    setRoundNumber((r) => r + 1);
-    markCurrentSeenAndAdvance();
+    advanceCard();
+    spinTurn();
+  };
+
+  // Não curtimos: tira a carta do baralho sem punição nenhuma
+  const handleBanCard = () => {
+    audioPlayer.playClick();
+    setChosenType(null);
+    setIsRevealPending(false);
+    deck.banCurrent();
+    setSurprise(null);
+    onNotify?.('Carta fora do baralho. Sem punição, próxima!');
     spinTurn();
   };
 
@@ -502,6 +516,7 @@ export const GameView: React.FC<GameViewProps> = ({
           gameMode={gameMode}
           participants={participants}
           onAddScore={onAddScore}
+          onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         />
       )}
 
@@ -514,6 +529,7 @@ export const GameView: React.FC<GameViewProps> = ({
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}
           onGoToSetup={onGoToSetup}
+          onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         />
       )}
 
@@ -524,27 +540,30 @@ export const GameView: React.FC<GameViewProps> = ({
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}
+          onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         />
       )}
 
       {/* CASO 3.5: QUEM É MAIS PROVÁVEL */}
       {selectedSubGame === 'mais_provavel' && (
         <MaisProvavelView
-          cards={[...INITIAL_MAIS_PROVAVEL, ...customMaisProvavel]}
+          cards={maisCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           participants={participants}
           onAddScore={onAddScore}
+          onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         />
       )}
 
       {/* CASO 3.6: O QUE VOCÊ PREFERE */}
       {selectedSubGame === 'prefere' && (
         <PrefereView
-          cards={[...INITIAL_PREFERE, ...customPrefere]}
+          cards={prefereCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}
+          onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         />
       )}
 
@@ -653,7 +672,7 @@ export const GameView: React.FC<GameViewProps> = ({
               <span className="text-[#D4AF37] font-bold text-[10px] px-1">NÍVEL:</span>
               <div className="flex gap-1 flex-1 justify-end">
                 <button
-                  onClick={() => { setSelectedLevel('todos'); setCurrentIdx(0); }}
+                  onClick={() => { setSelectedLevel('todos'); }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
                     selectedLevel === 'todos'
                       ? 'bg-[#D4AF37] text-black shadow'
@@ -663,7 +682,7 @@ export const GameView: React.FC<GameViewProps> = ({
                   Auto (N{autoLevel})
                 </button>
                 <button
-                  onClick={() => { setSelectedLevel(1); setCurrentIdx(0); }}
+                  onClick={() => { setSelectedLevel(1); }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
                     selectedLevel === 1
                       ? 'bg-[#8A0E26] text-white shadow border border-[#D4AF37]/50'
@@ -673,7 +692,7 @@ export const GameView: React.FC<GameViewProps> = ({
                   N1
                 </button>
                 <button
-                  onClick={() => { setSelectedLevel(2); setCurrentIdx(0); }}
+                  onClick={() => { setSelectedLevel(2); }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition ${
                     selectedLevel === 2
                       ? 'bg-[#8A0E26] text-white shadow border border-[#D4AF37]/50'
@@ -689,7 +708,6 @@ export const GameView: React.FC<GameViewProps> = ({
                       return;
                     }
                     setSelectedLevel(3);
-                    setCurrentIdx(0);
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-bold transition inline-flex items-center gap-1 ${
                     selectedLevel === 3 && isVip
@@ -709,7 +727,7 @@ export const GameView: React.FC<GameViewProps> = ({
               className="w-full py-1.5 px-3 bg-[#1C0307] border border-[#D4AF37]/40 rounded-xl text-[11px] text-[#FFDF78] flex items-center justify-center gap-1.5 hover:bg-[#2A050B] transition"
             >
               <Lock className="w-3 h-3 text-[#D4AF37]" />
-              <span>Rodada 8+ atingida! Desbloqueie o Nível 3 Picante no VIP</span>
+              <span>Rodada 10+ atingida! Desbloqueie o Nível 3 Picante no VIP</span>
             </button>
           )}
 
@@ -718,7 +736,7 @@ export const GameView: React.FC<GameViewProps> = ({
           <div className="card-pergaminho p-5 border-2 border-[#D4AF37]/60 text-center relative overflow-hidden">
             {/* Selo do Nível */}
             <div className="inline-block bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3">
-              {currentChallenge.type.replace('_', ' ')} • Nível {currentChallenge.level} ({gameMode})
+              {currentChallenge.type.replace('_', ' ')} • Nível {currentChallenge.level} ({gameMode}) • restam {deck.remaining} de {deck.total}
             </div>
 
             {/* Ilustração ou Ícone da Carta */}
@@ -736,6 +754,12 @@ export const GameView: React.FC<GameViewProps> = ({
               )}
             </div>
 
+            {surprise && (
+              <p className="text-[11px] font-bold text-[#8A0E26] bg-[#FAF2DF] border border-[#D4AF37]/50 rounded-lg px-2.5 py-1.5 mb-2">
+                {surprise}
+              </p>
+            )}
+
             {/* Texto do Desafio com Nomes Injetados e Pronomes Adaptativos */}
             <p className="font-serif text-base sm:text-lg text-[#2E0B12] leading-relaxed my-3 font-medium px-2">
               {injectNames(currentChallenge.text, activeAuthor, activeTarget)}
@@ -746,7 +770,7 @@ export const GameView: React.FC<GameViewProps> = ({
               <div className="my-3 flex flex-col items-center justify-center">
                 <div className="flex items-center gap-2 bg-[#F3E5CA] px-4 py-1.5 rounded-full border border-[#D4AF37]/50 text-[#3D120B]">
                   <span className="font-mono font-bold text-sm">
-                    00:{timerLeft < 10 ? `0${timerLeft}` : timerLeft}
+                    {Math.floor(timerLeft / 60)}:{String(timerLeft % 60).padStart(2, '0')}
                   </span>
                   <button
                     aria-label={isTimerRunning ? 'Pausar cronômetro' : 'Iniciar cronômetro'}
@@ -843,7 +867,7 @@ export const GameView: React.FC<GameViewProps> = ({
                 </button>
 
                 {/* Ações Especiais da Partida: Carta Resgate / Esfriar / Saída Segura */}
-                <div className="grid grid-cols-3 gap-1.5 pt-1 text-[10px]">
+                <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px]">
                   <button
                     onClick={handleRescueCard}
                     className="py-1.5 px-1 bg-[#1C0307] hover:bg-[#2A050B] text-[#FFDF78] border border-[#D4AF37]/40 rounded-lg font-cinzel font-bold flex items-center justify-center gap-1 transition"
@@ -858,6 +882,14 @@ export const GameView: React.FC<GameViewProps> = ({
                     title="Voltar 1 nível de intensidade caso o clima esteja muito quente"
                   >
                     <ArrowDown className="w-3 h-3" /> Esfriar (-1 Nível)
+                  </button>
+
+                  <button
+                    onClick={handleBanCard}
+                    className="py-1.5 px-1 bg-[#1C0307] hover:bg-[#2A050B] text-[#F6EAD2]/85 border border-[#D4AF37]/30 rounded-lg font-cinzel font-bold flex items-center justify-center gap-1 transition"
+                    title="Tirar esta carta do baralho, sem punição (volta só ao reiniciar a partida)"
+                  >
+                    ✖ Não curtimos
                   </button>
 
                   <button
@@ -942,7 +974,7 @@ export const GameView: React.FC<GameViewProps> = ({
                       setSelectedLevel(nextLevel);
                       setChosenType(null);
                       setIsRevealPending(false);
-                      markCurrentSeenAndAdvance();
+                      advanceCard();
                       spinTurn();
                       onNotify?.(`Carta pulada com respeito • Nível ${nextLevel}`);
                     }}

@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { GameMode, MostLikelyCard, Participant } from '../types';
 import { RotateCcw, ChevronRight, Crown, Users } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
+import { useShuffleDeck } from '../utils/deck';
 
 interface MaisProvavelViewProps {
   cards: MostLikelyCard[];
@@ -11,6 +12,7 @@ interface MaisProvavelViewProps {
   hideLgbt?: boolean;
   participants: Participant[];
   onAddScore: (pts: number) => void;
+  onAdvanceRound?: () => void;
 }
 
 export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
@@ -18,63 +20,48 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   gameMode,
   hideLgbt = false,
   participants,
-  onAddScore
+  onAddScore,
+  onAdvanceRound
 }) => {
   const getFiltered = (mode: GameMode) => {
     const byMode = cards.filter((c) => c.mode === mode && !(hideLgbt && c.isLiberalOrLgbt));
     return byMode.length > 0 ? byMode : cards.filter((c) => !(hideLgbt && c.isLiberalOrLgbt));
   };
 
-  const [deck, setDeck] = useState<MostLikelyCard[]>(() =>
-    [...getFiltered(gameMode)].sort(() => Math.random() - 0.5)
-  );
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [voteTally, setVoteTally] = useState<Record<string, number>>({});
   const [lastWinner, setLastWinner] = useState<string | null>(null);
-
-  useEffect(() => {
-    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
-    setCurrentIndex(0);
-    setLastWinner(null);
-  }, [gameMode, cards, hideLgbt]);
-
-  const currentItem = deck[currentIndex % (deck.length || 1)] || cards[0];
+  const pool = useMemo(() => getFiltered(gameMode), [cards, gameMode, hideLgbt]);
+  const deck = useShuffleDeck(`mais-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, pool);
+  const currentItem = deck.current || cards[0];
 
   const handleReset = () => {
     audioPlayer.playClick();
-    confetti({
-      particleCount: 30,
-      spread: 50,
-      origin: { y: 0.6 },
-      colors: ['#D4AF37', '#FFDF78']
-    });
-    setDeck([...getFiltered(gameMode)].sort(() => Math.random() - 0.5));
-    setCurrentIndex(0);
+    confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 }, colors: ['#D4AF37', '#FFDF78'] });
+    deck.reset();
     setVoteTally({});
     setLastWinner(null);
   };
 
   const handleSelectMostVoted = (participant: Participant) => {
     audioPlayer.playSuccessChime();
-    confetti({
-      particleCount: 36,
-      spread: 55,
-      origin: { y: 0.7 },
-      colors: ['#FFDF78', '#D4AF37', '#8A0E26']
-    });
-    setVoteTally((prev) => ({
-      ...prev,
-      [participant.id]: (prev[participant.id] || 0) + 1
-    }));
+    confetti({ particleCount: 36, spread: 55, origin: { y: 0.7 }, colors: ['#FFDF78', '#D4AF37', '#8A0E26'] });
+    setVoteTally((prev) => ({ ...prev, [participant.id]: (prev[participant.id] || 0) + 1 }));
     setLastWinner(participant.name);
     onAddScore(currentItem?.points || 20);
-    setCurrentIndex((prev) => prev + 1);
+    onAdvanceRound?.();
+    deck.next();
   };
 
   const handleSkip = () => {
     audioPlayer.playClick();
     setLastWinner(null);
-    setCurrentIndex((prev) => prev + 1);
+    deck.next();
+  };
+
+  const handleBan = () => {
+    audioPlayer.playClick();
+    setLastWinner(null);
+    deck.banCurrent();
   };
 
   const ranked = participants
@@ -95,7 +82,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
 
         <div className="flex items-center gap-1.5">
           <span className="text-[11px] text-[#D4AF37]/80 bg-[#120104] px-2 py-0.5 rounded border border-[#D4AF37]/20">
-            {deck.length > 0 ? `${(currentIndex % deck.length) + 1} / ${deck.length}` : '0 / 0'}
+            {deck.total > 0 ? `restam ${deck.remaining} de ${deck.total}` : '0 / 0'}
           </span>
           <button
             onClick={handleReset}
@@ -167,13 +154,22 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
             </div>
           </div>
 
-          <button
-            onClick={handleSkip}
-            className="w-full py-2 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold flex items-center justify-center gap-1 transition"
-          >
-            Pular Carta
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex gap-2">
+            <button
+              onClick={handleSkip}
+              className="flex-1 py-2 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold flex items-center justify-center gap-1 transition"
+            >
+              Pular Carta
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={handleBan}
+              className="px-3 py-2 rounded-xl border border-[#8A0E26]/30 text-[#5A1E1E] hover:bg-[#381A12]/10 text-xs font-bold transition"
+              title="Tirar esta carta do baralho (volta só ao Reiniciar)"
+            >
+              Não curtimos
+            </button>
+          </div>
         </div>
       )}
 

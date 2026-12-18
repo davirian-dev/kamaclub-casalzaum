@@ -4,6 +4,7 @@ import { RotateCw, Users, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X } from 
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
+import { drawFromBag, banId } from '../utils/deck';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -13,6 +14,7 @@ interface GarrafaViewProps {
   hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
   onGoToSetup?: () => void;
+  onAdvanceRound?: () => void;
 }
 
 export const GarrafaView: React.FC<GarrafaViewProps> = ({
@@ -21,7 +23,8 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   gameMode,
   hideLgbt = false,
   onAddScore,
-  onGoToSetup
+  onGoToSetup,
+  onAdvanceRound
 }) => {
   // Lista de participantes ordenada fisicamente na roda
   const [wheelParticipants, setWheelParticipants] = useState<Participant[]>(initialParticipants);
@@ -98,7 +101,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const handleSpinBottle = () => {
     if (isSpinning || wheelParticipants.length < 2) return;
     setIsSpinning(true);
-    audioPlayer.playSpin(2.6);
+    audioPlayer.playSpin(1.9);
     setActiveAuthor(null);
     setActiveTarget(null);
     setChosenChallenge(null);
@@ -106,29 +109,29 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
     const total = wheelParticipants.length;
     const angleStep = 360 / total;
 
-    // Sorteia quem recebe (onde o gargalo vai parar)
-    const targetIndex = Math.floor(Math.random() * total);
+    // Quem recebe sai de um baralho de pessoas: ninguém repete como
+    // gargalo até todo mundo ter sido sorteado.
+    const targetId = drawFromBag(
+      `garrafa-alvo-${wheelParticipants.map((p) => p.id).join('-')}`,
+      wheelParticipants.map((p) => p.id)
+    );
+    const targetIndex = Math.max(0, wheelParticipants.findIndex((p) => p.id === targetId));
     const target = wheelParticipants[targetIndex];
 
-    // Prioriza o lado oposto se for mutuamente compatível; senão sorteia entre os compatíveis da roda
-    const oppositeIndex = (targetIndex + Math.floor(total / 2)) % total;
-    const oppositeCandidate = wheelParticipants[oppositeIndex];
-    let author: Participant;
-    if (
-      oppositeIndex !== targetIndex &&
-      canParticipantsInteract(oppositeCandidate, target, gameMode)
-    ) {
-      author = oppositeCandidate;
-    } else {
-      const compatibleAuthors = wheelParticipants.filter((p) =>
-        canParticipantsInteract(p, target, gameMode)
-      );
-      const fallbackPool =
-        compatibleAuthors.length > 0
-          ? compatibleAuthors
-          : wheelParticipants.filter((_, idx) => idx !== targetIndex);
-      author = fallbackPool[Math.floor(Math.random() * fallbackPool.length)] || target;
-    }
+    // Quem comanda: compatível, variando (antes era sempre o oposto da
+    // roda, então o mesmo par se repetia a noite inteira).
+    const compatibleAuthors = wheelParticipants.filter((p) =>
+      canParticipantsInteract(p, target, gameMode)
+    );
+    const fallbackPool =
+      compatibleAuthors.length > 0
+        ? compatibleAuthors
+        : wheelParticipants.filter((_, idx) => idx !== targetIndex);
+    const authorId = drawFromBag(
+      `garrafa-autor-${target.id}-${fallbackPool.map((p) => p.id).join('-')}`,
+      fallbackPool.map((p) => p.id)
+    );
+    const author = fallbackPool.find((p) => p.id === authorId) || target;
 
     // Ângulo onde o gargalo da garrafa aponta para o participante alvo
     const targetAngle = targetIndex * angleStep;
@@ -153,13 +156,13 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
           (c.type === 'garrafa' || c.type === 'desafio') &&
           !(hideLgbt && c.isLiberalOrLgbt)
       );
-      const nonRepeating =
-        bottleChallenges.length > 1 && chosenChallenge
-          ? bottleChallenges.filter((c) => c.id !== chosenChallenge.id)
-          : bottleChallenges;
+      const chosenId = drawFromBag(
+        `garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`,
+        bottleChallenges.map((c) => c.id),
+        { avoidId: chosenChallenge?.id }
+      );
       const chosen =
-        nonRepeating[Math.floor(Math.random() * nonRepeating.length)] ||
-        challenges[0];
+        bottleChallenges.find((c) => c.id === chosenId) || challenges[0];
       setChosenChallenge(chosen);
       audioPlayer.playCardReveal();
 
@@ -169,7 +172,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
         origin: { y: 0.6 },
         colors: ['#D4AF37', '#FFDF78', '#8A0E26']
       });
-    }, 2800);
+    }, 1900);
   };
 
   // Cálculo da posição de cada participante no círculo da arena
@@ -350,7 +353,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
             style={{
               transform: `rotate(${bottleAngle}deg)`,
               transition: isSpinning
-                ? 'transform 2.8s cubic-bezier(0.12, 0.9, 0.22, 1)'
+                ? 'transform 1.9s cubic-bezier(0.12, 0.9, 0.22, 1)'
                 : 'none'
             }}
             className="w-16 h-40 cursor-pointer flex items-center justify-center z-10 select-none hover:scale-105 active:scale-95 transition-transform"
@@ -556,6 +559,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                     }));
                   }
                   onAddScore(chosenChallenge.points);
+                  onAdvanceRound?.();
                   audioPlayer.playSuccessChime();
                   setActiveTarget(null);
                   setActiveAuthor(null);
@@ -602,6 +606,19 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                 <span>⏭️ Pular</span>
               </button>
             </div>
+            <button
+              onClick={() => {
+                banId(`garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, chosenChallenge.id);
+                audioPlayer.playClick();
+                setActiveTarget(null);
+                setActiveAuthor(null);
+                setChosenChallenge(null);
+              }}
+              className="text-[11px] font-cinzel font-bold text-[#5C2B1D] underline underline-offset-2"
+              title="Tirar este desafio do baralho, sem punição"
+            >
+              Não curtimos este desafio (tirar do baralho)
+            </button>
           </div>
         )}
 
