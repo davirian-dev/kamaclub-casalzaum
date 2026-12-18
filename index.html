@@ -77,9 +77,34 @@ h2{font-size:clamp(28px,5vw,42px);margin:48px 0 18px}
 .gate button{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer;transition:transform .25s var(--spring)}
 .gate button:active{transform:scale(.97)}
 .gate .yes{border:none;background:linear-gradient(135deg,#F3D9A0,var(--gold) 45%,#C99B4E);color:var(--ink)}.gate .no{border:1px solid var(--line);background:transparent;color:var(--txt);font-size:15px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-</head>
+<script>
+      // Qualidade automática (sem seletor): aparelho fraco ou economia de
+      // dados recebe a versão leve — sem blur/animação, mesmo layout.
+      (function () {
+        var nav = navigator;
+        var fraco = (nav.deviceMemory && nav.deviceMemory <= 2)
+          || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4
+              && nav.deviceMemory && nav.deviceMemory <= 4)
+          || (nav.connection && nav.connection.saveData);
+        if (fraco) {
+          document.documentElement.classList.add('kama-lite');
+          // Injetado em runtime: o minificador do build quebra
+          // backdrop-filter em CSS estático.
+          var st = document.createElement('style');
+          st.textContent = '.kama-lite *, .kama-lite *::before, .kama-lite *::after {'
+            + ' backdrop-filter: none !important; -webkit-backdrop-filter: none !important;'
+            + ' animation-duration: .01ms !important; animation-iteration-count: 1 !important;'
+            + ' transition-duration: .01ms !important; }'
+            + ' .kama-lite .kama-glass { box-shadow: 0 4px 14px rgba(0,0,0,.35); }'
+            + ' .kama-lite .card-pergaminho { animation: none;'
+            + ' box-shadow: 0 0 0 1px rgba(201,155,78,.55), 0 10px 24px -12px rgba(0,0,0,.6); }';
+          document.head.appendChild(st);
+        }
+      })();
+    </script>
+    </head>
 <body>
 <!-- Landing vinho + dourado (prévia aprovada por Davi em 18/12/2026).
      O app segue em /app com a mesma pele. Verificação de idade nesta vitrine. -->

@@ -1,6 +1,32 @@
 ﻿<!doctype html>
 <html lang="pt-BR">
   <head>
+    <script>
+      // Qualidade automática (sem seletor): aparelho fraco ou economia de
+      // dados recebe a versão leve — sem blur/animação, mesmo layout.
+      (function () {
+        var nav = navigator;
+        var fraco = (nav.deviceMemory && nav.deviceMemory <= 2)
+          || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4
+              && nav.deviceMemory && nav.deviceMemory <= 4)
+          || (nav.connection && nav.connection.saveData);
+        if (fraco) {
+          document.documentElement.classList.add('kama-lite');
+          // Injetado em runtime: o minificador do build quebra
+          // backdrop-filter em CSS estático.
+          var st = document.createElement('style');
+          st.textContent = '.kama-lite *, .kama-lite *::before, .kama-lite *::after {'
+            + ' backdrop-filter: none !important; -webkit-backdrop-filter: none !important;'
+            + ' animation-duration: .01ms !important; animation-iteration-count: 1 !important;'
+            + ' transition-duration: .01ms !important; }'
+            + ' .kama-lite .kama-glass { box-shadow: 0 4px 14px rgba(0,0,0,.35); }'
+            + ' .kama-lite .card-pergaminho { animation: none;'
+            + ' box-shadow: 0 0 0 1px rgba(201,155,78,.55), 0 10px 24px -12px rgba(0,0,0,.6); }';
+          document.head.appendChild(st);
+        }
+      })();
+    </script>
+    
   <!-- Google tag (gtag.js) - carregamento leve (idle/interacao) -->
   <script>
     window.dataLayer = window.dataLayer || [];
