@@ -100,15 +100,12 @@ export const App: React.FC = () => {
 
   // Retenção local: sequência de dias, carta do dia e cartas favoritas
   const [streak, setStreak] = useState(() => safeParseNumber('kama_streak', 0));
-  const [seenIdeaIds, setSeenIdeaIds] = useState<string[]>(() =>
-    safeParseJson<string[]>('kama_seen_ideas', [])
+  const [seenIdeaIds, setSeenIdeaIds] = useState<string[]>(() => safeParseJson<string[]>('kama_seen_ideas', [])
   );
-  const [favIdeaIds, setFavIdeaIds] = useState<string[]>(() =>
-    safeParseJson<string[]>('kama_fav_ideas', [])
+  const [favIdeaIds, setFavIdeaIds] = useState<string[]>(() => safeParseJson<string[]>('kama_fav_ideas', [])
   );
   const [dailyDoneDate, setDailyDoneDate] = useState(
-    () => localStorage.getItem('kama_daily_done') || ''
-  );
+    () => localStorage.getItem('kama_daily_done') || '' );
   // A carta de hoje fica fixada na data (recarregar não troca a carta)
   const [dailyIdea] = useState<IdeaCard>(() => {
     try {
@@ -152,7 +149,7 @@ export const App: React.FC = () => {
     setDailyDoneDate(today);
     localStorage.setItem('kama_daily_done', today);
     handleAddScore(20);
-    showToast('Carta do dia feita! +20 pontos para o casal. 💜');
+    showToast('Carta do dia feita! +20 pontos para o casal. ');
   };
 
   const handleToggleFavIdea = (id: string) => {
@@ -180,12 +177,10 @@ export const App: React.FC = () => {
     }
   });
 
-  const [customMaisProvavel, setCustomMaisProvavel] = useState<MostLikelyCard[]>(() =>
-    safeParseJson<MostLikelyCard[]>('kama_custom_mais_provavel', [])
+  const [customMaisProvavel, setCustomMaisProvavel] = useState<MostLikelyCard[]>(() => safeParseJson<MostLikelyCard[]>('kama_custom_mais_provavel', [])
   );
 
-  const [customPrefere, setCustomPrefere] = useState<PrefereCard[]>(() =>
-    safeParseJson<PrefereCard[]>('kama_custom_prefere', [])
+  const [customPrefere, setCustomPrefere] = useState<PrefereCard[]>(() => safeParseJson<PrefereCard[]>('kama_custom_prefere', [])
   );
 
   // Instalação PWA (Android/Chrome + instrução dedicada para iPhone/iOS Safari)
@@ -246,18 +241,14 @@ export const App: React.FC = () => {
 
   // Filtro tradicional (oculta LGBT/menage para quem quiser)
   const [hideLgbt, setHideLgbt] = useState(
-    () => localStorage.getItem('kama_hide_lgbt') === 'true'
-  );
+    () => localStorage.getItem('kama_hide_lgbt') === 'true' );
 
   // Estado das Posições (Feitas, Favoritas, Fazer)
-  const [donePositionIds, setDonePositionIds] = useState<string[]>(() =>
-    safeParseJson<string[]>('kama_done_positions', [])
+  const [donePositionIds, setDonePositionIds] = useState<string[]>(() => safeParseJson<string[]>('kama_done_positions', [])
   );
-  const [favoritePositionIds, setFavoritePositionIds] = useState<string[]>(() =>
-    safeParseJson<string[]>('kama_fav_positions', [])
+  const [favoritePositionIds, setFavoritePositionIds] = useState<string[]>(() => safeParseJson<string[]>('kama_fav_positions', [])
   );
-  const [todoPositionIds, setTodoPositionIds] = useState<string[]>(() =>
-    safeParseJson<string[]>('kama_todo_positions', [])
+  const [todoPositionIds, setTodoPositionIds] = useState<string[]>(() => safeParseJson<string[]>('kama_todo_positions', [])
   );
 
   // Lugares e Ideias (persiste progresso dos itens marcados no localStorage)
@@ -315,8 +306,7 @@ export const App: React.FC = () => {
   }, [roundNumber]);
 
   useEffect(() => {
-    const doneIds = places.flatMap((cat) =>
-      cat.items.filter((it) => it.done).map((it) => it.id)
+    const doneIds = places.flatMap((cat) => cat.items.filter((it) => it.done).map((it) => it.id)
     );
     localStorage.setItem('kama_done_places', JSON.stringify(doneIds));
   }, [places]);
@@ -360,8 +350,7 @@ export const App: React.FC = () => {
   // Exportar / Importar Backup JSON (protege cartas e progresso no iOS/troca de aparelho)
   const handleExportBackup = () => {
     try {
-      const donePlaceIds = places.flatMap((cat) =>
-        cat.items.filter((it) => it.done).map((it) => it.id)
+      const donePlaceIds = places.flatMap((cat) => cat.items.filter((it) => it.done).map((it) => it.id)
       );
       const customIdeas = ideas.filter((i) => i.id.startsWith('custom-'));
       const payload = {
@@ -552,8 +541,7 @@ export const App: React.FC = () => {
   };
   const handleToggleDone = (id: string) => {
     const wasDone = donePositionIds.includes(id);
-    setDonePositionIds((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
+    setDonePositionIds((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
     if (!wasDone) {
       // só pontua na primeira vez (desmarcar/remarcar não vira farm)
@@ -569,14 +557,12 @@ export const App: React.FC = () => {
   };
 
   const handleToggleFavorite = (id: string) => {
-    setFavoritePositionIds((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
+    setFavoritePositionIds((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
   };
 
   const handleToggleTodo = (id: string) => {
-    setTodoPositionIds((prev) =>
-      prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
+    setTodoPositionIds((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]
     );
   };
 
@@ -587,8 +573,7 @@ export const App: React.FC = () => {
       ?.items.find((it) => it.id === itemId);
     const willBeDone = targetItem ? !targetItem.done : false;
 
-    setPlaces((prev) =>
-      prev.map((cat) => {
+    setPlaces((prev) => prev.map((cat) => {
         if (cat.id !== catId) return cat;
         return {
           ...cat,
@@ -688,34 +673,10 @@ export const App: React.FC = () => {
   // TELA DE PÂNICO DISCRETA
   if (isPanicActive) {
     return (
-      <div className="fixed inset-0 z-50 bg-slate-900 text-slate-100 p-6 flex flex-col justify-between font-sans">
-        <div>
-          <div className="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
-            <h1 className="text-lg font-bold">Portal de Notícias Financeiras & Tech</h1>
-            <span className="text-xs text-slate-400">Atualizado agora</span>
-          </div>
-          <div className="space-y-3 text-sm text-slate-300">
-            <div className="p-3 bg-slate-800 rounded-lg">
-              <h2 className="font-bold text-white text-sm mb-1">Mercados Globais Fecham em Alta com IA</h2>
-              <p className="text-xs text-slate-400">Investimentos em inteligência artificial e computação em nuvem superam expectativas no trimestre.</p>
-            </div>
-            <div className="p-3 bg-slate-800 rounded-lg">
-              <h2 className="font-bold text-white text-sm mb-1">Dólar Estável e Boas Perspectivas de Exportação</h2>
-              <p className="text-xs text-slate-400">Indicadores apontam solidez nos mercados emergentes e inflação sob controle.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="text-center pt-4">
-          <button
+      <div className="fixed inset-0 z-50 bg-slate-900 text-slate-100 p-6 flex flex-col justify-between font-sans"> <div> <div className="flex items-center justify-between border-b border-slate-700 pb-3 mb-4"> <h1 className="text-lg font-bold">Portal de Notícias Financeiras & Tech</h1> <span className="text-xs text-slate-400">Atualizado agora</span> </div> <div className="space-y-3 text-sm text-slate-300"> <div className="p-3 bg-slate-800 rounded-lg"> <h2 className="font-bold text-white text-sm mb-1">Mercados Globais Fecham em Alta com IA</h2> <p className="text-xs text-slate-400">Investimentos em inteligência artificial e computação em nuvem superam expectativas no trimestre.</p> </div> <div className="p-3 bg-slate-800 rounded-lg"> <h2 className="font-bold text-white text-sm mb-1">Dólar Estável e Boas Perspectivas de Exportação</h2> <p className="text-xs text-slate-400">Indicadores apontam solidez nos mercados emergentes e inflação sob controle.</p> </div> </div> </div> <div className="text-center pt-4"> <button
             onClick={handleUnlockPanic}
-            className="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-medium text-slate-200 transition"
-          >
-            Destravar e Voltar ao App
-          </button>
-        </div>
-
-        <PinModal
+            className="px-6 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg text-xs font-medium text-slate-200 transition" > Destravar e Voltar ao App
+          </button> </div> <PinModal
           isOpen={isPinModalOpen}
           onClose={() => setIsPinModalOpen(false)}
           currentPin={currentPin}
@@ -734,60 +695,30 @@ export const App: React.FC = () => {
             setIsPinModalOpen(false);
           }}
           isLockedScreen={true}
-        />
-      </div>
-    );
+        /> </div> );
   }
 
   return (
-    <div className="min-h-screen bg-[#110103] flex justify-center items-start sm:py-6">
-      {/* Contêiner Principal: No celular ocupa 100% da largura/altura sem travar rolagem; no PC centraliza com moldura */}
-      <div className="w-full sm:max-w-md min-h-screen bg-damasco text-[#F6EAD2] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#380710]">
-        
-        {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
+    <div className="min-h-screen bg-[#130308] flex justify-center items-start sm:py-6"> {/* Contêiner Principal: No celular ocupa 100% da largura/altura sem travar rolagem; no PC centraliza com moldura */}
+      <div className="w-full sm:max-w-md min-h-screen bg-damasco text-[#FDF1EC] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#3A0C18]"> {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
         {showInstallBanner && (
-          <div className="bg-gradient-to-r from-amber-600 to-yellow-500 text-black px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md sticky top-0">
-            <div className="flex items-center gap-1.5">
-              <Download className="w-4 h-4" />
-              <span>Instalar Kama & Desafios no Celular?</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
+          <div className="kama-gold-btn px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md sticky top-0"> <div className="flex items-center gap-1.5"> <Download className="w-4 h-4" /> <span>Instalar Kama & Desafios no Celular?</span> </div> <div className="flex items-center gap-2"> <button
                 onClick={handleInstallClick}
-                className="bg-black text-white px-2 py-0.5 rounded text-[10px] font-cinzel"
-              >
-                Instalar
-              </button>
-              <button
+                className="bg-black text-white px-2 py-0.5 rounded text-[10px] font-cinzel" > Instalar
+              </button> <button
                 onClick={() => setShowInstallBanner(false)}
-                className="text-black/70 font-bold"
-                aria-label="Fechar aviso de instalação"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        )}
+                className="text-black/70 font-bold" aria-label="Fechar aviso de instalação" > ✕
+              </button> </div> </div> )}
 
         {/* Dica de Instalação na Tela de Início para iPhone / iOS */}
         {!showInstallBanner && showIosBanner && (
-          <div className="bg-gradient-to-r from-amber-600 to-yellow-500 text-black px-3 py-1.5 pt-[max(6px,env(safe-area-inset-top))] flex items-center justify-between gap-2 text-[11px] font-bold z-50 shadow-md">
-            <div className="flex items-center gap-1.5 leading-tight">
-              <Download className="w-3.5 h-3.5 shrink-0" />
-              <span>No iPhone: toque em Compartilhar (↑) e &ldquo;Adicionar à Tela de Início&rdquo;</span>
-            </div>
-            <button
+          <div className="kama-gold-btn px-3 py-1.5 pt-[max(6px,env(safe-area-inset-top))] flex items-center justify-between gap-2 text-[11px] font-bold z-50 shadow-md"> <div className="flex items-center gap-1.5 leading-tight"> <Download className="w-3.5 h-3.5 shrink-0" /> <span>No iPhone: toque em Compartilhar (↑) e &ldquo;Adicionar à Tela de Início&rdquo;</span> </div> <button
               onClick={() => {
                 localStorage.setItem('kama_ios_install_dismissed', 'true');
                 setShowIosBanner(false);
               }}
-              className="text-black/80 font-bold px-1"
-              aria-label="Fechar dica para iPhone"
-            >
-              ✕
-            </button>
-          </div>
-        )}
+              className="text-black/80 font-bold px-1" aria-label="Fechar dica para iPhone" > ✕
+            </button> </div> )}
 
         {/* Header Fixo */}
         <Header
@@ -801,46 +732,8 @@ export const App: React.FC = () => {
           isVip={isVip}
           score={score}
           coringas={coringas}
-        />
-
-        {/* Conteúdo Principal com Rolagem 100% Livre */}
-        <main className="flex-1 p-3.5 pb-28">
-          {currentTab === 'jogar' && (
-            <section aria-label="Carta do dia" className="card-pergaminho p-4 mb-3.5 border border-[#D4AF37]/60 text-left space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-cinzel text-xs font-bold text-[#2E0B12]">💌 CARTA DO DIA</h2>
-                <span className="text-[11px] font-bold text-[#8A0E26]">
-                  🔥 {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
-                </span>
-              </div>
-              <p className="font-cinzel text-sm font-bold text-[#2E0B12]">{dailyIdea.title}</p>
-              <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">{dailyIdea.description}</p>
-              <p className="text-[11px] text-[#5C2B1D]/80">
-                Progresso do casal: {score} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
-              </p>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={handleDailyDone}
-                  disabled={isDailyDone}
-                  className="min-h-[48px] py-2.5 px-3 bg-[#8A0E26] hover:bg-[#A31230] disabled:opacity-60 text-[#FFDF78] rounded-xl text-xs font-cinzel font-bold transition shadow"
-                >
-                  {isDailyDone ? '✓ Feita hoje (+20)' : 'Fizemos hoje (+20 pts)'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleToggleFavIdea(dailyIdea.id)}
-                  aria-pressed={favIdeaIds.includes(dailyIdea.id)}
-                  className="min-h-[48px] py-2.5 px-3 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/60 rounded-xl text-xs font-cinzel font-bold transition"
-                >
-                  {favIdeaIds.includes(dailyIdea.id) ? '♥ Favoritada' : '♡ Favoritar carta'}
-                </button>
-              </div>
-              <p className="text-[11px] text-[#5C2B1D]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p>
-            </section>
-          )}
-
-          {currentTab === 'jogar' && (
+        /> {/* Conteúdo Principal com Rolagem 100% Livre */}
+        <main className="flex-1 p-3.5 pb-40"> {currentTab === 'jogar' && (
             <GameView
               challenges={allChallenges}
               participants={participants}
@@ -859,8 +752,7 @@ export const App: React.FC = () => {
               onOpenVipModal={() => setIsVipModalOpen(true)}
               customMaisProvavel={customMaisProvavel}
               customPrefere={customPrefere}
-            />
-          )}
+            /> )}
 
           {currentTab === 'posicoes' && (
             <PositionsView
@@ -876,8 +768,7 @@ export const App: React.FC = () => {
               onOpenVipModal={() => setIsVipModalOpen(true)}
               gameMode={gameMode}
               onGoToSetup={() => setCurrentTab('roda')}
-            />
-          )}
+            /> )}
 
           {currentTab === 'roda' && (
             <RodaSetup
@@ -891,8 +782,7 @@ export const App: React.FC = () => {
               onOpenVipModal={() => setIsVipModalOpen(true)}
               onResetAll={handleResetGame}
               onStartGame={() => setCurrentTab('jogar')}
-            />
-          )}
+            /> )}
 
           {currentTab === 'lugares' && (
             <LugaresIdeiasView
@@ -906,130 +796,62 @@ export const App: React.FC = () => {
               hideLgbt={hideLgbt}
               isVip={isVip}
               onOpenVipModal={() => setIsVipModalOpen(true)}
-            />
-          )}
+            /> )}
 
           {currentTab === 'clube' && (
-            <div className="space-y-4 pb-20 text-center">
-              <div className="card-pergaminho p-5 border border-[#D4AF37]/60 space-y-3">
-                <img
-                  src="/assets/logo-crest.jpg"
-                  alt="Clube do Casalzão"
-                  className="w-20 h-20 rounded-full mx-auto border-2 border-[#D4AF37] object-cover shadow-lg"
-                />
-                <h2 className="font-cinzel text-lg font-bold text-[#2E0B12]">
-                  ECOSSISTEMA CLUBE DO CASALZÃO
-                </h2>
-                <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
-                  Bem-vindo ao espaço oficial do Davi e Mari. Aqui você encontra novidades exclusivas, bastidores, nossa comunidade e atualizações do Kama & Desafios.
-                </p>
+            <section aria-label="Carta do dia" className="card-pergaminho p-5 mb-3.5 text-left space-y-2 relative overflow-hidden"> <div className="flex items-center justify-between gap-2"> <h2 className="font-cinzel text-xs font-bold tracking-[0.22em] text-[#B98A3E]">CARTA DO DIA</h2> <span className="text-[11px] font-bold text-[#6D1629]"> {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
+                </span> </div> <p className="font-serif text-xl font-semibold text-[#38101C] leading-snug">{dailyIdea.title}</p> <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{dailyIdea.description}</p> <p className="text-[11px] text-[#6D3542]/80"> Progresso do casal: {score} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
+              </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
+                  type="button" onClick={handleDailyDone}
+                  disabled={isDailyDone}
+                  className="min-h-[48px] py-2.5 px-3 bg-[#6D1629] hover:bg-[#9C2740] disabled:opacity-60 text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow" > {isDailyDone ? '✓ Feita hoje (+20)' : 'Fizemos hoje (+20 pts)'}
+                </button> <button
+                  type="button" onClick={() => handleToggleFavIdea(dailyIdea.id)}
+                  aria-pressed={favIdeaIds.includes(dailyIdea.id)}
+                  className="min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition" > {favIdeaIds.includes(dailyIdea.id) ? '♥ Favoritada' : '♡ Favoritar carta'}
+                </button> </div> <p className="text-[11px] text-[#6D3542]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p> </section> )}
 
-                <div className="space-y-2 pt-2">
-                  <a
-                    href="https://clubcasalzaum.vercel.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 bg-[#8A0E26] hover:bg-[#A31230] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" /> Acessar Landing Page Oficial
-                  </a>
-
-                  <a
-                    href="https://casalzaumofc.vercel.app/links"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full py-2.5 bg-gradient-to-r from-amber-600 to-yellow-500 text-black rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow"
-                  >
-                    <Heart className="w-3.5 h-3.5" /> Nossas Redes Sociais Oficiais
-                  </a>
-
-                  <div className="pt-4 flex items-center justify-center gap-4 text-[11px] text-[#5C2B1D]/80">
-                    <a href="/privacidade.html" className="hover:text-[#2E0B12] underline underline-offset-2">
-                      Privacidade & LGPD
-                    </a>
-                    <span>•</span>
-                    <a href="/termos.html" className="hover:text-[#2E0B12] underline underline-offset-2">
-                      Termos & 18+
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* VIP + privacidade: ponte Club/VIP e discrição */}
-              <div className="card-pergaminho p-4 border-2 border-[#D4AF37] space-y-2.5 text-left">
-                <h3 className="font-cinzel text-xs font-bold text-[#2E0B12]">
-                  {isVip ? '👑 VIP VITALÍCIO ATIVO NESTE APARELHO' : '👑 VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
-                </h3>
-                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
-                  {isVip
-                    ? 'Acesso completo liberado neste celular, sem mensalidade. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.'
-                    : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app.'}
-                </p>
-                {!isVip && (
+          {currentTab === 'clube' && (
+            <div className="space-y-4 text-center"> <div className="card-pergaminho p-5 border border-[#E9C987]/60 space-y-3"> <img
+                  src="/assets/logo-crest.jpg" alt="Clube do Casalzão" className="w-20 h-20 rounded-full mx-auto border-2 border-[#E9C987] object-cover shadow-lg" /> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> ECOSSISTEMA CLUBE DO CASALZÃO
+                </h2> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Bem-vindo ao espaço oficial do Davi e Mari. Aqui você encontra novidades exclusivas, bastidores, nossa comunidade e atualizações do Kama & Desafios.
+                </p> <div className="space-y-2 pt-2"> <a
+                    href="https://clubcasalzaum.vercel.app" target="_blank" rel="noopener noreferrer" className="w-full py-2.5 bg-[#6D1629] hover:bg-[#9C2740] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <ExternalLink className="w-3.5 h-3.5" /> Acessar Landing Page Oficial
+                  </a> <a
+                    href="https://casalzaumofc.vercel.app/links" target="_blank" rel="noopener noreferrer" className="w-full py-2.5 kama-gold-btn rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <Heart className="w-3.5 h-3.5" /> Nossas Redes Sociais Oficiais
+                  </a> <div className="pt-4 flex items-center justify-center gap-4 text-[11px] text-[#6D3542]/80"> <a href="/privacidade.html" className="hover:text-[#38101C] underline underline-offset-2"> Privacidade & LGPD
+                    </a> <span>•</span> <a href="/termos.html" className="hover:text-[#38101C] underline underline-offset-2"> Termos & 18+
+                    </a> </div> </div> </div> {/* VIP + privacidade: ponte Club/VIP e discrição */}
+              <div className="card-pergaminho p-4 border-2 border-[#E9C987] space-y-2.5 text-left"> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> {isVip ? ' VIP VITALÍCIO ATIVO NESTE APARELHO' : ' VIP VITALÍCIO — R$ 29,90 (PAGAMENTO ÚNICO)'}
+                </h3> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> {isVip
+                    ? 'Acesso completo liberado neste celular, sem mensalidade. Membro do Club Casalzaum tem a comunidade, encontros e novidades por lá.' : 'Grátis: jogos leves, carta do dia e favoritos. VIP: tudo liberado (modos +18, guia completo, lugares e cartas), sem mensalidade, liberado automaticamente pelo Mercado Pago ao voltar para o app.'}
+                </p> {!isVip && (
                   <button
-                    type="button"
-                    onClick={() => setIsVipModalOpen(true)}
-                    className="w-full min-h-[48px] py-3 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] rounded-xl text-xs font-cinzel font-bold transition shadow"
-                  >
-                    Quero o VIP Vitalício
-                  </button>
-                )}
-                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
-                  🔒 <strong>Privacidade:</strong> nomes, pontos, favoritos e cartas ficam só neste celular (nada disso vai para servidor). Pagamento é no Mercado Pago; métricas de visita são anônimas/agregadas.
-                </p>
-              </div>
-
-              {/* Backup Local (JSON) */}
-              <div className="card-pergaminho p-4 border border-[#D4AF37]/50 space-y-2.5 text-left">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#8A0E26] shrink-0" />
-                  <h3 className="font-cinzel text-xs font-bold text-[#2E0B12]">
-                    BACKUP DOS SEUS DADOS (JSON)
-                  </h3>
-                </div>
-                <p className="text-[11px] text-[#5C2B1D] font-serif leading-relaxed">
-                  Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador.
-                </p>
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleExportBackup}
-                    className="py-2 px-3 bg-[#8A0E26] hover:bg-[#A31230] text-[#FFDF78] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Exportar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => backupFileInputRef.current?.click()}
-                    className="py-2 px-3 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/60 rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition"
-                  >
-                    <Upload className="w-3.5 h-3.5" /> Importar
-                  </button>
-                </div>
-                <input
+                    type="button" onClick={() => setIsVipModalOpen(true)}
+                    className="w-full min-h-[48px] py-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow" > Quero o VIP Vitalício
+                  </button> )}
+                <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> <strong>Privacidade:</strong> nomes, pontos, favoritos e cartas ficam só neste celular (nada disso vai para servidor). Pagamento é no Mercado Pago; métricas de visita são anônimas/agregadas.
+                </p> </div> {/* Backup Local (JSON) */}
+              <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2.5 text-left"> <div className="flex items-center gap-2"> <ShieldCheck className="w-4 h-4 text-[#6D1629] shrink-0" /> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> BACKUP DOS SEUS DADOS (JSON)
+                  </h3> </div> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador.
+                </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
+                    type="button" onClick={handleExportBackup}
+                    className="py-2 px-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <Download className="w-3.5 h-3.5" /> Exportar
+                  </button> <button
+                    type="button" onClick={() => backupFileInputRef.current?.click()}
+                    className="py-2 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition" > <Upload className="w-3.5 h-3.5" /> Importar
+                  </button> </div> <input
                   ref={backupFileInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={handleImportBackup}
-                  className="hidden"
-                />
-              </div>
-            </div>
-          )}
-        </main>
-
-        {/* Navegação Inferior Fixa */}
-        <BottomNav currentTab={currentTab} onChangeTab={setCurrentTab} />
-
-        {/* Modais Globais */}
+                  type="file" accept="application/json,.json" onChange={handleImportBackup}
+                  className="hidden" /> </div> </div> )}
+        </main> {/* Navegação Inferior Fixa */}
+        <BottomNav currentTab={currentTab} onChangeTab={setCurrentTab} /> {/* Modais Globais */}
         <ClubeVipModal
           isOpen={isVipModalOpen}
           onClose={() => setIsVipModalOpen(false)}
           isVip={isVip}
           onActivateVip={handleActivateVip}
-        />
-
-        <PinModal
+        /> <PinModal
           isOpen={isPinModalOpen || (isPinLocked && Boolean(currentPin))}
           onClose={() => {
             if (!isPinLocked) setIsPinModalOpen(false);
@@ -1059,18 +881,14 @@ export const App: React.FC = () => {
             }
           }}
           isLockedScreen={isPinLocked && Boolean(currentPin)}
-        />
-
-        <ConquistasModal
+        /> <ConquistasModal
           isOpen={isConquistasModalOpen}
           onClose={() => setIsConquistasModalOpen(false)}
           score={score}
           donePositionsCount={donePositionIds.length}
           donePlacesCount={places.reduce((acc, cat) => acc + cat.items.filter((it) => it.done).length, 0)}
           roundNumber={roundNumber}
-        />
-
-        <CriarPersonalizadoModal
+        /> <CriarPersonalizadoModal
           isOpen={isCriarModalOpen}
           onClose={() => setIsCriarModalOpen(false)}
           onAddChallenge={handleAddCustomChallenge}
@@ -1086,47 +904,22 @@ export const App: React.FC = () => {
             customPrefere.length
           }
           onOpenVipModal={() => setIsVipModalOpen(true)}
-        />
-
-        {/* Modal de Confirmação: Nova Rodada */}
+        /> {/* Modal de Confirmação: Nova Rodada */}
         {isResetConfirmOpen && (
-          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#D4AF37] text-center space-y-4">
-              <h3 className="font-cinzel font-bold text-base text-[#2E0B12]">
-                INICIAR NOVA RODADA?
-              </h3>
-              <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed">
-                Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1.
-              </p>
-              <div className="grid grid-cols-2 gap-2 pt-1">
-                <button
+          <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4"> <h3 className="font-cinzel font-bold text-base text-[#38101C]"> INICIAR NOVA RODADA?
+              </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1.
+              </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
                   onClick={() => setIsResetConfirmOpen(false)}
-                  className="py-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#421913] font-cinzel font-bold text-xs rounded-xl transition"
-                >
-                  Cancelar
-                </button>
-                <button
+                  className="py-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] font-cinzel font-bold text-xs rounded-xl transition" > Cancelar
+                </button> <button
                   onClick={confirmResetGame}
-                  className="py-2 bg-[#8A0E26] hover:bg-[#A31230] text-white font-cinzel font-bold text-xs rounded-xl shadow transition"
-                >
-                  Confirmar
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+                  className="py-2 bg-[#6D1629] hover:bg-[#9C2740] text-white font-cinzel font-bold text-xs rounded-xl shadow transition" > Confirmar
+                </button> </div> </div> </div> )}
 
         {/* Toast Global no Tema do App */}
         {toastMessage && (
           <div
-            role="status"
-            aria-live="polite"
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] bg-[#1C0307]/95 border border-[#D4AF37] text-[#FFDF78] px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-sans text-center"
-          >
-            {toastMessage}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+            role="status" aria-live="polite" className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] bg-[#1D050B]/95 border border-[#E9C987] text-[#F3D9A0] px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-sans text-center" > {toastMessage}
+          </div> )}
+      </div> </div> );
 };

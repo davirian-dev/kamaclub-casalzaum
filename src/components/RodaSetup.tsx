@@ -62,9 +62,7 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
     if (!newName.trim()) return;
     const effectiveGender: GenderIdentity = hideLgbt
       ? newGender.includes('homem')
-        ? 'homem_cis'
-        : 'mulher_cis'
-      : newGender;
+        ? 'homem_cis' : 'mulher_cis' : newGender;
     const effectiveOrientation: SexualOrientation = hideLgbt ? 'hetero' : newOrientation;
 
     const newP: Participant = {
@@ -108,47 +106,18 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   };
 
   return (
-    <div className="space-y-5 pb-20">
-      {/* Bloco 1: Seleção do Clima da Roda */}
-      <div className="card-pergaminho p-4 border border-[#D4AF37]/50">
-        <div className="flex items-center gap-2 mb-2">
-          <Sparkles className="w-5 h-5 text-[#8A0E26]" />
-          <h2 className="font-cinzel font-bold text-base text-[#2E0B12]">
-            CLIMA & MODO DA PARTIDA
-          </h2>
-        </div>
-        <p className="text-xs text-[#5C2B1D] mb-3 font-sans">
-          Escolha o nível de intensidade. No modo amigos, posições íntimas são ocultadas para evitar constrangimentos.
-        </p>
-
-        <div className="grid grid-cols-3 gap-2">
-          <button
+    <div className="space-y-4"> {/* Bloco 1: Seleção do Clima da Roda */}
+      <div className="card-pergaminho p-4 border border-[#E9C987]/50"> <div className="flex items-center gap-2 mb-2"> <Sparkles className="w-5 h-5 text-[#6D1629]" /> <h2 className="font-cinzel font-bold text-base text-[#38101C]"> CLIMA & MODO DA PARTIDA
+          </h2> </div> <p className="text-xs text-[#6D3542] mb-3 font-sans"> Escolha o nível de intensidade. No modo amigos, posições íntimas são ocultadas para evitar constrangimentos.
+        </p> <div className="grid grid-cols-3 gap-2"> <button
             onClick={() => onChangeGameMode('amigos')}
             className={`p-2 rounded-xl text-center border transition-all ${
-              gameMode === 'amigos'
-                ? 'bg-[#8A0E26] text-white border-[#D4AF37] font-bold shadow-md'
-                : 'bg-[#F2E4CA] text-[#421913] border-[#D4AF37]/40 hover:bg-[#EBD6B5]'
-            }`}
-          >
-            <span className="block text-lg">🥂</span>
-            <span className="text-xs block font-cinzel">Amigos / Leve</span>
-            <span className="text-[10px] opacity-80">Zero explícito</span>
-          </button>
-
-          <button
+              gameMode === 'amigos' ? 'bg-[#6D1629] text-white border-[#E9C987] font-bold shadow-md' : 'bg-[#F2E4CA] text-[#38101C] border-[#E9C987]/40 hover:bg-[#EBD6B5]' }`}
+          >  <span className="text-xs block font-cinzel">Amigos / Leve</span> <span className="text-[10px] opacity-80">Zero explícito</span> </button> <button
             onClick={() => onChangeGameMode('esquenta')}
             className={`p-2 rounded-xl text-center border transition-all ${
-              gameMode === 'esquenta'
-                ? 'bg-[#8A0E26] text-white border-[#D4AF37] font-bold shadow-md'
-                : 'bg-[#F2E4CA] text-[#421913] border-[#D4AF37]/40 hover:bg-[#EBD6B5]'
-            }`}
-          >
-            <span className="block text-lg">💋</span>
-            <span className="text-xs block font-cinzel">Esquenta</span>
-            <span className="text-[10px] opacity-80">Beijos & toques</span>
-          </button>
-
-          <button
+              gameMode === 'esquenta' ? 'bg-[#6D1629] text-white border-[#E9C987] font-bold shadow-md' : 'bg-[#F2E4CA] text-[#38101C] border-[#E9C987]/40 hover:bg-[#EBD6B5]' }`}
+          >  <span className="text-xs block font-cinzel">Esquenta</span> <span className="text-[10px] opacity-80">Beijos & toques</span> </button> <button
             onClick={() => {
               if (!isVip) {
                 onOpenVipModal();
@@ -158,260 +127,100 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
             }}
             className={`p-2 rounded-xl text-center border transition-all relative ${
               gameMode === 'kama' && isVip
-                ? 'bg-[#8A0E26] text-white border-[#D4AF37] font-bold shadow-md'
-                : 'bg-[#F2E4CA] text-[#421913] border-[#D4AF37]/40 hover:bg-[#EBD6B5]'
-            }`}
-          >
-            {!isVip && (
-              <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 bg-[#8A0E26] text-[#FFDF78] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full">
-                <Lock className="w-2.5 h-2.5" /> VIP
-              </span>
-            )}
-            <span className="block text-lg">🔥</span>
-            <span className="text-xs block font-cinzel">Kama +18</span>
-            <span className="text-[10px] opacity-80">Sem tabus</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Bloco 2: Filtro Sem Preconceito / Discrição Tradicional */}
-      <div className="card-pergaminho p-3.5 border border-[#D4AF37]/40 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[#8A0E26]" />
-          <div>
-            <h3 className="font-cinzel text-xs font-bold text-[#2E0B12]">
-              Modo Tradicional (Homem & Mulher)
-            </h3>
-            <p className="text-[11px] text-[#5C2B1D]">
-              Ocultar posições e opções LGBTQIA+ / ménage do app
-            </p>
-          </div>
-        </div>
-        <button
+                ? 'bg-[#6D1629] text-white border-[#E9C987] font-bold shadow-md' : 'bg-[#F2E4CA] text-[#38101C] border-[#E9C987]/40 hover:bg-[#EBD6B5]' }`}
+          > {!isVip && (
+              <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 bg-[#6D1629] text-[#F3D9A0] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full"> <Lock className="w-2.5 h-2.5" /> VIP
+              </span> )}
+             <span className="text-xs block font-cinzel">Kama +18</span> <span className="text-[10px] opacity-80">Sem tabus</span> </button> </div> </div> {/* Bloco 2: Filtro Sem Preconceito / Discrição Tradicional */}
+      <div className="card-pergaminho p-3.5 border border-[#E9C987]/40 flex items-center justify-between"> <div className="flex items-center gap-2"> <ShieldCheck className="w-5 h-5 text-[#6D1629]" /> <div> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> Modo Tradicional (Homem & Mulher)
+            </h3> <p className="text-[11px] text-[#6D3542]"> Ocultar posições e opções LGBTQIA+ / ménage do app
+            </p> </div> </div> <button
           onClick={() => onToggleHideLgbt(!hideLgbt)}
           className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
             hideLgbt
-              ? 'bg-[#8A0E26] text-white shadow-sm'
-              : 'bg-[#DCD0B7] text-[#5C2B1D]'
-          }`}
-        >
-          {hideLgbt ? 'ATIVADO' : 'DESLIGADO'}
-        </button>
-      </div>
-
-      {/* Bloco 3: Cadastro de Participantes */}
-      <div className="card-pergaminho p-4 border border-[#D4AF37]/50 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <HeartHandshake className="w-5 h-5 text-[#8A0E26]" />
-            <h2 className="font-cinzel font-bold text-sm text-[#2E0B12]">
-              PARTICIPANTES DA RODA ({participants.length})
-            </h2>
-          </div>
-          {participants.length > 0 && onResetAll && (
+              ? 'bg-[#6D1629] text-white shadow-sm' : 'bg-[#DCD0B7] text-[#6D3542]' }`}
+        > {hideLgbt ? 'ATIVADO' : 'DESLIGADO'}
+        </button> </div> {/* Bloco 3: Cadastro de Participantes */}
+      <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-3"> <div className="flex items-center justify-between"> <div className="flex items-center gap-2"> <HeartHandshake className="w-5 h-5 text-[#6D1629]" /> <h2 className="font-cinzel font-bold text-sm text-[#38101C]"> PARTICIPANTES DA RODA ({participants.length})
+            </h2> </div> {participants.length > 0 && onResetAll && (
             <button
               onClick={onResetAll}
-              className="flex items-center gap-1 text-[10px] text-red-700 hover:text-red-900 border border-red-300 bg-red-50/70 px-2 py-0.5 rounded-lg transition"
-              title="Limpar todos os jogadores"
-            >
-              <RotateCcw className="w-3 h-3" />
-              Limpar Roda
-            </button>
-          )}
-        </div>
-
-        {/* Início Rápido (1 clique) */}
-        <div className="bg-[#FAF3E3] p-2.5 rounded-xl border border-[#D4AF37]/40 space-y-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-cinzel font-bold text-[#381A12]">
-            <Zap className="w-3.5 h-3.5 text-[#8A0E26]" />
-            <span>INÍCIO RÁPIDO (1 CLIQUE)</span>
-          </div>
-          <div className={`grid ${hideLgbt ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}>
-            <button
-              type="button"
-              onClick={() => handleApplyPreset('casal_tradicional')}
-              className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
-            >
-              💑 Casal Ele &amp; Ela
-            </button>
-            {!hideLgbt && (
+              className="flex items-center gap-1 text-[10px] text-red-700 hover:text-red-900 border border-red-300 bg-red-50/70 px-2 py-0.5 rounded-lg transition" title="Limpar todos os jogadores" > <RotateCcw className="w-3 h-3" /> Limpar Roda
+            </button> )}
+        </div> {/* Início Rápido (1 clique) */}
+        <div className="bg-[#FAF3E3] p-2.5 rounded-xl border border-[#E9C987]/40 space-y-2"> <div className="flex items-center gap-1.5 text-[11px] font-cinzel font-bold text-[#38101C]"> <Zap className="w-3.5 h-3.5 text-[#6D1629]" /> <span>INÍCIO RÁPIDO (1 CLIQUE)</span> </div> <div className={`grid ${hideLgbt ? 'grid-cols-2' : 'grid-cols-3'} gap-1.5`}> <button
+              type="button" onClick={() => handleApplyPreset('casal_tradicional')}
+              className="py-1.5 px-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/50 rounded-lg text-[11px] font-semibold transition" > Casal Ele &amp; Ela
+            </button> {!hideLgbt && (
               <button
-                type="button"
-                onClick={() => handleApplyPreset('casal_livre')}
-                className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
-              >
-                🌈 Casal Livre
-              </button>
-            )}
+                type="button" onClick={() => handleApplyPreset('casal_livre')}
+                className="py-1.5 px-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/50 rounded-lg text-[11px] font-semibold transition" > Casal Livre
+              </button> )}
             <button
-              type="button"
-              onClick={() => handleApplyPreset('grupo_4')}
-              className="py-1.5 px-2 bg-[#EEDBB7] hover:bg-[#E2CA9E] text-[#2E0B12] border border-[#D4AF37]/50 rounded-lg text-[11px] font-semibold transition"
-            >
-              🎉 Grupo (4)
-            </button>
-          </div>
-        </div>
-
-        {/* Lista de Cadastrados */}
+              type="button" onClick={() => handleApplyPreset('grupo_4')}
+              className="py-1.5 px-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/50 rounded-lg text-[11px] font-semibold transition" > Grupo (4)
+            </button> </div> </div> {/* Lista de Cadastrados */}
         {participants.length === 0 ? (
-          <div className="p-4 border border-dashed border-[#D4AF37]/50 rounded-xl bg-[#FAF3E3] text-center text-xs text-[#5C2B1D]">
-            Nenhum jogador configurado ainda. Adicione os nomes abaixo para começar a jogar!
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {participants.map((p, idx) => (
+          <div className="p-4 border border-dashed border-[#E9C987]/50 rounded-xl bg-[#FAF3E3] text-center text-xs text-[#6D3542]"> Nenhum jogador configurado ainda. Adicione os nomes abaixo para começar a jogar!
+          </div> ) : (
+          <div className="space-y-2"> {participants.map((p, idx) => (
               <div
                 key={p.id}
-                className="bg-[#F7EFE0] p-2.5 rounded-xl border border-[#D4AF37]/40 flex items-center justify-between"
-              >
-                <div>
-                  <span className="font-cinzel font-bold text-sm text-[#2E0B12]">
-                    {idx + 1}. {p.name}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5 mt-1 text-[10px]">
-                    <span className="bg-[#EEDBB7] px-2 py-0.5 rounded-full text-[#421913] font-semibold border border-[#D4AF37]/30">
-                      {GENDER_LABELS[p.gender] || p.gender.replace('_', ' ')}
-                    </span>
-                    <span className="bg-[#EEDBB7] px-2 py-0.5 rounded-full text-[#421913] font-semibold border border-[#D4AF37]/30">
-                      {ORIENTATION_LABELS[p.orientation] || p.orientation}
-                    </span>
-                    {gameMode !== 'amigos' && (
-                      <span className="bg-[#8A0E26] text-white px-2 py-0.5 rounded-full font-semibold">
-                        Papel: {ROLE_LABELS[p.role] || p.role}
-                      </span>
-                    )}
-                    <span className={`px-2 py-0.5 rounded-full font-semibold ${p.interactsWithAll ? 'bg-emerald-700 text-white' : 'bg-amber-800 text-white'}`}>
-                      {p.interactsWithAll ? 'Interage c/ todos' : 'Orientação estrita'}
-                    </span>
-                  </div>
-                </div>
-                <button
+                className="bg-[#F7EFE0] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between" > <div> <span className="font-cinzel font-bold text-sm text-[#38101C]"> {idx + 1}. {p.name}
+                  </span> <div className="flex flex-wrap gap-1.5 mt-1 text-[10px]"> <span className="bg-[#EEDCAE] px-2 py-0.5 rounded-full text-[#38101C] font-semibold border border-[#E9C987]/30"> {GENDER_LABELS[p.gender] || p.gender.replace('_', ' ')}
+                    </span> <span className="bg-[#EEDCAE] px-2 py-0.5 rounded-full text-[#38101C] font-semibold border border-[#E9C987]/30"> {ORIENTATION_LABELS[p.orientation] || p.orientation}
+                    </span> {gameMode !== 'amigos' && (
+                      <span className="bg-[#6D1629] text-white px-2 py-0.5 rounded-full font-semibold"> Papel: {ROLE_LABELS[p.role] || p.role}
+                      </span> )}
+                    <span className={`px-2 py-0.5 rounded-full font-semibold ${p.interactsWithAll ? 'bg-emerald-700 text-white' : 'bg-amber-800 text-white'}`}> {p.interactsWithAll ? 'Interage c/ todos' : 'Orientação estrita'}
+                    </span> </div> </div> <button
                   onClick={() => handleRemove(p.id)}
-                  className="p-1.5 text-red-700 hover:bg-red-100 rounded-lg transition"
-                  title="Remover participante"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+                  className="p-1.5 text-red-700 hover:bg-red-100 rounded-lg transition" title="Remover participante" > <Trash2 className="w-4 h-4" /> </button> </div> ))}
+          </div> )}
 
         {/* Formulário para Adicionar */}
-        <div className="bg-[#EFE2C8] p-3 rounded-xl border border-[#D4AF37]/40 space-y-2.5 mt-3">
-          <h3 className="font-cinzel text-xs font-bold text-[#381A12] flex items-center gap-1">
-            <UserPlus className="w-3.5 h-3.5" /> Adicionar Novo Participante
-          </h3>
-
-          <input
-            type="text"
-            value={newName}
+        <div className="bg-[#EFE2C8] p-3 rounded-xl border border-[#E9C987]/40 space-y-2.5 mt-3"> <h3 className="font-cinzel text-xs font-bold text-[#38101C] flex items-center gap-1"> <UserPlus className="w-3.5 h-3.5" /> Adicionar Novo Participante
+          </h3> <input
+            type="text" value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            placeholder="Nome ou apelido (ex: Mari, Davi, Bruno)"
-            className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg px-3 py-1.5 text-xs text-[#2E0B12] placeholder-[#8F725A] focus:outline-none focus:ring-1 focus:ring-[#8A0E26]"
-          />
-
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <div>
-              <label className="block text-[10px] font-bold text-[#5C2B1D] mb-0.5">Identidade:</label>
-              <select
+            placeholder="Nome ou apelido (ex: Mari, Davi, Bruno)" className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg px-3 py-1.5 text-xs text-[#38101C] placeholder-[#8F725A] focus:outline-none focus:ring-1 focus:ring-[#6D1629]" /> <div className="grid grid-cols-2 gap-2 text-xs"> <div> <label className="block text-[10px] font-bold text-[#6D3542] mb-0.5">Identidade:</label> <select
                 value={hideLgbt ? (newGender.includes('homem') ? 'homem_cis' : 'mulher_cis') : newGender}
                 onChange={(e) => setNewGender(e.target.value as GenderIdentity)}
-                className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg p-1 text-[11px] text-[#2E0B12]"
-              >
-                <option value="homem_cis">Homem Cis</option>
-                <option value="mulher_cis">Mulher Cis</option>
-                {!hideLgbt && (
-                  <>
-                    <option value="homem_trans">Homem Trans</option>
-                    <option value="mulher_trans">Mulher Trans</option>
-                    <option value="nao_binario">Não-binário</option>
-                    <option value="outro">Outro</option>
-                  </>
-                )}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-[10px] font-bold text-[#5C2B1D] mb-0.5">Orientação:</label>
-              <select
+                className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-1 text-[11px] text-[#38101C]" > <option value="homem_cis">Homem Cis</option> <option value="mulher_cis">Mulher Cis</option> {!hideLgbt && (
+                  <> <option value="homem_trans">Homem Trans</option> <option value="mulher_trans">Mulher Trans</option> <option value="nao_binario">Não-binário</option> <option value="outro">Outro</option> </> )}
+              </select> </div> <div> <label className="block text-[10px] font-bold text-[#6D3542] mb-0.5">Orientação:</label> <select
                 value={hideLgbt ? 'hetero' : newOrientation}
                 onChange={(e) => setNewOrientation(e.target.value as SexualOrientation)}
                 disabled={hideLgbt}
-                className="w-full bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-lg p-1 text-[11px] text-[#2E0B12] disabled:opacity-75"
-              >
-                <option value="hetero">Hétero</option>
-                {!hideLgbt && (
-                  <>
-                    <option value="bi_pan">Bi / Pan</option>
-                    <option value="gay">Gay</option>
-                    <option value="lesbica">Lésbica</option>
-                    <option value="flexivel">Flexível / Sem Rótulo</option>
-                  </>
-                )}
-              </select>
-            </div>
-          </div>
-
-          {gameMode !== 'amigos' && (
-            <div>
-              <label className="block text-[10px] font-bold text-[#5C2B1D] mb-0.5">Papel Íntimo:</label>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['ativo', 'passivo', 'versatil'] as IntimateRole[]).map((r) => (
+                className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-1 text-[11px] text-[#38101C] disabled:opacity-75" > <option value="hetero">Hétero</option> {!hideLgbt && (
+                  <> <option value="bi_pan">Bi / Pan</option> <option value="gay">Gay</option> <option value="lesbica">Lésbica</option> <option value="flexivel">Flexível / Sem Rótulo</option> </> )}
+              </select> </div> </div> {gameMode !== 'amigos' && (
+            <div> <label className="block text-[10px] font-bold text-[#6D3542] mb-0.5">Papel Íntimo:</label> <div className="grid grid-cols-3 gap-1.5"> {(['ativo', 'passivo', 'versatil'] as IntimateRole[]).map((r) => (
                   <button
                     key={r}
-                    type="button"
-                    onClick={() => setNewRole(r)}
+                    type="button" onClick={() => setNewRole(r)}
                     className={`py-1 rounded text-[11px] capitalize border transition ${
                       newRole === r
-                        ? 'bg-[#8A0E26] text-white border-[#D4AF37] font-bold'
-                        : 'bg-[#FCF8EE] text-[#421913] border-[#D4AF37]/40'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+                        ? 'bg-[#6D1629] text-white border-[#E9C987] font-bold' : 'bg-[#FFFAF0] text-[#38101C] border-[#E9C987]/40' }`}
+                  > {r}
+                  </button> ))}
+              </div> </div> )}
 
           {!hideLgbt && (
-            <div className="flex items-center gap-2 pt-1">
-              <input
-                type="checkbox"
-                id="interactsAll"
-                checked={newInteractsWithAll}
+            <div className="flex items-center gap-2 pt-1"> <input
+                type="checkbox" id="interactsAll" checked={newInteractsWithAll}
                 onChange={(e) => setNewInteractsWithAll(e.target.checked)}
-                className="accent-[#8A0E26] w-4 h-4 rounded cursor-pointer"
-              />
-              <label htmlFor="interactsAll" className="text-[11px] text-[#421913] cursor-pointer">
-                Interage livremente com qualquer gênero na roda
-              </label>
-            </div>
-          )}
+                className="accent-[#6D1629] w-4 h-4 rounded cursor-pointer" /> <label htmlFor="interactsAll" className="text-[11px] text-[#38101C] cursor-pointer"> Interage livremente com qualquer gênero na roda
+              </label> </div> )}
 
           <button
             onClick={handleAddParticipant}
-            className="w-full py-2 bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-white font-cinzel font-bold text-xs rounded-lg shadow-md hover:brightness-110 transition mt-1"
-          >
-            + Adicionar à Roda
-          </button>
-        </div>
-
-        {/* Botão de Iniciar Jogo (visível quando há pelo menos 2 participantes) */}
+            className="w-full py-2 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-lg shadow-md hover:brightness-110 transition mt-1" > + Adicionar à Roda
+          </button> </div> {/* Botão de Iniciar Jogo (visível quando há pelo menos 2 participantes) */}
         {participants.length >= 2 && onStartGame && (
-          <div className="pt-2">
-            <button
+          <div className="pt-2"> <button
               onClick={onStartGame}
-              className="w-full py-3 bg-gradient-to-r from-[#D4AF37] via-[#FFDF78] to-[#AA8010] hover:brightness-110 active:scale-[0.98] text-[#1F0307] font-cinzel font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#FFDF78]/60"
-            >
-              <Play className="w-4 h-4 fill-[#1F0307]" />
-              INICIAR JOGO COM ESSES JOGADORES ({participants.length})
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+              className="w-full py-3 bg-gradient-to-r from-[#E9C987] via-[#F3D9A0] to-[#B98A3E] hover:brightness-110 active:scale-[0.98] text-[#1D050B] font-cinzel font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#F3D9A0]/60" > <Play className="w-4 h-4 fill-[#1D050B]" /> INICIAR JOGO COM ESSES JOGADORES ({participants.length})
+            </button> </div> )}
+      </div> </div> );
 };

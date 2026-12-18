@@ -41,6 +41,6 @@ html, body {
   height: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(212, 175, 55, 0.4);
+  background: rgba(233, 201, 135, 0.4);
   border-radius: 4px;
 }

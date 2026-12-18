@@ -4,8 +4,8 @@
   "description": "Guia de Posições, Desafios Íntimos, Garrafa e Jogos de Esquenta - Clube do Casalzão",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#170b26",
-  "theme_color": "#170b26",
+  "background_color": "#1D050B",
+  "theme_color": "#1D050B",
   "orientation": "portrait",
   "icons": [
     {

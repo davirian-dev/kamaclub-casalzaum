@@ -1,5 +1,5 @@
-import React from 'react';
-import { Volume2, VolumeX, Shield, AlertTriangle, Crown, Trophy, PlusCircle } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX, Shield, AlertTriangle, Crown, Trophy, PlusCircle, MoreHorizontal } from 'lucide-react';
 
 interface HeaderProps {
   isPlayingAudio: boolean;
@@ -14,6 +14,11 @@ interface HeaderProps {
   coringas: number;
 }
 
+/**
+ * Header limpo da prévia vinho + dourado aprovada (18/12/2026):
+ * monograma K + nome inteiro sem corte + pontos + VIP.
+ * Música / criar / modo discreto / PIN ficam no menu "mais" (funções intactas).
+ */
 export const Header: React.FC<HeaderProps> = ({
   isPlayingAudio,
   onToggleAudio,
@@ -24,99 +29,122 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCriarModal,
   isVip,
   score,
-  coringas
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [menuOpen]);
+
+  const run = (fn?: () => void) => () => { setMenuOpen(false); fn?.(); };
+
   return (
-    <header className="sticky top-0 z-40 bg-[#180206]/95 backdrop-blur-md border-b border-[#D4AF37]/35 px-3 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center justify-between text-[#F6EAD2] shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
-      {/* Esquerda: Logo Oficial e Nome */}
-      <div className="flex items-center gap-2.5 min-w-0">
-        <img
-          src="/assets/logo-crest.jpg"
-          alt="Clube do Casalzão"
-          className="w-9 h-9 rounded-full border border-[#D4AF37]/80 object-cover shadow-md shadow-[#D4AF37]/20 shrink-0"
-        />
+    <header className="sticky top-0 z-40 bg-[#1D050B]/88 backdrop-blur-xl border-b border-[#E9C987]/25 px-3.5 pb-2.5 pt-[max(10px,env(safe-area-inset-top))] flex items-center gap-2 text-[#FDF1EC] shadow-[0_10px_30px_rgba(0,0,0,0.45)]">
+      {/* Monograma + nome inteiro (sem corte, sem pílula encostando) */}
+      <div className="flex items-center gap-2 min-[400px]:gap-2.5 flex-1 min-w-0">
+        <span
+          aria-hidden="true"
+          className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 shrink-0 rounded-[11px] grid place-items-center font-serif text-[21px] leading-none text-[#E9C987] bg-gradient-to-br from-[#6D1629] to-[#3A0C18] border border-[#E9C987]/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_22px_-10px_rgba(0,0,0,0.8)]"
+        >
+          K
+        </span>
         <div className="min-w-0">
-          <h1 className="font-cinzel text-sm sm:text-base font-bold tracking-wider gold-gradient-text leading-tight truncate">
-            KAMA & DESAFIOS
+          <h1 className="font-serif text-[clamp(13px,3.9vw,17px)] sm:text-lg font-semibold leading-tight whitespace-nowrap">
+            Kama &amp; Desafios
           </h1>
-          <p className="text-[10px] text-[#D4AF37]/85 font-sans tracking-widest truncate">
+          <p className="text-[9px] text-[#E6C2B8]/90 font-sans font-bold tracking-[0.16em] min-[400px]:tracking-[0.22em] whitespace-nowrap">
             CLUBE DO CASALZÃO
           </p>
         </div>
       </div>
 
-      {/* Direita: Ações Rápidas (Conquistas, Criar, Áudio, Pânico, PIN, VIP) */}
-      <div className="flex items-center gap-1 shrink-0">
-        {/* Conquistas & Pontos (Clicável) */}
+      {/* Direita: pontos, som, VIP e menu — alvos grandes, sem lotar */}
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={onOpenConquistasModal}
-          className="flex items-center gap-1 bg-[#240307] hover:bg-[#38050B] border border-[#D4AF37]/40 px-2 h-7 rounded-xl text-[11px] leading-tight font-sans transition"
+          className="kama-glass flex items-center gap-1.5 h-10 px-2.5 min-[400px]:px-3 rounded-full text-sm font-sans"
           title="Ver Conquistas & Barra de Evolução da Noite"
           aria-label="Ver conquistas e pontuação"
         >
-          <Trophy className="w-3 h-3 text-amber-400" />
-          <span className="text-[#FFDF78] font-bold">{score}</span>
-          <span className="text-[9px] text-[#D4AF37]/85 font-semibold hidden sm:inline">pts</span>
+          <Trophy className="w-4 h-4 text-[#E9C987] hidden min-[380px]:block" />
+          <span className="text-[#F3D9A0] font-extrabold tabular-nums">{score}</span>
         </button>
 
-        {/* Botão Criar Desafio / Posição */}
-        <button
-          onClick={onOpenCriarModal}
-          className="w-7 h-7 flex items-center justify-center rounded-full bg-[#2A050B] border border-[#D4AF37]/40 text-[#FFDF78] hover:bg-[#3D0811] transition"
-          title="Criar Desafio ou Posição Personalizada"
-          aria-label="Criar desafio ou posição personalizada"
-        >
-          <PlusCircle className="w-3.5 h-3.5" />
-        </button>
 
-        {/* Botão de Áudio Sexy */}
-        <button
-          onClick={onToggleAudio}
-          className={`h-7 rounded-full border transition-all flex items-center justify-center gap-1 text-xs px-1.5 ${
-            isPlayingAudio
-              ? 'bg-[#8A0E26] border-[#FFDF78] text-[#FFDF78] shadow-sm shadow-[#D4AF37]/40 animate-pulse'
-              : 'bg-[#2A050B] border-[#D4AF37]/40 text-[#F6EAD2]/85 hover:bg-[#3D0811]'
-          }`}
-          title={isPlayingAudio ? 'Silenciar música sexy' : 'Tocar música sexy lounge'}
-          aria-label={isPlayingAudio ? 'Silenciar música' : 'Tocar música ambiente'}
-        >
-          {isPlayingAudio ? <Volume2 className="w-3.5 h-3.5 text-[#FFDF78]" /> : <VolumeX className="w-3.5 h-3.5" />}
-          <span className="text-[10px] hidden sm:inline">Música</span>
-        </button>
-
-        {/* Botão Modo Pânico / Discreto */}
-        <button
-          onClick={onPanicMode}
-          className="w-7 h-7 flex items-center justify-center rounded-full bg-[#2A050B] border border-[#D4AF37]/30 text-[#F6EAD2]/75 hover:text-amber-400 hover:border-amber-400 transition"
-          title="Modo Discreto / Pânico (Ocultar tela)"
-          aria-label="Ativar modo discreto"
-        >
-          <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-        </button>
-
-        {/* Botão Bloqueio PIN */}
-        <button
-          onClick={onOpenPinModal}
-          className="w-7 h-7 flex items-center justify-center rounded-full bg-[#2A050B] border border-[#D4AF37]/30 text-[#F6EAD2]/75 hover:text-[#D4AF37] hover:border-[#D4AF37] transition"
-          title="Bloquear com PIN"
-          aria-label="Configurar ou bloquear com PIN"
-        >
-          <Shield className="w-3.5 h-3.5" />
-        </button>
-
-        {/* Botão VIP / Mercado Pago */}
         <button
           onClick={onOpenVipModal}
-          className={`px-2 h-7 rounded-full text-[10px] font-bold flex items-center gap-1 transition shadow-md ${
+          className={`h-10 px-3 min-[400px]:px-3.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
             isVip
-              ? 'bg-gradient-to-r from-amber-600 to-yellow-500 text-black border border-yellow-200'
-              : 'bg-gradient-to-r from-[#8A0E26] to-[#B5173B] text-white border border-[#D4AF37]/60 hover:brightness-110'
+              ? 'kama-gold-btn'
+              : 'bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white border border-[#E9C987]/55 hover:brightness-110'
           }`}
           aria-label="Abrir Clube VIP"
         >
-          <Crown className="w-3 h-3 text-yellow-300" />
-          <span className="inline">VIP</span>
+          <Crown className="w-4 h-4 hidden min-[380px]:block" />
+          <span>VIP</span>
         </button>
+
+        <div className="relative" ref={menuRef}>
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            className="kama-glass w-10 h-10 rounded-full flex items-center justify-center text-[#FDF1EC]/90"
+            aria-label="Mais opções: música, criar, modo discreto e PIN"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+          >
+            <MoreHorizontal className="w-5 h-5" />
+          </button>
+          {menuOpen && (
+            <div
+              role="menu"
+              className="kama-glass absolute right-0 top-[calc(100%+8px)] w-56 rounded-3xl p-1.5 bg-[#2C0812]/95 z-50"
+            >
+              <button
+                role="menuitem"
+                onClick={run(onToggleAudio)}
+                aria-pressed={isPlayingAudio}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                {isPlayingAudio
+                  ? <Volume2 className="w-5 h-5 text-[#E9C987]" />
+                  : <VolumeX className="w-5 h-5 text-[#E9C987]" />}
+                {isPlayingAudio ? 'Silenciar música' : 'Tocar música ambiente'}
+              </button>
+              <button
+                role="menuitem"
+                onClick={run(onOpenCriarModal)}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                <PlusCircle className="w-5 h-5 text-[#E9C987]" /> Criar desafio ou posição
+              </button>
+              <button
+                role="menuitem"
+                onClick={run(onPanicMode)}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                <AlertTriangle className="w-5 h-5 text-[#E9C987]" /> Modo discreto
+              </button>
+              <button
+                role="menuitem"
+                onClick={run(onOpenPinModal)}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                <Shield className="w-5 h-5 text-[#E9C987]" /> Bloquear com PIN
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

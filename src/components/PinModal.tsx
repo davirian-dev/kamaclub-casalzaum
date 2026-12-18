@@ -84,124 +84,67 @@ export const PinModal: React.FC<PinModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-      <div className="card-pergaminho p-5 border-2 border-[#D4AF37] max-w-xs w-full space-y-4 text-center">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[#8A0E26] flex items-center justify-center text-white shadow-md">
-          <KeyRound className="w-6 h-6 text-[#FFDF78]" />
-        </div>
-
-        <h3 className="font-cinzel text-base font-bold text-[#2E0B12]">
-          {isConfiguring
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-xs w-full space-y-4 text-center"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] flex items-center justify-center text-white shadow-md"> <KeyRound className="w-6 h-6 text-[#F3D9A0]" /> </div> <h3 className="font-cinzel text-base font-bold text-[#38101C]"> {isConfiguring
             ? currentPin
-              ? 'ALTERAR PIN DE SEGURANÇA'
-              : 'CONFIGURAR PIN DISCRETO'
-            : isLockedScreen
-              ? 'DIGITE SEU PIN DE ACESSO'
-              : 'SEGURANÇA POR PIN'}
-        </h3>
-
-        {statusMsg && (
+              ? 'ALTERAR PIN DE SEGURANÇA' : 'CONFIGURAR PIN DISCRETO' : isLockedScreen
+              ? 'DIGITE SEU PIN DE ACESSO' : 'SEGURANÇA POR PIN'}
+        </h3> {statusMsg && (
           <p
             className={`text-[11px] font-bold font-sans ${
-              statusMsg.isSuccess ? 'text-emerald-700' : 'text-red-700'
-            }`}
-          >
-            {statusMsg.text}
-          </p>
-        )}
+              statusMsg.isSuccess ? 'text-emerald-700' : 'text-red-700' }`}
+          > {statusMsg.text}
+          </p> )}
 
         {isConfiguring ? (
-          <div className="space-y-2">
-            {currentPin && (
+          <div className="space-y-2"> {currentPin && (
               <input
-                type="password"
-                inputMode="numeric"
-                maxLength={6}
+                type="password" inputMode="numeric" maxLength={6}
                 value={currentPinCheck}
                 onChange={(e) => setCurrentPinCheck(sanitizePin(e.target.value))}
-                placeholder="PIN atual"
-                className="w-full text-center tracking-widest text-base py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
-              />
-            )}
+                placeholder="PIN atual" className="w-full text-center tracking-widest text-base py-2 bg-[#FFFAF0] border border-[#E9C987]/60 rounded-xl text-[#38101C] focus:outline-none" /> )}
             <input
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
+              type="password" inputMode="numeric" maxLength={6}
               value={newPin}
               onChange={(e) => setNewPin(sanitizePin(e.target.value))}
               onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-              placeholder="Novo PIN (4 a 6 números)"
-              className="w-full text-center tracking-widest text-lg py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
-            />
-            <button
+              placeholder="Novo PIN (4 a 6 números)" className="w-full text-center tracking-widest text-lg py-2 bg-[#FFFAF0] border border-[#E9C987]/60 rounded-xl text-[#38101C] focus:outline-none" /> <button
               onClick={handleSave}
-              className="w-full py-2 bg-[#8A0E26] text-white font-cinzel font-bold text-xs rounded-xl hover:bg-[#A31230] transition"
-            >
-              Salvar PIN de Segurança
-            </button>
-            {currentPin && (
+              className="w-full py-2 bg-[#6D1629] text-white font-cinzel font-bold text-xs rounded-xl hover:bg-[#9C2740] transition" > Salvar PIN de Segurança
+            </button> {currentPin && (
               <button
                 onClick={handleRemovePin}
-                className="text-[10px] text-red-800 hover:text-red-950 underline block mx-auto pt-1"
-              >
-                Desativar proteção por PIN
-              </button>
-            )}
-          </div>
-        ) : isLockedScreen ? (
-          <div className="space-y-2">
-            <input
-              type="password"
-              inputMode="numeric"
-              maxLength={6}
+                className="text-[10px] text-red-800 hover:text-red-950 underline block mx-auto pt-1" > Desativar proteção por PIN
+              </button> )}
+          </div> ) : isLockedScreen ? (
+          <div className="space-y-2"> <input
+              type="password" inputMode="numeric" maxLength={6}
               value={enteredPin}
               onChange={(e) => setEnteredPin(sanitizePin(e.target.value))}
               onKeyDown={(e) => e.key === 'Enter' && handleVerify()}
-              placeholder="••••"
-              className="w-full text-center tracking-widest text-xl py-2 bg-[#FCF8EE] border border-[#D4AF37]/60 rounded-xl text-[#2E0B12] focus:outline-none"
-            />
-            <button
+              placeholder="••••" className="w-full text-center tracking-widest text-xl py-2 bg-[#FFFAF0] border border-[#E9C987]/60 rounded-xl text-[#38101C] focus:outline-none" /> <button
               onClick={handleVerify}
-              className="w-full py-2 bg-[#8A0E26] text-white font-cinzel font-bold text-xs rounded-xl hover:bg-[#A31230] transition"
-            >
-              Destravar Aplicativo
-            </button>
-          </div>
-        ) : (
-          <div className="space-y-2.5">
-            {onLockNow && (
+              className="w-full py-2 bg-[#6D1629] text-white font-cinzel font-bold text-xs rounded-xl hover:bg-[#9C2740] transition" > Destravar Aplicativo
+            </button> </div> ) : (
+          <div className="space-y-2.5"> {onLockNow && (
               <button
                 onClick={() => {
                   onLockNow();
                   onClose();
                 }}
-                className="w-full py-2.5 bg-[#8A0E26] text-[#FFDF78] font-cinzel font-bold text-xs rounded-xl hover:bg-[#A31230] transition flex items-center justify-center gap-1.5 shadow"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                Trancar Aplicativo Agora
-              </button>
-            )}
+                className="w-full py-2.5 bg-[#6D1629] text-[#F3D9A0] font-cinzel font-bold text-xs rounded-xl hover:bg-[#9C2740] transition flex items-center justify-center gap-1.5 shadow" > <Lock className="w-3.5 h-3.5" /> Trancar Aplicativo Agora
+              </button> )}
             <button
               onClick={() => {
                 setStatusMsg(null);
                 setIsConfiguring(true);
               }}
-              className="w-full py-2 bg-[#EAD8B5] hover:bg-[#DFC699] text-[#2E0B12] font-cinzel font-bold text-xs rounded-xl transition"
-            >
-              Alterar ou Remover PIN
-            </button>
-          </div>
-        )}
+              className="w-full py-2 bg-[#EAD8B5] hover:bg-[#DFC699] text-[#38101C] font-cinzel font-bold text-xs rounded-xl transition" > Alterar ou Remover PIN
+            </button> </div> )}
 
         {!isLockedScreen && (
           <button
             onClick={onClose}
-            className="text-xs text-[#6E3C2B] hover:text-[#2E0B12] font-medium transition"
-          >
-            Cancelar
-          </button>
-        )}
-      </div>
-    </div>
-  );
+            className="text-xs text-[#7A3B47] hover:text-[#38101C] font-medium transition" > Cancelar
+          </button> )}
+      </div> </div> );
 };

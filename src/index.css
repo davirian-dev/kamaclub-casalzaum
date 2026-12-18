@@ -3,9 +3,9 @@
 
 @layer base {
   :root {
-    --font-serif: 'Playfair Display', Georgia, serif;
-    --font-cinzel: 'Cinzel', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-serif: 'Fraunces', Georgia, serif;
+    --font-cinzel: 'Fraunces', Georgia, serif;
+    --font-sans: 'Manrope', system-ui, sans-serif;
   }
 
   body {
@@ -15,23 +15,23 @@
 
 /* Fundo Damasco Sensual Sofisticado */
 .bg-damasco {
-  background-color: #1a0206;
+  background-color: #1D050B;
   background-image: 
-    radial-gradient(circle at 50% 20%, rgba(138, 14, 38, 0.45) 0%, rgba(26, 2, 6, 0.95) 75%),
+    radial-gradient(circle at 50% 20%, rgba(109, 22, 41, 0.45) 0%, rgba(26, 2, 6, 0.95) 75%),
     radial-gradient(circle at 20% 80%, rgba(77, 6, 20, 0.6) 0%, transparent 50%),
     radial-gradient(circle at 80% 80%, rgba(77, 6, 20, 0.6) 0%, transparent 50%),
-    repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.02) 0px, rgba(212, 175, 55, 0.02) 1px, transparent 1px, transparent 16px),
-    repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.02) 0px, rgba(212, 175, 55, 0.02) 1px, transparent 1px, transparent 16px);
+    repeating-linear-gradient(45deg, rgba(233, 201, 135, 0.02) 0px, rgba(233, 201, 135, 0.02) 1px, transparent 1px, transparent 16px),
+    repeating-linear-gradient(-45deg, rgba(233, 201, 135, 0.02) 0px, rgba(233, 201, 135, 0.02) 1px, transparent 1px, transparent 16px);
 }
 
 /* Efeito Pergaminho Antigo Dourado */
 .card-pergaminho {
-  background: linear-gradient(180deg, #FBF5E8 0%, #F5E8CE 52%, #EEDBB7 100%);
-  color: #381A12;
+  background: linear-gradient(180deg, #FBF5E8 0%, #F5E8CE 52%, #EEDCAE 100%);
+  color: #38101C;
   box-shadow: 
     0 18px 40px -8px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(212, 175, 55, 0.48),
-    inset 0 0 42px rgba(184, 134, 11, 0.18),
+    0 0 0 1px rgba(233, 201, 135, 0.48),
+    inset 0 0 42px rgba(185, 138, 62, 0.18),
     inset 0 1px 0 rgba(255, 250, 235, 0.7);
   border-radius: 16px;
   position: relative;
@@ -62,12 +62,12 @@
 
 /* Moldura dourada ornamentada */
 .border-gold-ornament {
-  border: 1px solid rgba(212, 175, 55, 0.5);
-  box-shadow: inset 0 0 0 3px rgba(212, 175, 55, 0.15);
+  border: 1px solid rgba(233, 201, 135, 0.5);
+  box-shadow: inset 0 0 0 3px rgba(233, 201, 135, 0.15);
 }
 
 .gold-gradient-text {
-  background: linear-gradient(135deg, #FFF0B8 0%, #D4AF37 50%, #AA8010 100%);
+  background: linear-gradient(135deg, #FFF0B8 0%, #E9C987 50%, #B98A3E 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -92,9 +92,9 @@
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(60vw 60vw at 15% 12%, rgba(225, 29, 72, 0.15), transparent 60%),
-    radial-gradient(50vw 50vw at 85% 20%, rgba(212, 175, 55, 0.11), transparent 60%),
-    radial-gradient(55vw 55vw at 50% 90%, rgba(138, 14, 38, 0.2), transparent 65%);
+    radial-gradient(60vw 60vw at 15% 12%, rgba(192, 69, 92, 0.15), transparent 60%),
+    radial-gradient(50vw 50vw at 85% 20%, rgba(233, 201, 135, 0.11), transparent 60%),
+    radial-gradient(55vw 55vw at 50% 90%, rgba(109, 22, 41, 0.2), transparent 65%);
   animation: profitizeAuroraFloat 18s ease-in-out infinite alternate;
 }
 
@@ -118,13 +118,13 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(225, 29, 72, 0.16), transparent 60%);
+  background: radial-gradient(380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(192, 69, 92, 0.16), transparent 60%);
   opacity: 0;
   transition: opacity 0.25s ease;
 }
 
 .profitize-spotlight:hover {
-  box-shadow: inset 0 0 0 1px rgba(225, 29, 72, 0.35), 0 0 24px rgba(212, 175, 55, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(192, 69, 92, 0.35), 0 0 24px rgba(233, 201, 135, 0.14);
 }
 
 .profitize-spotlight:hover::before {
@@ -137,8 +137,8 @@ h1, h2, h3, .font-cinzel, .font-serif {
 }
 
 ::selection {
-  background: rgba(225, 29, 72, 0.35);
-  color: #F6EAD2;
+  background: rgba(192, 69, 92, 0.35);
+  color: #FDF1EC;
 }
 
 button, a.btn, .btn-touch {
@@ -148,3 +148,62 @@ button, a.btn, .btn-touch {
 button:active, a.btn:active, .btn-touch:active {
   transform: scale(0.98);
 }
+
+/* ===== Pele vinho + dourado (prévia aprovada por Davi em 18/12/2026) ===== */
+:root{
+  --kama-bg:#1D050B; --kama-plum:#6D1629; --kama-plum2:#3A0C18;
+  --kama-gold:#E9C987; --kama-gold2:#C99B4E; --kama-ivory:#FBF4E4;
+  --kama-ink:#38101C; --kama-txt:#FDF1EC; --kama-mut:#E6C2B8;
+  --kama-line:rgba(233,201,135,.28); --kama-spring:cubic-bezier(.34,1.56,.64,1);
+}
+body{font-family:var(--font-sans);background:var(--kama-bg);color:var(--kama-txt)}
+.bg-damasco{
+  background-color:var(--kama-bg);
+  background-image:
+    radial-gradient(70vw 46vw at 50% -6%,rgba(109,22,41,.72),transparent 62%),
+    radial-gradient(52vw 40vw at 88% 22%,rgba(233,201,135,.10),transparent 60%),
+    radial-gradient(60vw 50vw at 8% 88%,rgba(58,12,24,.85),transparent 65%),
+    linear-gradient(180deg,#2C0812 0%,#1D050B 46%,#130308 100%);
+}
+/* Carta marfim hero: filete dourado interno + flip ao trocar */
+.card-pergaminho{
+  background:linear-gradient(180deg,#FFFAF0 0%,#FBF4E4 52%,#EEDCAE 100%);
+  color:var(--kama-ink);border-radius:26px;
+  box-shadow:0 24px 50px -14px rgba(0,0,0,.78),0 0 0 1px rgba(201,155,78,.55),
+    inset 0 0 0 6px #FBF4E4,inset 0 0 0 7px rgba(201,155,78,.45),
+    inset 0 1px 0 rgba(255,255,255,.85);
+  animation:kamaCardFlip .38s var(--kama-spring) both;
+  transform-origin:center;
+}
+@keyframes kamaCardFlip{
+  from{opacity:0;transform:perspective(900px) rotateY(14deg) translateY(10px) scale(.985)}
+  to{opacity:1;transform:perspective(900px) rotateY(0) translateY(0) scale(1)}
+}
+.kama-corner{position:absolute;font-family:var(--font-serif);color:var(--kama-gold2);
+  font-size:16px;line-height:1.05;text-align:center;pointer-events:none;z-index:1}
+.kama-corner.tl{top:12px;left:14px}.kama-corner.br{bottom:12px;right:14px;transform:rotate(180deg)}
+/* Liquid Glass */
+.kama-glass{
+  background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.02));
+  border:1px solid var(--kama-line);
+  backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 14px 34px -16px rgba(0,0,0,.75);
+}
+.kama-chip{transition:transform .22s var(--kama-spring),background-color .2s ease,border-color .2s ease}
+.kama-chip:active{transform:scale(.96)}
+.kama-gold-btn{
+  background:linear-gradient(160deg,#F3D9A0,#E9C987 55%,#D9BD7F);color:#38101C;
+  box-shadow:0 14px 30px -12px rgba(233,201,135,.55),inset 0 1px 0 rgba(255,255,255,.7);
+}
+button{transition:transform .22s var(--kama-spring),background-color .2s ease,border-color .2s ease,box-shadow .2s ease,filter .2s ease}
+button:active{transform:scale(.97)}
+.no-scrollbar{scrollbar-width:none}.no-scrollbar::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){
+  .card-pergaminho{animation:none}
+  button,.kama-chip{transition:none}
+}
+
+/* Fileira de modos: início alinhado + fade nas bordas indicando rolagem */
+.kama-chips{mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
+  scroll-padding-left:14px}

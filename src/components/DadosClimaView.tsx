@@ -33,8 +33,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Dançar forró imaginário',
     'Falar como locutor de futebol',
     'Fazer pose de super-herói',
-    'Cantar um refrão brega'
-  ];
+    'Cantar um refrão brega' ];
 
   const ACOES_INTIMAS = [
     'Massagem com óleo morno',
@@ -50,8 +49,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Carinho no cabelo olhando nos olhos',
     'Dançar coladinho(a) sem música',
     'Elogio demorado sussurrando',
-    'Abraço apertado com respiração junto'
-  ];
+    'Abraço apertado com respiração junto' ];
 
   const RITMOS_AMIGOS = [
     'Em câmera lenta',
@@ -63,8 +61,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Como repórter de TV',
     'Sussurrando bem baixinho',
     'Com sotaque inventado',
-    'Segurando o riso a todo custo'
-  ];
+    'Segurando o riso a todo custo' ];
 
   const RITMOS_INTIMOS = [
     'Super Lento & Provocante',
@@ -77,8 +74,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Parando a 1 cm antes de encostar',
     'Com um elogio entre cada toque',
     'Sem usar as mãos',
-    'Trocando de papel no meio'
-  ];
+    'Trocando de papel no meio' ];
 
   const LOCAIS_AMIGOS = [
     'No meio da roda',
@@ -89,8 +85,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Em volta da mesa',
     'Na varanda ou janela',
     'Sentado na escada',
-    'De costas pra roda'
-  ];
+    'De costas pra roda' ];
 
   const LOCAIS_INTIMOS = [
     'Na cama entre travesseiros',
@@ -102,8 +97,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Encostado(a) na parede',
     'No chão, sobre um cobertor',
     'Sentado(a) na beira da cama',
-    'Perto da janela à meia-luz'
-  ];
+    'Perto da janela à meia-luz' ];
 
   const acoes = gameMode === 'amigos' ? ACOES_AMIGOS : ACOES_INTIMAS;
   const ritmos = gameMode === 'amigos' ? RITMOS_AMIGOS : RITMOS_INTIMOS;
@@ -131,8 +125,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
       participants.map((p) => p.id)
     );
     const first = participants.find((p) => p.id === firstId) || participants[0];
-    const compatible = participants.filter((p) =>
-      canParticipantsInteract(first, p, gameMode)
+    const compatible = participants.filter((p) => canParticipantsInteract(first, p, gameMode)
     );
     const pool =
       compatible.length > 0
@@ -168,7 +161,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
           particleCount: 40,
           spread: 60,
           origin: { y: 0.6 },
-          colors: ['#D4AF37', '#FFDF78', '#8A0E26']
+          colors: ['#E9C987', '#F3D9A0', '#6D1629']
         });
       }
     }, 100);
@@ -187,94 +180,42 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   };
 
   return (
-    <div className="card-pergaminho p-4 sm:p-5 border-2 border-[#D4AF37]/60 text-center space-y-4">
-      <div className="flex items-center justify-between border-b border-[#D4AF37]/30 pb-2">
-        <div className="flex items-center gap-2">
-          <Dices className="w-5 h-5 text-[#8A0E26]" />
-          <h2 className="font-cinzel font-bold text-sm sm:text-base text-[#2E0B12]">
-            DADO DO CLIMA & ESTILO
-          </h2>
-        </div>
-        <span className="text-[10px] bg-[#8A0E26] text-white font-bold px-2 py-0.5 rounded-full font-cinzel">
-          Modo {gameMode}
-        </span>
-      </div>
-
-      <p className="text-xs text-[#5C2B1D] font-serif leading-relaxed px-1">
-        Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
-      </p>
-
-      <ComoJogarBox
-        title="Dados do Clima"
-        steps={[
+    <div className="card-pergaminho p-4 sm:p-5 border-2 border-[#E9C987]/60 text-center space-y-4"> <div className="flex items-center justify-between border-b border-[#E9C987]/30 pb-2"> <div className="flex items-center gap-2"> <Dices className="w-5 h-5 text-[#6D1629]" /> <h2 className="font-cinzel font-bold text-sm sm:text-base text-[#38101C]"> DADO DO CLIMA & ESTILO
+          </h2> </div> <span className="text-[10px] bg-[#6D1629] text-white font-bold px-2 py-0.5 rounded-full font-cinzel"> Modo {gameMode}
+        </span> </div> <p className="text-xs text-[#6D3542] font-serif leading-relaxed px-1"> Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
+      </p> <ComoJogarBox
+        title="Dados do Clima" steps={[
           'Toque em "Rolar Dados do Clima" para sortear o par + Ação, Ritmo e Ambiente.',
-          'Realizem a combinação juntos e toquem em "Cumpri essa combinação" para ganhar +50 pts.'
-        ]}
-      />
-
-      {activePair && (
-        <div className="bg-[#1C0307] border border-[#D4AF37]/60 rounded-xl px-3 py-2 text-xs text-[#F6EAD2] flex items-center justify-center gap-2 shadow-inner">
-          <span className="font-cinzel font-bold text-[#FFDF78]">{activePair[0]}</span>
-          <span className="text-[#D4AF37] text-[10px]">➔</span>
-          <span className="font-cinzel font-bold text-[#FFDF78]">{activePair[1]}</span>
-        </div>
-      )}
+          'Realizem a combinação juntos e toquem em "Cumpri essa combinação" para ganhar +50 pts.' ]}
+      /> {activePair && (
+        <div className="bg-[#1D050B] border border-[#E9C987]/60 rounded-xl px-3 py-2 text-xs text-[#FDF1EC] flex items-center justify-center gap-2 shadow-inner"> <span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[0]}</span>  <span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[1]}</span> </div> )}
 
       {/* Grid com os 3 Dados 3D */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3">
-        {[
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3"> {[
           { label: '1. AÇÃO', value: dadoAcao, sub: 'O que fazer', accent: 'from-[#2A040C] to-[#140104]' },
           { label: '2. RITMO', value: dadoRitmo, sub: 'Como conduzir', accent: 'from-[#310610] to-[#160105]' },
-          { label: '3. AMBIENTE', value: dadoLocal, sub: 'Onde realizar', accent: 'from-[#28040B] to-[#120104]' }
+          { label: '3. AMBIENTE', value: dadoLocal, sub: 'Onde realizar', accent: 'from-[#28040B] to-[#130308]' }
         ].map((die) => (
           <div
             key={die.label}
-            className={`relative bg-gradient-to-b ${die.accent} p-3.5 rounded-2xl border-2 border-[#D4AF37]/65 shadow-[inset_0_1px_0_rgba(255,223,120,0.25),0_10px_20px_rgba(0,0,0,0.45)] flex flex-col justify-between min-h-[104px] transition ${
-              isRolling ? 'animate-dice-shake border-[#FFDF78]' : ''
-            }`}
-          >
-            {/* Pontos de dado dourados nos cantos */}
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute top-2 left-2" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute top-2 right-2" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute bottom-2 left-2" />
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D4AF37]/70 absolute bottom-2 right-2" />
-
-            <span className="text-[10px] text-[#D4AF37] font-cinzel font-bold uppercase tracking-wider block">
-              {die.label}
-            </span>
-            <span
+            className={`relative bg-gradient-to-b ${die.accent} p-3.5 rounded-2xl border-2 border-[#E9C987]/65 shadow-[inset_0_1px_0_rgba(255,223,120,0.25),0_10px_20px_rgba(0,0,0,0.45)] flex flex-col justify-between min-h-[104px] transition ${
+              isRolling ? 'animate-dice-shake border-[#F3D9A0]' : '' }`}
+          > {/* Pontos de dado dourados nos cantos */}
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E9C987]/70 absolute top-2 left-2" /> <span className="w-1.5 h-1.5 rounded-full bg-[#E9C987]/70 absolute top-2 right-2" /> <span className="w-1.5 h-1.5 rounded-full bg-[#E9C987]/70 absolute bottom-2 left-2" /> <span className="w-1.5 h-1.5 rounded-full bg-[#E9C987]/70 absolute bottom-2 right-2" /> <span className="text-[10px] text-[#E9C987] font-cinzel font-bold uppercase tracking-wider block"> {die.label}
+            </span> <span
               className={`text-xs sm:text-sm font-serif font-bold my-auto py-1 leading-snug ${
-                isRolling ? 'text-amber-300' : 'text-[#FFF4D6]'
-              }`}
-            >
-              {die.value}
-            </span>
-            <span className="text-[9px] text-[#F6EAD2]/55 font-sans">{die.sub}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Botões de Ação */}
-      <div className="space-y-2 pt-1">
-        <button
+                isRolling ? 'text-amber-300' : 'text-[#FFF4D6]' }`}
+            > {die.value}
+            </span> <span className="text-[9px] text-[#FDF1EC]/55 font-sans">{die.sub}</span> </div> ))}
+      </div> {/* Botões de Ação */}
+      <div className="space-y-2 pt-1"> <button
           onClick={rollDices}
           disabled={isRolling}
-          className="w-full py-3 bg-gradient-to-r from-[#8A0E26] via-[#B5173B] to-[#8A0E26] hover:brightness-110 active:scale-98 text-white font-cinzel font-bold text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#D4AF37]/50 disabled:opacity-50"
-        >
-          <Dices className={`w-4 h-4 ${isRolling ? 'animate-spin' : ''}`} />
-          {isRolling ? 'Rolando os Dados...' : 'ROLAR DADOS DO CLIMA'}
-        </button>
-
-        {hasRolled && (
+          className="w-full py-3 bg-gradient-to-r from-[#6D1629] via-[#B2334D] to-[#6D1629] hover:brightness-110 active:scale-98 text-white font-cinzel font-bold text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#E9C987]/50 disabled:opacity-50" > <Dices className={`w-4 h-4 ${isRolling ? 'animate-spin' : ''}`} /> {isRolling ? 'Rolando os Dados...' : 'ROLAR DADOS DO CLIMA'}
+        </button> {hasRolled && (
           <button
             onClick={handleComplete}
-            className="w-full py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#AA8010] text-[#1F0307] font-cinzel font-bold text-xs rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1.5"
-          >
-            <CheckCircle className="w-4 h-4 text-[#8A0E26]" />
-            CUMPRI ESSA COMBINAÇÃO (+50 pts)
-          </button>
-        )}
-      </div>
-    </div>
-  );
+            className="w-full py-2.5 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1.5" > <CheckCircle className="w-4 h-4 text-[#6D1629]" /> CUMPRI ESSA COMBINAÇÃO (+50 pts)
+          </button> )}
+      </div> </div> );
 };
