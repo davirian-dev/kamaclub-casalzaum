@@ -202,7 +202,8 @@ function storeRequest(config, method, pathname, body) {
         port: url.port || 443,
         path: url.pathname,
         ca: config.storeCa,
-        servername: url.hostname,
+        // Sem servername: Node proíbe SNI com IP; a validação usa o
+        // SAN de IP do certificado contra o host da URL.
         headers: {
           Authorization: `Bearer ${config.storeSecret}`,
           'Content-Type': 'application/json',
