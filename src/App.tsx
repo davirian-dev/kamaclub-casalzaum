@@ -25,6 +25,8 @@ import {
   subscribeToPush,
   updatePushSchedule,
   unsubscribeFromPush,
+  isPushConfigured,
+  getPushSupport,
 } from './utils/push';
 import {
   INITIAL_POSITIONS,
@@ -171,6 +173,8 @@ export const App: React.FC = () => {
   const [showReminderBanner, setShowReminderBanner] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(
     () => ('Notification' in window ? Notification.permission : 'unsupported'));
+  // Push de verdade só é oferecido se o servidor responder que existe.
+  const [pushConfigured, setPushConfigured] = useState(false);
 
   useEffect(() => {
     const today = localDateKey();
@@ -391,6 +395,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!hasValidAgeConfirmation()) return;
     void registerServiceWorker();
+    void isPushConfigured().then(setPushConfigured);
     if (reminderEnabled) {
       void syncReminderPrefsToSw(true, reminderTime);
       void tryRegisterPeriodicSync();
@@ -411,9 +416,12 @@ export const App: React.FC = () => {
         if (result === 'subscribed') track('push_subscribed');
       });
       track('reminder_optin');
-      showToast('Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
+      showToast(pushConfigured
+        ? 'Lembrete ligado. Com a notificação permitida, ele chega no horário mesmo com o app fechado.'
+        : 'Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
     } else {
       void unsubscribeFromPush();
+      track('push_unsubscribed');
       setShowReminderBanner(false);
       showToast('Lembrete desligado.');
     }
@@ -430,6 +438,17 @@ export const App: React.FC = () => {
   const handleRequestNotification = async () => {
     if (!('Notification' in window)) return;
     try {
+      // Com push no servidor, permissão + inscrição num toque só
+      // (no iOS a permissão exige gesto — este botão é o gesto).
+      if (pushConfigured && reminderEnabled) {
+        const result = await subscribeToPush(reminderTime);
+        setNotifPermission(Notification.permission);
+        if (result === 'subscribed') {
+          track('push_subscribed');
+          showToast('Notificação ligada: lembrete no horário, mesmo com o app fechado.');
+        }
+        return;
+      }
       const result = await Notification.requestPermission();
       setNotifPermission(result);
       if (result === 'granted') showToast('Notificação permitida neste aparelho.');
@@ -1084,6 +1103,8 @@ export const App: React.FC = () => {
             <ReminderCard
               enabled={reminderEnabled}
               time={reminderTime}
+              pushConfigured={pushConfigured}
+              pushNeedsInstall={getPushSupport() === 'needs-install'}
               notifPermission={notifPermission}
               onToggle={handleToggleReminder}
               onTimeChange={handleReminderTimeChange}

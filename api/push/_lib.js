@@ -3,9 +3,14 @@
 // Estado: DESLIGADO por padrão. Só liga quando TODAS as variáveis abaixo
 // existirem no ambiente da Vercel (nunca no repo, nunca no chat):
 //   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (mailto:...)
-//   KV_REST_API_URL + KV_REST_API_TOKEN        (integração Upstash na
-//     Vercel Marketplace injeta esses nomes; ou UPSTASH_REDIS_REST_URL /
-//     UPSTASH_REDIS_REST_TOKEN, se a conta for direto no Upstash)
+//   Armazenamento, um dos dois:
+//     a) KV_REST_API_URL + KV_REST_API_TOKEN (Upstash via Marketplace; ou
+//        UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN), ou
+//     b) PUSH_STORE_URL + PUSH_STORE_SECRET + PUSH_STORE_CA — serviço
+//        próprio na VPS do Davi (19/12/2026: o conector não provisiona
+//        integração do Marketplace e a conta bateu no limite de stores
+//        do Blob; a VPS já paga guarda as inscrições, TLS com CA própria
+//        pinada aqui, segredo no header).
 //   CRON_SECRET (protege o endpoint de envio)
 // Sem isso, /api/push/config responde { enabled: false } e o app nem
 // oferece push — nada fingido.
@@ -17,6 +22,7 @@
 // privacidade precisa dizer isso antes de ligar (ver README).
 
 import { createHash, timingSafeEqual } from 'node:crypto';
+import https from 'node:https';
 
 export const ALLOWED_ORIGINS = [
   'https://kamaclub-casalzaum.vercel.app',
@@ -61,8 +67,12 @@ export function pushConfig() {
   const subject = process.env.VAPID_SUBJECT || '';
   const redisUrl = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
   const redisToken = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
-  const enabled = Boolean(publicKey && privateKey && subject && redisUrl && redisToken);
-  return { enabled, publicKey, privateKey, subject, redisUrl, redisToken };
+  const storeUrl = process.env.PUSH_STORE_URL || '';
+  const storeSecret = process.env.PUSH_STORE_SECRET || '';
+  const storeCa = process.env.PUSH_STORE_CA || '';
+  const hasStorage = Boolean((redisUrl && redisToken) || (storeUrl && storeSecret && storeCa));
+  const enabled = Boolean(publicKey && privateKey && subject && hasStorage);
+  return { enabled, publicKey, privateKey, subject, redisUrl, redisToken, storeUrl, storeSecret, storeCa };
 }
 
 export function cronSecretOk(req) {
@@ -158,7 +168,8 @@ export function isDue(sub, now = new Date()) {
 }
 
 // ---------------------------------------------------------------------------
-// Redis via REST do Upstash (sem SDK novo no bundle).
+// Armazenamento: Upstash Redis via REST (se configurado) OU serviço
+// próprio na VPS (HTTPS com CA pinada + segredo). Mesma interface.
 // ---------------------------------------------------------------------------
 
 async function redis(config, command) {
@@ -175,7 +186,52 @@ async function redis(config, command) {
   return data.result;
 }
 
+function useStore(config) {
+  return !(config.redisUrl && config.redisToken) && Boolean(config.storeUrl);
+}
+
+/** Chama o push-store da VPS validando o certificado contra a CA pinada. */
+function storeRequest(config, method, pathname, body) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(pathname, config.storeUrl);
+    const payload = body ? JSON.stringify(body) : null;
+    const req = https.request(
+      {
+        method,
+        hostname: url.hostname,
+        port: url.port || 443,
+        path: url.pathname,
+        ca: config.storeCa,
+        servername: url.hostname,
+        headers: {
+          Authorization: `Bearer ${config.storeSecret}`,
+          'Content-Type': 'application/json',
+          ...(payload ? { 'Content-Length': Buffer.byteLength(payload) } : {}),
+        },
+        timeout: 10000,
+      },
+      (res) => {
+        const chunks = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => {
+          let data = null;
+          try { data = JSON.parse(Buffer.concat(chunks).toString()); } catch { /* vazio */ }
+          resolve({ status: res.statusCode, data });
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('push-store timeout')));
+    req.on('error', reject);
+    if (payload) req.write(payload);
+    req.end();
+  });
+}
+
 export async function getSubscription(config, endpoint) {
+  if (useStore(config)) {
+    const { status, data } = await storeRequest(config, 'GET', `/subs/${subscriptionId(endpoint)}`);
+    return status === 200 ? data : null;
+  }
   const raw = await redis(config, ['HGET', HASH_KEY, subscriptionId(endpoint)]);
   if (!raw) return null;
   try {
@@ -187,15 +243,25 @@ export async function getSubscription(config, endpoint) {
 
 export async function saveSubscription(config, record) {
   const id = subscriptionId(record.endpoint);
+  if (useStore(config)) {
+    const { status } = await storeRequest(config, 'POST', '/subs', { id, record });
+    if (status !== 200) throw new Error(`push-store ${status}`);
+    return id;
+  }
   await redis(config, ['HSET', HASH_KEY, id, JSON.stringify(record)]);
   return id;
 }
 
 export async function deleteSubscription(config, endpoint) {
-  await redis(config, ['HDEL', HASH_KEY, subscriptionId(endpoint)]);
+  await deleteById(config, subscriptionId(endpoint));
 }
 
 export async function listSubscriptions(config) {
+  if (useStore(config)) {
+    const { status, data } = await storeRequest(config, 'GET', '/subs');
+    if (status !== 200 || !Array.isArray(data?.subs)) throw new Error(`push-store ${status}`);
+    return data.subs;
+  }
   const flat = await redis(config, ['HGETALL', HASH_KEY]);
   const subs = [];
   if (Array.isArray(flat)) {
@@ -211,11 +277,21 @@ export async function listSubscriptions(config) {
 }
 
 export async function markSent(config, sub, localDate) {
+  if (useStore(config)) {
+    const { status } = await storeRequest(config, 'POST', `/subs/${sub.id}/sent`, { date: localDate });
+    if (status !== 200) throw new Error(`push-store ${status}`);
+    return;
+  }
   const { id, ...record } = sub;
   record.lastSentDate = localDate;
   await redis(config, ['HSET', HASH_KEY, id, JSON.stringify(record)]);
 }
 
 export async function deleteById(config, id) {
+  if (useStore(config)) {
+    const { status } = await storeRequest(config, 'DELETE', `/subs/${id}`);
+    if (status !== 200) throw new Error(`push-store ${status}`);
+    return;
+  }
   await redis(config, ['HDEL', HASH_KEY, id]);
 }
