@@ -25,8 +25,6 @@ import {
   subscribeToPush,
   updatePushSchedule,
   unsubscribeFromPush,
-  isPushConfigured,
-  getPushSupport,
 } from './utils/push';
 import {
   INITIAL_POSITIONS,
@@ -173,8 +171,6 @@ export const App: React.FC = () => {
   const [showReminderBanner, setShowReminderBanner] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(
     () => ('Notification' in window ? Notification.permission : 'unsupported'));
-  // Push de verdade só é oferecido se o servidor responder que existe.
-  const [pushConfigured, setPushConfigured] = useState(false);
 
   useEffect(() => {
     const today = localDateKey();
@@ -395,7 +391,6 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!hasValidAgeConfirmation()) return;
     void registerServiceWorker();
-    void isPushConfigured().then(setPushConfigured);
     if (reminderEnabled) {
       void syncReminderPrefsToSw(true, reminderTime);
       void tryRegisterPeriodicSync();
@@ -416,12 +411,9 @@ export const App: React.FC = () => {
         if (result === 'subscribed') track('push_subscribed');
       });
       track('reminder_optin');
-      showToast(pushConfigured
-        ? 'Lembrete ligado. Com a notificação permitida, ele chega no horário mesmo com o app fechado.'
-        : 'Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
+      showToast('Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
     } else {
       void unsubscribeFromPush();
-      track('push_unsubscribed');
       setShowReminderBanner(false);
       showToast('Lembrete desligado.');
     }
@@ -438,17 +430,6 @@ export const App: React.FC = () => {
   const handleRequestNotification = async () => {
     if (!('Notification' in window)) return;
     try {
-      // Com push no servidor, permissão + inscrição num toque só
-      // (no iOS a permissão exige gesto — este botão é o gesto).
-      if (pushConfigured && reminderEnabled) {
-        const result = await subscribeToPush(reminderTime);
-        setNotifPermission(Notification.permission);
-        if (result === 'subscribed') {
-          track('push_subscribed');
-          showToast('Notificação ligada: lembrete no horário, mesmo com o app fechado.');
-        }
-        return;
-      }
       const result = await Notification.requestPermission();
       setNotifPermission(result);
       if (result === 'granted') showToast('Notificação permitida neste aparelho.');
@@ -596,7 +577,11 @@ export const App: React.FC = () => {
           favIdeaIds,
           dailyDoneDate,
           reminderEnabled,
-          reminderTime
+          reminderTime,
+          extraLocal: Object.fromEntries(
+            ['kama_fetish_matches','kama_place_meta','kama_done_ideas','kama_claimed_rewards','kama_manual_conquistas']
+              .map((k) => [k, safeParseJson(k, null)]).filter(([, v]) => v !== null)
+          )
         }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -709,6 +694,11 @@ export const App: React.FC = () => {
         localStorage.setItem('kama_reminder_time', d.reminderTime);
       }
 
+      if (d.extraLocal && typeof d.extraLocal === 'object') {
+        for (const [k, v] of Object.entries(d.extraLocal as Record<string, unknown>)) {
+          if (k.startsWith('kama_')) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
+        }
+      }
       showToast('Backup restaurado com sucesso!');
     } catch {
       showToast('Arquivo inválido. Selecione um backup .json gerado pelo KamaClub.');
@@ -757,12 +747,62 @@ export const App: React.FC = () => {
   };
 
   const handleUseCoringa = (): boolean => {
-    if (coringas > 0 && score >= 20) {
+    // Coringa já foi ganho/comprado: usar é grátis, só consome 1
+    if (coringas > 0) {
       setCoringas((prev) => prev - 1);
-      setScore((prev) => prev - 20);
       return true;
     }
     return false;
+  };
+
+  // Conquistas: 100 pts = 1 coringa (pular carta sem punição)
+  const handleBuyCoringa = (): boolean => {
+    if (score < 100) { showToast('Faltam pontos: coringa custa 100 pts.'); return false; }
+    setScore((prev) => prev - 100);
+    setCoringas((prev) => prev + 1);
+    showToast('Coringa comprado! Use pra pular uma carta sem punição.');
+    return true;
+  };
+
+  // Recompensa de conquista resgatada (1x, controlado no modal)
+  const handleClaimReward = (rewardId: string) => {
+    const coringaIds = ['c-1','c-4','c-10','m-1','m-5','m-9'];
+    const surpresaIds = ['c-2','c-7','m-2','m-4','m-6','m-8','m-11'];
+    if (coringaIds.includes(rewardId) || rewardId.includes('coringa')) {
+      setCoringas((prev) => prev + 1);
+      showToast('Recompensa: +1 coringa pra pular carta sem punição!');
+    } else if (surpresaIds.includes(rewardId) || rewardId.includes('surpresa')) {
+      handleAddScore(50);
+      showToast('Carta surpresa desbloqueada: +50 pts e carta bônus na próxima rodada!');
+    } else {
+      showToast('Prévia de pacote liberada: veja os pacotes temáticos na aba Jogar.');
+      setCurrentTab('jogar');
+    }
+  };
+
+  // Presets de 1 toque (Roda sem tela de configuração obrigatória)
+  const applyPreset = (preset: 'casal' | 'grupo' | 'kama') => {
+    if (preset === 'kama' && !isVip) { setIsVipModalOpen(true); return; }
+    const mode: GameMode = preset === 'grupo' ? 'amigos' : preset === 'kama' ? 'kama' : 'esquenta';
+    setGameMode(mode);
+    if (preset === 'casal') handleChangeFormation('casal');
+    if (participants.length < 2) {
+      const base = preset === 'grupo'
+        ? ['Pessoa 1', 'Pessoa 2', 'Pessoa 3', 'Pessoa 4']
+        : ['Pessoa 1', 'Pessoa 2'];
+      setParticipants(base.map((name, i) => ({
+        id: `preset-${i}-${Date.now()}`,
+        name,
+        gender: 'outro' as const,
+        orientation: 'flexivel' as const,
+        role: 'versatil' as const,
+        interactsWithAll: true,
+      })));
+      showToast('Preset pronto! Edite os nomes na aba Roda quando quiser.');
+    } else {
+      showToast(preset === 'grupo' ? 'Modo grupo amigos ligado!' : preset === 'kama' ? 'Modo Kama VIP ligado!' : 'Casal esquenta ligado!');
+    }
+    setCurrentTab('jogar');
   };
 
   // Nova Rodada / Limpar Jogadores e Partida
@@ -1002,6 +1042,12 @@ export const App: React.FC = () => {
               onContinue={handleContinue}
               onOpenDaily={handleOpenDaily}
             /> )} {currentTab === 'jogar' && (
+            <div className="grid grid-cols-3 gap-2 mb-3" role="group" aria-label="Começar rápido">
+              {([['casal','Casal esquenta'],['grupo','Grupo amigos'],['kama', isVip ? 'Kama VIP' : 'Kama VIP (trava)']] as const).map(([id,label]) => (
+                <button key={id} type="button" onClick={() => applyPreset(id)}
+                  className="min-h-[48px] px-2 py-2 rounded-xl border border-[#E9C987]/50 bg-[#1D050B] text-[#F3D9A0] font-cinzel font-bold text-[11px] active:scale-[0.98] transition">{label}</button>
+              ))}
+            </div> )} {currentTab === 'jogar' && (
             <DailyStrip
               dailyIdea={dailyIdea}
               isDailyDone={isDailyDone}
@@ -1103,8 +1149,6 @@ export const App: React.FC = () => {
             <ReminderCard
               enabled={reminderEnabled}
               time={reminderTime}
-              pushConfigured={pushConfigured}
-              pushNeedsInstall={getPushSupport() === 'needs-install'}
               notifPermission={notifPermission}
               onToggle={handleToggleReminder}
               onTimeChange={handleReminderTimeChange}
@@ -1191,6 +1235,9 @@ export const App: React.FC = () => {
           donePositionsCount={donePositionIds.length}
           donePlacesCount={places.reduce((acc, cat) => acc + cat.items.filter((it) => it.done).length, 0)}
           roundNumber={roundNumber}
+          coringas={coringas}
+          onBuyCoringa={handleBuyCoringa}
+          onClaimReward={handleClaimReward}
         /> <CriarPersonalizadoModal
           isOpen={isCriarModalOpen}
           onClose={() => setIsCriarModalOpen(false)}

@@ -8,6 +8,7 @@ import { EuNuncaView } from './EuNuncaView';
 import { MaisProvavelView } from './MaisProvavelView';
 import { PrefereView } from './PrefereView';
 import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data/mockData';
+import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck, drawFromBag, shuffle } from '../utils/deck';
@@ -311,7 +312,14 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Prenda sem repetir até esgotar, salvo no aparelho
   const drawNextPrenda = (): string => {
-    const modePool = INITIAL_PRENDAS[gameMode] || INITIAL_PRENDAS.esquenta;
+    // pool maior, filtrado por nível atual e formação; sem repetir (bag)
+    const extra = (EXTRA6_PRENDAS[gameMode] || [])
+      .filter((p) => p.level <= Math.max(1, effectiveLevel))
+      .filter((p) => !p.formation || p.formation === 'casal' ||
+        (p.formation === 'grupo' && participants.length >= 3) ||
+        (formation !== null && p.formation === formation))
+      .map((p) => p.text);
+    const modePool = [...(INITIAL_PRENDAS[gameMode] || INITIAL_PRENDAS.esquenta), ...extra];
     const picked =
       drawFromBag(`prenda-${gameMode}`, modePool, { avoidId: lastPrendaRef.current || undefined }) ||
       modePool[0];
@@ -344,7 +352,7 @@ export const GameView: React.FC<GameViewProps> = ({
     } else if (coringas <= 0) {
       onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
     } else {
-      onNotify?.('Você precisa de 20 pontos para usar um coringa e trocar de carta!');
+      onNotify?.('Sem coringa: troque 100 pts por 1 nas Conquistas.');
     }
   };
 

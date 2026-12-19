@@ -1,9 +1,20 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Challenge, Position, GameMode, MostLikelyCard, PrefereCard } from '../types';
-import { PlusCircle, X, BookOpen, Flame, Lock, Camera, Trash2 } from 'lucide-react';
+import { PlusCircle, X, BookOpen, Flame, Lock, Camera, Trash2, Shuffle, Layers } from 'lucide-react';
+import { CRIAR_TEMPLATES } from '../data/extraContent6';
+import { INITIAL_CHALLENGES } from '../data/mockData';
 
 type CustomGameKind =
   | 'verdade' | 'desafio' | 'eu_nunca' | 'garrafa' | 'mais_provavel' | 'prefere';
+
+const KIND_LABEL: Record<CustomGameKind, string> = {
+  verdade: 'Verdade',
+  desafio: 'Desafio',
+  eu_nunca: 'Eu Nunca',
+  garrafa: 'Garrafa',
+  mais_provavel: 'Mais Provável',
+  prefere: 'Prefere?'
+};
 
 function compressImageToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -71,6 +82,73 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
   const [chLevel, setChLevel] = useState<1 | 2 | 3>(2);
   const [chPoints, setChPoints] = useState(40);
   const [chTime, setChTime] = useState<number | undefined>(undefined);
+  // Criar sem fricção: modelo de 1 toque / variar carta pronta
+  const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
+  const [fillHint, setFillHint] = useState<string | null>(null);
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
+  const optionARef = useRef<HTMLInputElement | null>(null);
+  const optionBRef = useRef<HTMLInputElement | null>(null);
+  const lastVariedIdRef = useRef<string | null>(null);
+
+  // Foca o campo e deixa a lacuna ___ selecionada (destacada) pra completar
+  // digitando por cima, sem precisar caçar o cursor no celular.
+  const focusLacuna = (el: HTMLTextAreaElement | HTMLInputElement | null, value: string) => {
+    window.setTimeout(() => {
+      if (!el) return;
+      el.focus();
+      const start = value.indexOf('___');
+      if (start >= 0) {
+        el.setSelectionRange(start, start + 3);
+      } else {
+        el.setSelectionRange(value.length, value.length);
+      }
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 60);
+  };
+
+  const applyTemplate = (tpl: (typeof CRIAR_TEMPLATES)[number]) => {
+    setActiveTemplateId(tpl.id);
+    setChType(tpl.kind);
+    if (tpl.kind === 'prefere') {
+      // Modelo "Você prefere ___ ou ___?" vira Opção A / Opção B
+      const body = tpl.template.replace(/^.*?prefere\s+/i, '').replace(/\?+\s*$/, '');
+      const parts = body.split(/\s+ou\s+/i);
+      const a = (parts[0] || tpl.template).trim();
+      const b = (parts.slice(1).join(' ou ') || '___').trim();
+      setChOptionA(a);
+      setChOptionB(b);
+      setFillHint('Modelo aplicado: complete as lacunas ___ das duas opções.');
+      focusLacuna(optionARef.current, a);
+      return;
+    }
+    setChText(tpl.template);
+    setFillHint('Modelo aplicado: a lacuna ___ já está destacada, é só completar.');
+    focusLacuna(textRef.current, tpl.template);
+  };
+
+  const variarCartaExistente = () => {
+    // Carta pronta do baralho geral (sem solo/distância/formação, que têm
+    // contexto próprio). Se o tipo atual é de carta, varia dentro dele.
+    const deckKinds: CustomGameKind[] = ['verdade', 'desafio', 'eu_nunca', 'garrafa'];
+    const pool = INITIAL_CHALLENGES.filter(
+      (c) => !c.formationTag && (!deckKinds.includes(chType) || c.type === chType)
+    );
+    if (pool.length === 0) return;
+    let card = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && card.id === lastVariedIdRef.current) {
+      card = pool[(pool.indexOf(card) + 1) % pool.length];
+    }
+    lastVariedIdRef.current = card.id;
+    setActiveTemplateId(null);
+    setChType(card.type);
+    setChMode(card.mode);
+    setChLevel(card.level);
+    setChPoints(card.points);
+    setChTime(card.timeSeconds);
+    setChText(card.text);
+    setFillHint('Carta pronta carregada: mude o que quiser e salve como sua. Toque de novo para sortear outra.');
+    focusLacuna(textRef.current, card.text);
+  };
 
   // Form Posição
   const [posTitle, setPosTitle] = useState('');
@@ -87,6 +165,24 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
 
   const handleSubmitChallenge = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Lacuna de modelo não pode ir pro baralho sem completar
+    const hasLacuna =
+      chType === 'prefere'
+        ? chOptionA.includes('___') || chOptionB.includes('___')
+        : chText.includes('___');
+    if (hasLacuna) {
+      setFillHint('Falta completar a lacuna ___ destacada antes de salvar.');
+      if (chType === 'prefere') {
+        focusLacuna(
+          chOptionA.includes('___') ? optionARef.current : optionBRef.current,
+          chOptionA.includes('___') ? chOptionA : chOptionB
+        );
+      } else {
+        focusLacuna(textRef.current, chText);
+      }
+      return;
+    }
 
     if (chType === 'prefere') {
       if (!chOptionA.trim() || !chOptionB.trim()) return;
@@ -186,7 +282,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn"> <div className="card-pergaminho w-full max-w-md p-5 border-2 border-[#E9C987] relative max-h-[92vh] overflow-y-auto space-y-4"> {/* Fechar */}
         <button
           onClick={onClose}
-          className="absolute top-3 right-3 text-[#6D3542] hover:text-[#6D1629] p-1 rounded-full transition" > <X className="w-5 h-5" /> </button> <div className="text-center border-b border-[#E9C987]/30 pb-3"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] text-white flex items-center justify-center shadow-md mb-2"> <PlusCircle className="w-6 h-6 text-[#F3D9A0]" /> </div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CRIAR MEU PRÓPRIO CONTEÚDO
+          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center text-[#6D3542] hover:text-[#6D1629] rounded-full transition" aria-label="Fechar criar conteúdo" > <X className="w-5 h-5" /> </button> <div className="text-center border-b border-[#E9C987]/30 pb-3"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] text-white flex items-center justify-center shadow-md mb-2"> <PlusCircle className="w-6 h-6 text-[#F3D9A0]" /> </div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CRIAR MEU PRÓPRIO CONTEÚDO
           </h2> <p className="text-xs text-[#6D3542] font-serif"> Cadastre desafios, perguntas ou posições exclusivas para a sua partida
           </p> </div> {/* Abas Alternar entre Desafio e Posição */}
         {reachedFreeLimit ? (
@@ -197,21 +293,69 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
                 onClose();
                 onOpenVipModal?.();
               }}
-              className="w-full py-2.5 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-[#F3D9A0] font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition" > Desbloquear Criações Ilimitadas no VIP
+              className="w-full min-h-[44px] py-2.5 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-[#F3D9A0] font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition" > Desbloquear Criações Ilimitadas no VIP
             </button> </div> ) : (
         <> <div className="grid grid-cols-2 gap-2 bg-[#1D050B] p-1.5 rounded-xl border border-[#E9C987]/40 text-xs font-cinzel"> <button
             type="button" onClick={() => setActiveTab('desafio')}
-            className={`py-2 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
+            className={`min-h-[44px] py-2 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'desafio' ? 'bg-[#6D1629] text-[#F3D9A0] shadow' : 'text-[#FDF1EC]/70 hover:text-white' }`}
           > <Flame className="w-3.5 h-3.5" /> Verdade / Desafio
           </button> <button
             type="button" onClick={() => setActiveTab('posicao')}
-            className={`py-2 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
+            className={`min-h-[44px] py-2 rounded-lg font-bold transition flex items-center justify-center gap-1.5 ${
               activeTab === 'posicao' ? 'bg-[#6D1629] text-[#F3D9A0] shadow' : 'text-[#FDF1EC]/70 hover:text-white' }`}
           > <BookOpen className="w-3.5 h-3.5" /> Posição Íntima
           </button> </div> {/* Formulário de Desafio */}
         {activeTab === 'desafio' && (
-          <form onSubmit={handleSubmitChallenge} className="space-y-3 text-xs text-[#38101C]"> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Minijogo / Tipo da Carta:
+          <form onSubmit={handleSubmitChallenge} className="space-y-3 text-xs text-[#38101C]">
+            {/* Aviso claro: onde a carta criada vai parar */}
+            <div className="bg-[#1D050B] border border-[#E9C987]/50 rounded-xl px-3 py-2.5 flex items-start gap-2">
+              <Layers className="w-4 h-4 text-[#F3D9A0] shrink-0 mt-0.5" />
+              <p className="text-[11px] text-[#FDF1EC]/90 font-serif leading-snug">
+                Sua carta entra no baralho do <strong className="text-[#F3D9A0]">Verdade ou Desafio/Garrafa</strong> (ou do minijogo escolhido: Eu Nunca, Mais Provável, Prefere) e pode sair já na próxima rodada.
+              </p>
+            </div>
+
+            {/* Modelos de 1 toque */}
+            <div>
+              <label className="block font-bold text-[#6D3542] mb-1.5 font-cinzel">
+                Comece de um modelo (1 toque e complete a lacuna):
+              </label>
+              <div className="grid grid-cols-2 gap-1.5">
+                {CRIAR_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => applyTemplate(tpl)}
+                    aria-pressed={activeTemplateId === tpl.id}
+                    className={`min-h-[44px] px-2.5 py-2 rounded-xl border text-left transition ${
+                      activeTemplateId === tpl.id
+                        ? 'bg-[#6D1629] text-[#F3D9A0] border-[#E9C987] shadow'
+                        : 'bg-[#FFFAF0] text-[#38101C] border-[#E9C987]/50 hover:border-[#E9C987]'
+                    }`}
+                  >
+                    <span className="block text-[11px] font-bold leading-tight">{tpl.label}</span>
+                    <span className={`block text-[9px] font-cinzel mt-0.5 ${activeTemplateId === tpl.id ? 'text-[#F3D9A0]/80' : 'text-[#6D3542]'}`}>
+                      {KIND_LABEL[tpl.kind]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={variarCartaExistente}
+                className="w-full min-h-[44px] mt-1.5 px-3 py-2 bg-[#F2E4CA] hover:bg-[#EAD9B8] border border-[#E9C987]/60 text-[#6D1629] font-cinzel font-bold text-[11px] rounded-xl transition flex items-center justify-center gap-1.5"
+              >
+                <Shuffle className="w-4 h-4" /> Variar uma carta existente
+              </button>
+              {fillHint && (
+                <p role="status" className="mt-1.5 text-[11px] font-sans font-semibold text-[#6D1629] bg-[#FBF4E4] border border-[#E9C987]/60 rounded-lg px-2.5 py-2">
+                  {fillHint}
+                </p>
+              )}
+            </div>
+
+            <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Minijogo / Tipo da Carta:
               </label> <div className="grid grid-cols-3 gap-1.5"> {[
                   { id: 'verdade', label: ' Verdade' },
                   { id: 'desafio', label: ' Desafio' },
@@ -223,7 +367,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
                   <button
                     key={opt.id}
                     type="button" onClick={() => setChType(opt.id as CustomGameKind)}
-                    className={`py-1.5 px-1.5 rounded-lg font-bold border text-[11px] transition ${
+                    className={`min-h-[44px] py-1.5 px-1.5 rounded-lg font-bold border text-[11px] transition ${
                       chType === opt.id
                         ? 'bg-[#6D1629] text-[#F3D9A0] border-[#E9C987]' : 'bg-[#FFFAF0] text-[#38101C] border-[#E9C987]/40' }`}
                   > {opt.label}
@@ -231,42 +375,45 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
               </div> </div> <div className="grid grid-cols-2 gap-2"> <div> <label className="block font-bold text-[#6D3542] mb-1">Clima / Modo:</label> <select
                   value={chMode}
                   onChange={(e) => setChMode(e.target.value as GameMode)}
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" > <option value="amigos">Amigos (Leve)</option> <option value="esquenta">Esquenta</option> <option value="kama">Kama (+18)</option> </select> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Nível de Ousadia:</label> <select
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" > <option value="amigos">Amigos (Leve)</option> <option value="esquenta">Esquenta</option> <option value="kama">Kama (+18)</option> </select> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Nível de Ousadia:</label> <select
                   value={chLevel}
                   onChange={(e) => setChLevel(Number(e.target.value) as 1 | 2 | 3)}
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" > <option value={1}>Nível 1 (Leve)</option> <option value={2}>Nível 2 (Médio)</option> <option value={3}>Nível 3 (Picante)</option> </select> </div> </div> {chType === 'prefere' ? (
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" > <option value={1}>Nível 1 (Leve)</option> <option value={2}>Nível 2 (Médio)</option> <option value={3}>Nível 3 (Picante)</option> </select> </div> </div> {chType === 'prefere' ? (
               <div className="space-y-2"> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Opção A:
                   </label> <input
+                    ref={optionARef}
                     type="text" value={chOptionA}
-                    onChange={(e) => setChOptionA(e.target.value)}
-                    placeholder="Ex: Passar a noite vendado(a)..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs text-[#38101C]" required
+                    onChange={(e) => { setChOptionA(e.target.value); setActiveTemplateId(null); }}
+                    placeholder="Ex: Passar a noite vendado(a)..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px] text-[#38101C]" required
                   /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Opção B:
                   </label> <input
+                    ref={optionBRef}
                     type="text" value={chOptionB}
-                    onChange={(e) => setChOptionB(e.target.value)}
-                    placeholder="Ex: Ter total controle da noite..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs text-[#38101C]" required
+                    onChange={(e) => { setChOptionB(e.target.value); setActiveTemplateId(null); }}
+                    placeholder="Ex: Ter total controle da noite..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px] text-[#38101C]" required
                   /> </div> </div> ) : (
               <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Texto da Pergunta / Desafio:
                 </label> <textarea
+                  ref={textRef}
                   value={chText}
-                  onChange={(e) => setChText(e.target.value)}
+                  onChange={(e) => { setChText(e.target.value); setActiveTemplateId(null); }}
                   rows={3}
                   placeholder={
                     chType === 'eu_nunca' ? 'Ex: Eu nunca mandei mensagem para a pessoa errada...' : chType === 'mais_provavel' ? 'Ex: Quem é mais provável de esquecer onde deixou a roupa?' : 'Ex: Sussurre no ouvido de Pessoa B a sua fantasia mais secreta...' }
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2.5 text-xs text-[#38101C] focus:ring-1 focus:ring-[#6D1629]" required
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2.5 text-xs min-h-[44px] text-[#38101C] focus:ring-1 focus:ring-[#6D1629]" required
                 /> <span className="text-[10px] text-[#6D3542]/80 block"> Dica: Use <strong>Pessoa A</strong> para quem faz e <strong>Pessoa B</strong> para quem recebe.
                 </span> </div> )}
 
             <div className="grid grid-cols-2 gap-2"> <div> <label className="block font-bold text-[#6D3542] mb-1">Pontos ao Cumprir:</label> <input
                   type="number" value={chPoints}
                   onChange={(e) => setChPoints(Number(e.target.value))}
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" min={10}
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" min={10}
                   max={200}
                 /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Tempo (segundos, opcional):</label> <input
                   type="number" value={chTime || ''}
                   onChange={(e) => setChTime(e.target.value ? Number(e.target.value) : undefined)}
-                  placeholder="Ex: 30" className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" /> </div> </div> <button
-              type="submit" className="w-full py-3 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-xl shadow-md transition hover:brightness-110 mt-2" > Salvar Desafio no Baralho
+                  placeholder="Ex: 30" className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" /> </div> </div> <button
+              type="submit" className="w-full min-h-[44px] py-3 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-xl shadow-md transition hover:brightness-110 mt-2" > Salvar Desafio no Baralho
             </button> </form> )}
 
         {/* Formulário de Posição */}
@@ -275,35 +422,35 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
               </label> <input
                 type="text" value={posTitle}
                 onChange={(e) => setPosTitle(e.target.value)}
-                placeholder="Ex: Dança do Fogo, O Laço Secreto..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2.5 text-xs text-[#38101C]" required
+                placeholder="Ex: Dança do Fogo, O Laço Secreto..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2.5 text-xs min-h-[44px] text-[#38101C]" required
               /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Subtítulo / Foco:</label> <input
                 type="text" value={posSubtitle}
                 onChange={(e) => setPosSubtitle(e.target.value)}
-                placeholder="Ex: Foco em intimidade máxima e beijos no pescoço" className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" /> </div> <div className="grid grid-cols-2 gap-2"> <div> <label className="block font-bold text-[#6D3542] mb-1">Categoria:</label> <select
+                placeholder="Ex: Foco em intimidade máxima e beijos no pescoço" className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" /> </div> <div className="grid grid-cols-2 gap-2"> <div> <label className="block font-bold text-[#6D3542] mb-1">Categoria:</label> <select
                   value={posCategory}
                   onChange={(e) => setPosCategory(e.target.value as Position['category'])}
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" > <option value="classicas">Clássicas</option> <option value="controle">Controle</option> <option value="profundidade">Profundidade</option> <option value="acrobaticas">Acrobáticas</option> <option value="oral">Oral</option> <option value="menage">Ménage</option> <option value="swing">Swing</option> <option value="lgbtqia">LGBTQIA+</option> </select> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Local Sugerido:</label> <select
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" > <option value="classicas">Clássicas</option> <option value="controle">Controle</option> <option value="profundidade">Profundidade</option> <option value="acrobaticas">Acrobáticas</option> <option value="oral">Oral</option> <option value="menage">Ménage</option> <option value="swing">Swing</option> <option value="lgbtqia">LGBTQIA+</option> </select> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Local Sugerido:</label> <select
                   value={posLocation}
                   onChange={(e) => setPosLocation(e.target.value as Position['location'])}
-                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" > <option value="Cama">Cama</option> <option value="Sofá">Sofá</option> <option value="Chão / Tapete">Chão / Tapete</option> <option value="Em Pé">Em Pé</option> <option value="Chuveiro">Chuveiro</option> </select> </div> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Instruções Passo a Passo (1 por linha):</label> <textarea
+                  className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" > <option value="Cama">Cama</option> <option value="Sofá">Sofá</option> <option value="Chão / Tapete">Chão / Tapete</option> <option value="Em Pé">Em Pé</option> <option value="Chuveiro">Chuveiro</option> </select> </div> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Instruções Passo a Passo (1 por linha):</label> <textarea
                 value={posInstructions}
                 onChange={(e) => setPosInstructions(e.target.value)}
                 rows={3}
-                placeholder="1. Deitem-se de frente...&#10;2. Entrelacem as pernas...&#10;3. Mantenham o ritmo lento..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs text-[#38101C]" /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Dica de Conforto:</label> <input
+                placeholder="1. Deitem-se de frente...&#10;2. Entrelacem as pernas...&#10;3. Mantenham o ritmo lento..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px] text-[#38101C]" /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1">Dica de Conforto:</label> <input
                 type="text" value={posComfortTip}
                 onChange={(e) => setPosComfortTip(e.target.value)}
-                placeholder="Ex: Coloque uma almofada sob o quadril..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs" /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Foto da Posição (Opcional • salva só no seu aparelho):
+                placeholder="Ex: Coloque uma almofada sob o quadril..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px]" /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Foto da Posição (Opcional • salva só no seu aparelho):
               </label> {posPhotoUrl ? (
                 <div className="relative rounded-xl overflow-hidden border border-[#E9C987]/60 bg-[#150104]"> <img
                     src={posPhotoUrl}
                     alt="Prévia da posição" className="w-full h-36 object-cover" /> <button
                     type="button" onClick={() => setPosPhotoUrl(null)}
                     className="absolute top-2 right-2 bg-black/75 text-white p-1.5 rounded-full hover:bg-red-700 transition" aria-label="Remover foto" > <Trash2 className="w-3.5 h-3.5" /> </button> </div> ) : (
-                <label className="flex items-center justify-center gap-2 py-2.5 px-3 bg-[#FFFAF0] hover:bg-[#F5ECD7] border border-dashed border-[#E9C987] rounded-xl cursor-pointer text-xs font-bold text-[#6D1629] transition"> <Camera className="w-4 h-4" /> <span>{isProcessingPhoto ? 'Processando foto...' : 'Enviar Foto da Galeria / Câmera'}</span> <input
+                <label className="flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-3 bg-[#FFFAF0] hover:bg-[#F5ECD7] border border-dashed border-[#E9C987] rounded-xl cursor-pointer text-xs font-bold text-[#6D1629] transition"> <Camera className="w-4 h-4" /> <span>{isProcessingPhoto ? 'Processando foto...' : 'Enviar Foto da Galeria / Câmera'}</span> <input
                     type="file" accept="image/*" onChange={handlePhotoChange}
                     className="hidden" /> </label> )}
             </div> <button
-              type="submit" className="w-full py-3 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-xl shadow-md transition hover:brightness-110 mt-2" > Salvar Posição no Catálogo
+              type="submit" className="w-full min-h-[44px] py-3 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-xl shadow-md transition hover:brightness-110 mt-2" > Salvar Posição no Catálogo
             </button> </form> )}
         </> )}
       </div> </div> );

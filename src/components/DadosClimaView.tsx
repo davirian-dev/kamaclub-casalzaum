@@ -4,6 +4,7 @@ import { canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { drawFromBag } from '../utils/deck';
+import { DADOS_FACES_EXTRA } from '../data/extraContent6';
 import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -99,9 +100,14 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Sentado(a) na beira da cama',
     'Perto da janela à meia-luz' ];
 
-  const acoes = gameMode === 'amigos' ? ACOES_AMIGOS : ACOES_INTIMAS;
-  const ritmos = gameMode === 'amigos' ? RITMOS_AMIGOS : RITMOS_INTIMOS;
-  const locais = gameMode === 'amigos' ? LOCAIS_AMIGOS : LOCAIS_INTIMOS;
+  type RollMode = 'clima' | 'ousado' | 'grupo';
+  const [rollMode, setRollMode] = useState<RollMode>(gameMode === 'amigos' ? 'grupo' : 'clima');
+  const [timerLeft, setTimerLeft] = useState<number | null>(null);
+  const [comboCount, setComboCount] = useState(0);
+  const extra = DADOS_FACES_EXTRA[rollMode];
+  const acoes = [...(rollMode === 'grupo' ? ACOES_AMIGOS : ACOES_INTIMAS), ...extra.acoes];
+  const ritmos = [...(rollMode === 'grupo' ? RITMOS_AMIGOS : RITMOS_INTIMOS), ...extra.ritmos];
+  const locais = [...(rollMode === 'grupo' ? LOCAIS_AMIGOS : LOCAIS_INTIMOS), ...extra.locais];
 
   const [dadoAcao, setDadoAcao] = useState(acoes[0]);
   const [dadoRitmo, setDadoRitmo] = useState(ritmos[0]);
@@ -116,7 +122,14 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     setDadoLocal(locais[0]);
     setActivePair(null);
     setHasRolled(false);
-  }, [gameMode]);
+  }, [gameMode, rollMode]);
+
+  useEffect(() => {
+    if (timerLeft === null || timerLeft <= 0) return;
+    const t = window.setTimeout(() => setTimerLeft((v) => (v === null ? null : Math.max(0, v - 1))), 1000);
+    if (timerLeft === 1) audioPlayer.playSuccessChime();
+    return () => window.clearTimeout(t);
+  }, [timerLeft]);
 
   const pickPair = (): [string, string] | null => {
     if (participants.length < 2) return null;
@@ -149,10 +162,21 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
 
       if (count > 8) {
         clearInterval(interval);
-        // resultado final sem repetir componente até esgotar cada dado
-        setDadoAcao(drawFromBag(`dado-acao-${gameMode}`, acoes, { avoidId: dadoAcao }) || acoes[0]);
-        setDadoRitmo(drawFromBag(`dado-ritmo-${gameMode}`, ritmos, { avoidId: dadoRitmo }) || ritmos[0]);
-        setDadoLocal(drawFromBag(`dado-local-${gameMode}`, locais, { avoidId: dadoLocal }) || locais[0]);
+        // combinação inteira sem repetir até esgotar (histórico no aparelho)
+        let fa = acoes[0], fr = ritmos[0], fl = locais[0];
+        let seen: string[] = [];
+        try { seen = JSON.parse(localStorage.getItem(`kama_dados_combos_${rollMode}`) || '[]'); } catch { /* ignore */ }
+        for (let tries = 0; tries < 12; tries++) {
+          fa = drawFromBag(`dado-acao-${rollMode}`, acoes, { avoidId: dadoAcao }) || acoes[0];
+          fr = drawFromBag(`dado-ritmo-${rollMode}`, ritmos, { avoidId: dadoRitmo }) || ritmos[0];
+          fl = drawFromBag(`dado-local-${rollMode}`, locais, { avoidId: dadoLocal }) || locais[0];
+          if (!seen.includes(`${fa}|${fr}|${fl}`)) break;
+        }
+        const combo = `${fa}|${fr}|${fl}`;
+        const nextSeen = seen.includes(combo) ? seen : [...seen, combo].slice(-300);
+        try { localStorage.setItem(`kama_dados_combos_${rollMode}`, JSON.stringify(nextSeen)); } catch { /* ignore */ }
+        setComboCount(nextSeen.length);
+        setDadoAcao(fa); setDadoRitmo(fr); setDadoLocal(fl);
         setActivePair(pickPair());
         setIsRolling(false);
         setHasRolled(true);

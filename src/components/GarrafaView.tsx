@@ -5,6 +5,8 @@ import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { drawFromBag, banId } from '../utils/deck';
+import { INITIAL_PRENDAS } from '../data/mockData';
+import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import confetti from 'canvas-confetti';
 
 interface GarrafaViewProps {
@@ -37,6 +39,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const [activeTarget, setActiveTarget] = useState<Participant | null>(null);
   const [chosenChallenge, setChosenChallenge] = useState<Challenge | null>(null);
   const [bottleStats, setBottleStats] = useState<Record<string, { done: number; drinks: number }>>({});
+  const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinTimerRef = useRef<number | null>(null);
 
   // Limpeza de timeout em caso de desmontagem rápida do componente
