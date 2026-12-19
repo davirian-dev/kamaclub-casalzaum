@@ -70,13 +70,14 @@ export function postureFamily(p: Position): PostureFamily {
 export function positionGoal(p: Position): PositionGoal {
   const t = norm(`${p.title} ${p.focus} ${p.subtitle}`);
   if (p.category === 'oral' || has(t, ['oral', 'felacao', 'cunilingua', '69'])) return 'oral';
+  if (has(t, ['novidade', 'inedito', 'diferente', 'exotic', 'torcao', 'perpendicular', 'diagonal', 'angulo lateral', 'angulo diagonal', 'transicao', 'invertid'])) return 'novidade';
   if (has(t, ['profundidade', 'ponto g', 'prostata', 'profundo', 'angulo'])) return 'profundidade';
   if (p.category === 'acrobaticas' || has(t, ['adrenalina', 'forca', 'resistencia', 'rapidinha']))
     return 'adrenalina';
   if (p.category === 'controle' || has(t, ['controle', 'dominacao', 'ritmo proprio', 'dita o ritmo']))
     return 'controle';
   if (has(t, ['conforto', 'relax', 'preguica', 'suave', 'descanso'])) return 'conforto';
-  if (has(t, ['novidade', 'inedito', 'diferente', 'exotic'])) return 'novidade';
+  if (has(t, ['novidade', 'inedito', 'diferente', 'exotic', 'torcao', 'perpendicular', 'diagonal', 'angulo lateral', 'angulo diagonal', 'transicao', 'invertid'])) return 'novidade';
   return 'intimidade';
 }
 
