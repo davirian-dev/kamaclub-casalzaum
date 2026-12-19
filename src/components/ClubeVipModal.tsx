@@ -137,11 +137,11 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
         <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-[#C99B4E] to-[#F3D9A0] p-0.5 shadow-lg shadow-amber-500/30 flex items-center justify-center"> <Crown className="w-8 h-8 text-black" /> </div> <div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CLUBE DO CASALZÃO VIP
           </h2> <p className="text-xs text-[#7A3B47] font-serif"> Acesso Completo &amp; Sem Limites ao Kama &amp; Desafios
           </p> </div> {/* Benefícios Liberados */}
-        <div className="bg-[#FFFAF0] p-3 rounded-xl border border-[#E9C987]/50 text-left space-y-1.5 text-xs text-[#38101C]"> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> 150 Posições exclusivas com ilustrações fine-art
+        <div className="bg-[#FFFAF0] p-3 rounded-xl border border-[#E9C987]/50 text-left space-y-1.5 text-xs text-[#38101C]"> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> 110 posições VIP do guia (40 já são grátis) com ilustrações fine-art
           </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> Módulos especiais: Ménage, Swing e LGBTQIA+
           </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> Jogo da Garrafa +18 &amp; Verdade ou Desafio Extremo
-          </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> 200+ Lugares &amp; Cartas românticas de ideias
-          </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> Bloqueio com PIN &amp; Acesso vitalício sem mensalidade
+          </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> Lugares, ideias, fetiches e matches do casal liberados
+          </div> <div className="flex items-center gap-1.5 font-medium"> <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" /> Acesso vitalício sem mensalidade, com código de restauração
           </div> </div> {/* Oferta Checkout Pro Mercado Pago */}
         <div className="bg-[#EEDCAE] p-3.5 rounded-xl border border-[#B98A3E]/40 space-y-2.5"> <span className="text-[10px] text-[#6D3542] font-bold block uppercase tracking-wider"> Pagamento Único • Liberação Automática na Hora:
           </span> <div className="text-2xl font-bold font-cinzel text-[#6D1629]"> R$ 29,90 <span className="text-xs font-sans text-[#6D3542]">/ Vitalício</span> </div> {isVip ? (
@@ -151,7 +151,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
                 onClick={handleCheckoutMercadoPago}
                 disabled={isLoadingCheckout}
                 className="w-full min-h-[48px] py-3 bg-gradient-to-r from-[#6D1629] via-[#B2334D] to-[#6D1629] text-[#F3D9A0] font-cinzel font-bold text-xs rounded-xl shadow-lg hover:brightness-110 disabled:opacity-60 transition flex items-center justify-center gap-1.5 border border-[#E9C987]/50" > <CreditCard className="w-4 h-4" /> {isLoadingCheckout
-                  ? 'ABRINDO MERCADO PAGO...' : 'ASSINAR VIP PELO MERCADO PAGO'}
+                  ? 'ABRINDO MERCADO PAGO...' : 'LIBERAR VIP PELO MERCADO PAGO'}
               </button> <p className="text-[11px] text-[#6D3542] font-serif leading-snug"> Pagamento 100% verificado pelo Mercado Pago. Assim que aprovar, você retorna ao app com o VIP liberado automaticamente — e recebe um código de restauração para não perder o VIP ao trocar de aparelho.
               </p> </div> )}
         </div>

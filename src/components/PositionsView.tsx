@@ -33,6 +33,14 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   onGoToSetup
 }) => {
   const [selectedPosition, setSelectedPosition] = useState<Position | null>(null);
+  // Voltar do Android fecha o detalhe em vez de sair do app
+  useEffect(() => {
+    if (!selectedPosition) return;
+    window.history.pushState({ kamaPosicao: selectedPosition.id }, '');
+    const onPop = () => setSelectedPosition(null);
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [selectedPosition?.id]);
   const [filterTab, setFilterTab] = useState<'todas' | 'favoritas' | 'fazer' | 'feitas'>('todas');
   const [activeRoleView, setActiveRoleView] = useState<'ativo' | 'passivo' | 'versatil'>('ativo');
   const [selectedCategory, setSelectedCategory] = useState<string>('todas');
@@ -278,7 +286,19 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
                   onClick={onOpenVipModal}
                   className="mt-2 px-4 py-1.5 kama-gold-btn font-cinzel font-bold text-xs rounded-full shadow-lg" > Liberar via Mercado Pago (Pix)
                 </button> </div> )}
-          </div> {/* Seletor Dinâmico por Papel (Ativo / Passivo / Versátil) */}
+          </div> {isLocked ? (
+            <div className="bg-[#EFE2C8] p-4 rounded-xl border border-[#E9C987]/40 text-center space-y-2">
+              <Lock className="w-6 h-6 mx-auto text-[#6D1629]" />
+              <p className="text-xs text-[#38101C] font-sans leading-relaxed">
+                As dicas por papel, o passo a passo e a dica de conforto desta posição fazem parte do VIP Vitalício (R$ 29,90, pagamento único).
+              </p>
+              <button onClick={onOpenVipModal} className="px-4 py-2 kama-gold-btn font-cinzel font-bold text-xs rounded-full shadow">
+                Liberar o guia completo
+              </button>
+            </div>
+          ) : (
+            <>
+{/* Seletor Dinâmico por Papel (Ativo / Passivo / Versátil) */}
           <div className="bg-[#EFE2C8] p-2.5 rounded-xl border border-[#E9C987]/40 space-y-2"> <span className="text-[10px] font-cinzel font-bold text-[#6D3542] block text-center"> DICAS PERSONALIZADAS POR PAPEL:
             </span> <div className="grid grid-cols-3 gap-1.5 text-xs font-sans"> <button
                 onClick={() => setActiveRoleView('ativo')}
@@ -306,9 +326,11 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             </ol> </div> {/* Dica de Conforto */}
           <div className="bg-[#F5EAD0] border-l-2 border-[#6D1629] p-2.5 rounded-r-lg text-xs text-[#38101C] font-sans"> <strong className="text-[#6D1629] block font-cinzel text-[11px] mb-0.5"> Dica de Conforto:
             </strong> {selectedPosition.comfortTip}
-          </div> {/* Barra de Ações (Feita, Favorita, Fazer) */}
+          </div>             </>
+          )}
+          {/* Barra de Ações (Feita, Favorita, Fazer) */}
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E9C987]/30"> <button
-              onClick={() => onToggleDone(selectedPosition.id)}
+              onClick={() => { if (isLocked) { onOpenVipModal(); return; } onToggleDone(selectedPosition.id); }}
               className={`py-2 rounded-xl text-xs font-bold font-sans flex items-center justify-center gap-1 transition ${
                 isDone
                   ? 'bg-emerald-700 text-white shadow-md' : 'bg-[#38101C] text-[#FDF1EC] hover:bg-[#4A1220]' }`}

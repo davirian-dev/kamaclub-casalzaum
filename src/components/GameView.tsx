@@ -551,7 +551,7 @@ export const GameView: React.FC<GameViewProps> = ({
               </p> )}
 
             {/* Texto do Desafio com Nomes Injetados e Pronomes Adaptativos */}
-            <p className="font-serif text-[20px] sm:text-2xl text-[#38101C] leading-snug my-3 font-medium px-2"> {injectNames(currentChallenge.text, activeAuthor, activeTarget)}
+            <p className="font-serif text-[20px] sm:text-2xl text-[#38101C] leading-snug my-3 font-medium px-2"> {injectNames(currentChallenge.text, activeTarget, activeAuthor)}
             </p> {/* Cronômetro (se houver) */}
             {timerLeft !== null && (
               <div className="my-3 flex flex-col items-center justify-center"> <div className="flex items-center gap-2 bg-[#F5EAD0] px-4 py-1.5 rounded-full border border-[#E9C987]/50 text-[#38101C]"> <span className="font-mono font-bold text-sm"> {Math.floor(timerLeft / 60)}:{String(timerLeft % 60).padStart(2, '0')}

@@ -293,7 +293,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                 </strong> </div> <div className="bg-yellow-200/80 p-2 rounded-lg border border-yellow-400/50"> <span className="text-[10px] font-bold text-amber-800 block font-cinzel"> GARGALO (QUEM RECEBE):
                 </span> <strong className="text-[#38101C] font-cinzel text-sm"> {activeTarget.name}
                 </strong> </div> </div> <div className="bg-[#FBF4E4] p-3 rounded-lg border border-[#E9C987]/40"> <span className="text-[10px] uppercase font-cinzel font-bold text-[#6D1629] block mb-1"> DESAFIO DA GARRAFA:
-              </span> <p className="font-serif text-sm text-[#38101C] leading-relaxed italic font-medium"> {injectNames(chosenChallenge.text, activeAuthor, activeTarget)}
+              </span> <p className="font-serif text-sm text-[#38101C] leading-relaxed italic font-medium"> {injectNames(chosenChallenge.text, activeTarget, activeAuthor)}
               </p> </div> <div className="grid grid-cols-3 gap-2 pt-1"> <button
                 onClick={() => {
                   if (activeTarget) {
@@ -337,7 +337,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                   setActiveAuthor(null);
                   setChosenChallenge(null);
                 }}
-                className="py-2.5 px-2 bg-[#38101C] hover:bg-[#45111B] text-[#FDF1EC] font-cinzel font-bold text-[11px] rounded-xl border border-[#E9C987]/35 transition flex items-center justify-center gap-1" > <span>⏭️ Pular</span> </button> </div> <button
+                className="py-2.5 px-2 bg-[#38101C] hover:bg-[#45111B] text-[#FDF1EC] font-cinzel font-bold text-[11px] rounded-xl border border-[#E9C987]/35 transition flex items-center justify-center gap-1" > <span>Pular</span> </button> </div> <button
               onClick={() => {
                 banId(`garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, chosenChallenge.id);
                 audioPlayer.playClick();

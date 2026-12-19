@@ -129,7 +129,7 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
               gameMode === 'kama' && isVip
                 ? 'bg-[#6D1629] text-white border-[#E9C987] font-bold shadow-md' : 'bg-[#F2E4CA] text-[#38101C] border-[#E9C987]/40 hover:bg-[#EBD6B5]' }`}
           > {!isVip && (
-              <span className="absolute top-1.5 right-1.5 inline-flex items-center gap-0.5 bg-[#6D1629] text-[#F3D9A0] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full"> <Lock className="w-2.5 h-2.5" /> VIP
+              <span className="inline-flex mb-0.5 items-center gap-0.5 bg-[#6D1629] text-[#F3D9A0] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full"> <Lock className="w-2.5 h-2.5" /> VIP
               </span> )}
              <span className="text-xs block font-cinzel">Kama +18</span> <span className="text-[10px] opacity-80">Sem tabus</span> </button> </div> </div> {/* Bloco 2: Filtro Sem Preconceito / Discrição Tradicional */}
       <div className="card-pergaminho p-3.5 border border-[#E9C987]/40 flex items-center justify-between"> <div className="flex items-center gap-2"> <ShieldCheck className="w-5 h-5 text-[#6D1629]" /> <div> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> Modo Tradicional (Homem & Mulher)

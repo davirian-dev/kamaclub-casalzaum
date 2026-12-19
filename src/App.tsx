@@ -78,6 +78,20 @@ export const App: React.FC = () => {
   const [isConquistasModalOpen, setIsConquistasModalOpen] = useState(false);
   const [isCriarModalOpen, setIsCriarModalOpen] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  // Voltar do Android fecha o modal aberto em vez de sair do app
+  const anyModalOpen = isVipModalOpen || isConquistasModalOpen || isCriarModalOpen || isResetConfirmOpen;
+  useEffect(() => {
+    if (!anyModalOpen) return;
+    window.history.pushState({ kamaModal: true }, '');
+    const onPop = () => {
+      setIsVipModalOpen(false);
+      setIsConquistasModalOpen(false);
+      setIsCriarModalOpen(false);
+      setIsResetConfirmOpen(false);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [anyModalOpen]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const originalTitleRef = useRef<string>(document.title || 'KamaClub Casalzaum');
@@ -223,7 +237,7 @@ export const App: React.FC = () => {
     const handler = (e: any) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      setShowInstallBanner(true);
+      if (!localStorage.getItem('kama_install_dismissed')) setShowInstallBanner(true);
     };
     window.addEventListener('beforeinstallprompt', handler);
 
@@ -856,11 +870,11 @@ export const App: React.FC = () => {
     <div className="min-h-screen bg-[#130308] flex justify-center items-start sm:py-6"> {/* Contêiner Principal: No celular ocupa 100% da largura/altura sem travar rolagem; no PC centraliza com moldura */}
       <div className="w-full sm:max-w-md min-h-screen bg-damasco text-[#FDF1EC] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#3A0C18]"> {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
         {showInstallBanner && (
-          <div className="kama-gold-btn px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md sticky top-0"> <div className="flex items-center gap-1.5"> <Download className="w-4 h-4" /> <span>Instalar Kama & Desafios no Celular?</span> </div> <div className="flex items-center gap-2"> <button
+          <div className="kama-gold-btn px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md"> <div className="flex items-center gap-1.5"> <Download className="w-4 h-4" /> <span>Instalar Kama & Desafios no Celular?</span> </div> <div className="flex items-center gap-2"> <button
                 onClick={handleInstallClick}
                 className="bg-black text-white px-2 py-0.5 rounded text-[10px] font-cinzel" > Instalar
               </button> <button
-                onClick={() => setShowInstallBanner(false)}
+                onClick={() => { localStorage.setItem('kama_install_dismissed', 'true'); setShowInstallBanner(false); }}
                 className="text-black/70 font-bold" aria-label="Fechar aviso de instalação" > ✕
               </button> </div> </div> )}
 
