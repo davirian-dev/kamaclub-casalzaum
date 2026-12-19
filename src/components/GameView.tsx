@@ -56,7 +56,15 @@ export const GameView: React.FC<GameViewProps> = ({
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [activeAuthor, setActiveAuthor] = useState<Participant | null>(null);
   const [activeTarget, setActiveTarget] = useState<Participant | null>(null);
-  const [selectedSubGame, setSelectedSubGame] = useState<'verdade_desafio' | 'garrafa' | 'eu_nunca' | 'dados_clima' | 'mais_provavel' | 'prefere'>('verdade_desafio');
+  const [selectedSubGame, setSelectedSubGameState] = useState<'verdade_desafio' | 'garrafa' | 'eu_nunca' | 'dados_clima' | 'mais_provavel' | 'prefere'>(() => {
+    const saved = localStorage.getItem('kama_sub_game');
+    return saved === 'garrafa' || saved === 'eu_nunca' || saved === 'dados_clima' || saved === 'mais_provavel' || saved === 'prefere'
+      ? saved : 'verdade_desafio';
+  });
+  const setSelectedSubGame = (mode: typeof selectedSubGame) => {
+    setSelectedSubGameState(mode);
+    try { localStorage.setItem('kama_sub_game', mode); } catch { /* vale nesta visita */ }
+  };
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [internalRoundNumber, setInternalRoundNumber] = useState(1);
   const roundNumber = externalRoundNumber ?? internalRoundNumber;
@@ -395,7 +403,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   return (
     <div className="space-y-3.5"> {/* Modos em chips roláveis (prévia vinho aprovada) */}
-      <div className="kama-chips flex gap-2 overflow-x-auto no-scrollbar -mx-3.5 px-3.5 py-0.5" role="group" aria-label="Modos de jogo"><button onClick={() => { setSelectedSubGame('verdade_desafio'); setChosenType(null); }} aria-pressed={selectedSubGame === 'verdade_desafio'} className={`kama-chip shrink-0 flex items-center gap-2 min-h-[48px] px-4 rounded-full border text-sm font-bold ${selectedSubGame === 'verdade_desafio' ? 'kama-gold-btn border-[#E9C987]' : 'kama-glass text-[#FDF1EC]/85'}`}><Heart className="w-[18px] h-[18px]" />V ou D</button>
+      <div className="kama-chips kama-modes-sticky flex gap-2 overflow-x-auto no-scrollbar -mx-3.5 px-3.5" role="group" aria-label="Modos de jogo"><button onClick={() => { setSelectedSubGame('verdade_desafio'); setChosenType(null); }} aria-pressed={selectedSubGame === 'verdade_desafio'} className={`kama-chip shrink-0 flex items-center gap-2 min-h-[48px] px-4 rounded-full border text-sm font-bold ${selectedSubGame === 'verdade_desafio' ? 'kama-gold-btn border-[#E9C987]' : 'kama-glass text-[#FDF1EC]/85'}`}><Heart className="w-[18px] h-[18px]" />V ou D</button>
         <button onClick={() => setSelectedSubGame('garrafa')} aria-pressed={selectedSubGame === 'garrafa'} className={`kama-chip shrink-0 flex items-center gap-2 min-h-[48px] px-4 rounded-full border text-sm font-bold ${selectedSubGame === 'garrafa' ? 'kama-gold-btn border-[#E9C987]' : 'kama-glass text-[#FDF1EC]/85'}`}><Wine className="w-[18px] h-[18px]" />Garrafa</button>
         <button onClick={() => setSelectedSubGame('eu_nunca')} aria-pressed={selectedSubGame === 'eu_nunca'} className={`kama-chip shrink-0 flex items-center gap-2 min-h-[48px] px-4 rounded-full border text-sm font-bold ${selectedSubGame === 'eu_nunca' ? 'kama-gold-btn border-[#E9C987]' : 'kama-glass text-[#FDF1EC]/85'}`}><EyeOff className="w-[18px] h-[18px]" />Eu Nunca</button>
         <button onClick={() => setSelectedSubGame('dados_clima')} aria-pressed={selectedSubGame === 'dados_clima'} className={`kama-chip shrink-0 flex items-center gap-2 min-h-[48px] px-4 rounded-full border text-sm font-bold ${selectedSubGame === 'dados_clima' ? 'kama-gold-btn border-[#E9C987]' : 'kama-glass text-[#FDF1EC]/85'}`}><Dices className="w-[18px] h-[18px]" />Dados Clima</button>
@@ -464,10 +472,13 @@ export const GameView: React.FC<GameViewProps> = ({
           />} {/* Vez da rodada em uma linha (prévia vinho aprovada) */}
           <div className="kama-glass rounded-full pl-4 pr-1.5 py-1.5 flex items-center justify-between gap-2 bg-[#2C0812]/60">
             <p className="text-[13px] min-w-0 flex-1">
-              <strong className={isSpinningTurn ? 'text-[#F3D9A0] animate-pulse' : ''}>{activeAuthor ? activeAuthor.name : '—'}</strong>
+              {activeAuthor && activeTarget ? (<>
+              <strong className={isSpinningTurn ? 'text-[#F3D9A0] animate-pulse' : ''}>{activeAuthor.name}</strong>
               <span className="text-[#E6C2B8]"> pergunta · </span>
-              <strong className={isSpinningTurn ? 'text-[#F3D9A0] animate-pulse' : ''}>{activeTarget ? activeTarget.name : '—'}</strong>
-              <span className="text-[#E6C2B8]"> responde</span><span className="block text-[10px] font-extrabold tracking-[0.18em] text-[#E9C987]">RODADA {roundNumber} · N{autoLevel}</span>
+              <strong className={isSpinningTurn ? 'text-[#F3D9A0] animate-pulse' : ''}>{activeTarget.name}</strong>
+              <span className="text-[#E6C2B8]"> responde</span></>) : (
+              <span className="text-[#E6C2B8]">Gire pra sortear quem pergunta e quem responde</span>)}
+              <span className="block text-[10px] font-extrabold tracking-[0.18em] text-[#E9C987]">RODADA {roundNumber} · CLIMA ATÉ N{effectiveLevel}</span>
             </p>
 {onResetGame && (
               <button onClick={onResetGame} aria-label="Nova rodada / limpar jogadores" title="Nova rodada / limpar" className="kama-glass shrink-0 w-10 h-10 rounded-full grid place-items-center text-[#E6C2B8]">
@@ -539,7 +550,7 @@ export const GameView: React.FC<GameViewProps> = ({
           {/* Card Pergaminho do Desafio / Verdade (só revela após escolher) */}
           {chosenType && !isRevealPending && (
           <div className="card-pergaminho p-5 pt-6 text-center relative overflow-hidden" key={currentChallenge.id}> <span className="kama-corner tl" aria-hidden="true">K<br/>♥</span><span className="kama-corner br" aria-hidden="true">K<br/>♥</span> {/* Selo do Nível */}
-            <div className="inline-block bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3"> {currentChallenge.type.replace('_', ' ')} • Nível {currentChallenge.level} ({gameMode}) • restam {deck.remaining} de {deck.total}
+            <div className="inline-block bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3"> {currentChallenge.type.replace('_', ' ')} • Carta nível {currentChallenge.level} de até N{effectiveLevel} ({gameMode}) • {deck.remaining} de {deck.total} no baralho
             </div> {/* Ilustração ou Ícone da Carta */}
             <div className="w-[52px] h-[52px] mx-auto my-2 rounded-full border border-[#E9C987]/80 overflow-hidden shadow-[0_16px_34px_-12px_rgba(109,22,41,0.75)] bg-gradient-to-br from-[#B2334D] via-[#6D1629] to-[#3A0C18] flex items-center justify-center relative"> {gameMode === 'amigos' ? (
                 <Wine className="w-8 h-8 text-[#F3D9A0]" /> ) : chosenType ? (
@@ -568,9 +579,9 @@ export const GameView: React.FC<GameViewProps> = ({
                     className="p-1 rounded-full bg-[#38101C] text-white hover:bg-black transition" > <RotateCcw className="w-3.5 h-3.5" /> </button> </div> <span className="text-[10px] text-[#7A3B47] mt-1 font-sans"> Timer na carta • Cronometre a ação!
                 </span> </div> )}
 
-            <div className="mt-3 text-left" aria-label={`Baralho sem repetir: restam ${deck.remaining} de ${deck.total}`}>
+            <div className="mt-3 text-left" aria-label={`Baralho sem repetir: ${deck.remaining} de ${deck.total} contando a carta atual`}>
               <div className="h-1.5 rounded-full bg-[#38101C]/15 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[#B2334D] to-[#E9C987] transition-all duration-300" style={{ width: `${deck.total ? Math.round(((deck.total - deck.remaining) / deck.total) * 100) : 0}%` }} /></div>
-              <p className="text-[11px] text-[#6D3542] mt-1 flex justify-between"><span>Baralho sem repetir</span><span>restam {deck.remaining} de {deck.total}</span></p>
+              <p className="text-[11px] text-[#6D3542] mt-1 flex justify-between"><span>Baralho sem repetir (contando esta)</span><span>{deck.remaining} de {deck.total}</span></p>
             </div>
             {/* Botão de Conclusão e Ações de Jogo */}
             <div className="space-y-2 mt-4"> <button

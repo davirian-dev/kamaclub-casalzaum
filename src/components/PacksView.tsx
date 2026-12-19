@@ -124,6 +124,13 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
   const deck = useShuffleDeck(`pack-${pack.id}`, pool, { order: (c) => c.level });
   const card = deck.current;
   const [scored, setScored] = useState<string[]>(() => readScored());
+  const [finished, setFinished] = useState(false);
+
+  // Última carta do ciclo: mostra a tela de fim em vez de repetir em silêncio
+  const advance = () => {
+    if (deck.remaining <= 1) setFinished(true);
+    else deck.next();
+  };
 
   // Carta exibida (agregado, sem identificar pacote nem carta).
   useEffect(() => {
@@ -146,7 +153,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
       onCompleteCard(0, false);
       onNotify?.('Carta feita de novo — essa já pontuou neste aparelho.');
     }
-    deck.next();
+    advance();
   };
 
   const handleVipClick = () => {
@@ -178,6 +185,35 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
         </p>
       </div>
 
+{finished ? (
+        <div className="bg-[#FBF4E4] border-2 border-[#E9C987] rounded-2xl p-5 text-center space-y-3">
+          <Sparkles className="w-8 h-8 mx-auto text-[#6D1629]" aria-hidden />
+          <h4 className="font-serif text-xl font-semibold text-[#38101C]">
+            {isVip ? 'Vocês fecharam o pacote!' : 'Fim da prévia grátis'}
+          </h4>
+          <p className="text-[14px] text-[#6D3542] font-serif leading-relaxed">
+            {isVip
+              ? `As ${pack.cards.length} cartas de ${pack.title} passaram sem repetir. Reiniciem o baralho pra jogar de novo (as banidas voltam).`
+              : `Vocês viram as ${FREE_CARDS_PER_PACK} cartas grátis de ${pack.title}. As outras ${lockedCount}, incluindo os níveis picante e bem picante, estão no VIP Vitalício (R$ 29,90, pagamento único, sem mensalidade).`}
+          </p>
+          {!isVip && (
+            <button type="button" onClick={handleVipClick}
+              className="w-full min-h-[48px] py-2.5 px-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow">
+              Liberar o pacote completo no VIP
+            </button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => { deck.reset(); setFinished(false); }}
+              className="min-h-[44px] py-2 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-[11px] font-cinzel font-bold">
+              {isVip ? 'Jogar de novo' : 'Rever as grátis'}
+            </button>
+            <button type="button" onClick={onBack}
+              className="min-h-[44px] py-2 px-3 text-[#6D3542] rounded-xl text-[11px] font-cinzel font-bold">
+              Voltar aos pacotes
+            </button>
+          </div>
+        </div>
+      ) : (<>
       <article className="bg-[#FBF4E4] border border-[#E9C987]/70 rounded-2xl p-4 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] font-cinzel font-bold tracking-[0.18em] text-[#B98A3E]">
@@ -205,28 +241,29 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
         </button>
         <button
           type="button"
-          onClick={() => deck.next()}
+          onClick={advance}
           className="min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition flex items-center justify-center gap-1.5"
         >
           <SkipForward className="w-4 h-4" aria-hidden /> Pular sem punição
         </button>
         <button
           type="button"
-          onClick={() => { deck.banCurrent(); onNotify?.('Carta tirada deste baralho até o próximo reinício.'); }}
+          onClick={() => { if (deck.remaining <= 1) setFinished(true); else deck.banCurrent(); onNotify?.('Carta tirada deste baralho até o próximo reinício.'); }}
           className="min-h-[44px] py-2 px-3 text-[#6D3542] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5"
         >
           <EyeOff className="w-3.5 h-3.5" aria-hidden /> Não curtimos
         </button>
         <button
           type="button"
-          onClick={() => { deck.reset(); onNotify?.('Baralho do pacote reiniciado (cartas banidas voltam).'); }}
+          onClick={() => { deck.reset(); setFinished(false); onNotify?.('Baralho do pacote reiniciado (cartas banidas voltam).'); }}
           className="min-h-[44px] py-2 px-3 text-[#6D3542] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden /> Reiniciar baralho
         </button>
       </div>
 
-      {!isVip && (
+      </>)}
+      {!isVip && !finished && (
         <div className="border-2 border-dashed border-[#E9C987] rounded-2xl p-3.5 space-y-2 bg-[#6D1629]/5">
           <p className="text-[13px] text-[#38101C] font-serif leading-relaxed flex gap-2">
             <Lock className="w-4 h-4 shrink-0 mt-0.5 text-[#6D1629]" aria-hidden />

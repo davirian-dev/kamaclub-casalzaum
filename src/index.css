@@ -228,6 +228,9 @@ button:active{transform:scale(.97)}
 }
 
 /* Fileira de modos: início alinhado + fade nas bordas indicando rolagem */
-.kama-chips{mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 28px),transparent 100%);
-  scroll-padding-left:14px}
+.kama-chips{mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
+/* Fileira de modos grudada logo abaixo do header fixo, sem ficar cortada sob ele */
+.kama-modes-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 60px);z-index:30;
+  background:linear-gradient(180deg,rgba(29,5,11,.96),rgba(29,5,11,.88));backdrop-filter:blur(10px);
+  padding-top:6px;padding-bottom:6px}

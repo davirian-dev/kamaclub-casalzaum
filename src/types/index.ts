@@ -22,7 +22,7 @@ export interface Position {
   category: 'classicas' | 'controle' | 'profundidade' | 'acrobaticas' | 'oral' | 'menage' | 'swing' | 'lgbtqia';
   complexity: 'Iniciante' | 'Intermediário' | 'Avançado' | 'Acrobático';
   intensity: 'Leve' | 'Média' | 'Alta' | 'Intensa';
-  location: 'Cama' | 'Sofá' | 'Chão / Tapete' | 'Em Pé' | 'Chuveiro';
+  location: 'Cama' | 'Sofá' | 'Chão / Tapete' | 'Em Pé' | 'Chuveiro' | 'Quarto';
   focus: string;
   rating: number;
   illustrationUrl: string;
@@ -34,6 +34,7 @@ export interface Position {
   passiveTip?: string;
   versatileTip?: string;
   roleFocus?: IntimateRole;
+  aliases?: string; // nomes clássicos alternativos, só pra busca
   isVip?: boolean;
 }
 

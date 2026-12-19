@@ -59,7 +59,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   return (
     <div className="space-y-4"> {/* Barra de Controle do Eu Nunca */}
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel"> <div className="flex items-center gap-1.5">  <span className="text-[#F3D9A0] font-bold whitespace-nowrap"> EU NUNCA • {gameMode.toUpperCase()}
-          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2.5 py-1 rounded-full border border-[#E9C987]/20 whitespace-nowrap shrink-0"> {deck.total > 0 ? `restam ${deck.remaining} de ${deck.total}` : '0 / 0'}
+          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2.5 py-1 rounded-full border border-[#E9C987]/20 whitespace-nowrap shrink-0"> {deck.total > 0 ? `${deck.remaining} de ${deck.total} no baralho` : '0 / 0'}
           </span> </div> </div> <ComoJogarBox
         title="Eu Nunca" steps={[
           'Leiam a frase em voz alta para toda a roda.',

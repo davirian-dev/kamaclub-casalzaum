@@ -188,7 +188,11 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
           'Toque em "Rolar Dados do Clima" para sortear o par + Ação, Ritmo e Ambiente.',
           'Realizem a combinação juntos e toquem em "Cumpri essa combinação" para ganhar +50 pts.' ]}
       /> {activePair && (
-        <div className="bg-[#1D050B] border border-[#E9C987]/60 rounded-xl px-3 py-2 text-xs text-[#FDF1EC] flex items-center justify-center gap-2 shadow-inner"> <span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[0]}</span>  <span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[1]}</span> </div> )}
+        <div className="bg-[#1D050B] border border-[#E9C987]/60 rounded-xl px-3 py-2 text-xs text-[#FDF1EC] flex items-center justify-center gap-2 shadow-inner">
+          <span><span className="text-[#E6C2B8]">faz: </span><span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[0]}</span></span>
+          <span className="text-[#E9C987]/60">·</span>
+          <span><span className="text-[#E6C2B8]">recebe: </span><span className="font-cinzel font-bold text-[#F3D9A0]">{activePair[1]}</span></span>
+        </div> )}
 
       {/* Grid com os 3 Dados 3D */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 my-3"> {[

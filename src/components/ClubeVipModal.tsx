@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Crown, Check, ShieldAlert, Sparkles, CreditCard, Copy, KeyRound, Smartphone } from 'lucide-react';
+import { Crown, Check, ShieldAlert, Sparkles, CreditCard, Copy, KeyRound, Smartphone, X } from 'lucide-react';
 import { track } from '../utils/analytics';
 import { ShareButtons } from './ShareButtons';
 
@@ -133,7 +133,11 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto"> {/* Cabeçalho VIP */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
+        <button type="button" onClick={onClose} aria-label="Fechar"
+          className="sticky top-0 float-right -mr-2 -mt-2 z-10 w-10 h-10 rounded-full bg-[#38101C] text-[#F3D9A0] grid place-items-center shadow-lg border border-[#E9C987]/50">
+          <X className="w-5 h-5" />
+        </button> {/* Cabeçalho VIP */}
         <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-tr from-[#C99B4E] to-[#F3D9A0] p-0.5 shadow-lg shadow-amber-500/30 flex items-center justify-center"> <Crown className="w-8 h-8 text-black" /> </div> <div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CLUBE DO CASALZÃO VIP
           </h2> <p className="text-xs text-[#7A3B47] font-serif"> Acesso Completo &amp; Sem Limites ao Kama &amp; Desafios
           </p> </div> {/* Benefícios Liberados */}

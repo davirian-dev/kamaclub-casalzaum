@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Participant, GameMode, GenderIdentity, SexualOrientation, IntimateRole } from '../types';
-import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock, Zap } from 'lucide-react';
+import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock, Zap, Users } from 'lucide-react';
+import { Formation, FORMATION_LABELS, FORMATION_PEOPLE } from '../utils/positionFilters';
 
 // Mapeamento de rótulos elegantes para exibição dos badges
 const GENDER_LABELS: Record<string, string> = {
@@ -38,6 +39,8 @@ interface RodaSetupProps {
   onOpenVipModal: () => void;
   onResetAll?: () => void;
   onStartGame?: () => void;
+  formation?: Formation | null;
+  onChangeFormation?: (f: Formation | null) => void;
 }
 
 export const RodaSetup: React.FC<RodaSetupProps> = ({
@@ -50,8 +53,28 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   isVip,
   onOpenVipModal,
   onResetAll,
-  onStartGame
+  onStartGame,
+  formation = null,
+  onChangeFormation
 }) => {
+  const [pendingFormation, setPendingFormation] = useState<Formation | null>(null);
+  const [agreed, setAgreed] = useState<string[]>([]);
+  const AGREEMENTS = [
+    'Todo mundo tem 18+ e está aqui porque quer',
+    'Limites combinados antes: o que pode, o que não pode',
+    'Palavra de segurança vale na hora, sem discussão',
+    'Proteção e saúde combinadas entre todos',
+    'Discrição: nada sai daqui sem permissão de todos',
+    'Álcool só pra quem quer — prenda de beber tem alternativa sem álcool',
+  ];
+  const chooseFormation = (f: Formation) => {
+    if (f === 'menage' || f === 'trisal' || f === 'troca' || f === 'grupo') {
+      setPendingFormation(f);
+      setAgreed([]);
+    } else {
+      onChangeFormation?.(formation === f ? null : f);
+    }
+  };
   const [newName, setNewName] = useState('');
   const [newGender, setNewGender] = useState<GenderIdentity>('mulher_cis');
   const [newOrientation, setNewOrientation] = useState<SexualOrientation>('hetero');
@@ -131,7 +154,56 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
           > {!isVip && (
               <span className="inline-flex mb-0.5 items-center gap-0.5 bg-[#6D1629] text-[#F3D9A0] text-[9px] font-cinzel font-bold px-1.5 py-0.5 rounded-full"> <Lock className="w-2.5 h-2.5" /> VIP
               </span> )}
-             <span className="text-xs block font-cinzel">Kama +18</span> <span className="text-[10px] opacity-80">Sem tabus</span> </button> </div> </div> {/* Bloco 2: Filtro Sem Preconceito / Discrição Tradicional */}
+             <span className="text-xs block font-cinzel">Kama +18</span> <span className="text-[10px] opacity-80">Sem tabus</span> </button> </div> </div> {/* Formação: pra quem é a noite (salva no aparelho, filtra o guia) */}
+      {!hideLgbt && onChangeFormation && (
+      <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <Users className="w-5 h-5 text-[#6D1629]" />
+          <h2 className="font-cinzel font-bold text-sm text-[#38101C]">FORMAÇÃO DA NOITE</h2>
+        </div>
+        <p className="text-xs text-[#6D3542] font-sans">
+          Escolham a formação pra filtrar posições e jogos. Sem escolher, o catálogo inteiro continua visível.
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {(Object.keys(FORMATION_LABELS) as Formation[]).map((f) => (
+            <button key={f} type="button" onClick={() => chooseFormation(f)} aria-pressed={formation === f}
+              className={`px-3 min-h-[40px] rounded-full text-xs font-bold border transition ${formation === f ? 'bg-[#6D1629] text-[#F3D9A0] border-[#E9C987]' : 'bg-[#F2E4CA] text-[#38101C] border-[#E9C987]/40'}`}>
+              {FORMATION_LABELS[f]} · {FORMATION_PEOPLE[f]}
+            </button>
+          ))}
+        </div>
+        {pendingFormation && (
+          <div className="bg-[#FAF3E3] border-2 border-[#E9C987] rounded-2xl p-3.5 space-y-2.5" role="dialog" aria-label="Combinados e consentimento">
+            <h3 className="font-cinzel font-bold text-sm text-[#38101C]">
+              Combinados antes de {FORMATION_LABELS[pendingFormation].toLowerCase()}
+            </h3>
+            <p className="text-xs text-[#6D3542] font-serif">
+              Marquem juntos, em voz alta. Sem todos os combinados, a formação não liga.
+            </p>
+            {AGREEMENTS.map((item) => (
+              <label key={item} className="flex items-start gap-2 text-xs text-[#38101C] cursor-pointer">
+                <input type="checkbox" checked={agreed.includes(item)}
+                  onChange={(e) => setAgreed((prev) => e.target.checked ? [...prev, item] : prev.filter((x) => x !== item))}
+                  className="accent-[#6D1629] w-4 h-4 mt-0.5 shrink-0" />
+                <span>{item}</span>
+              </label>
+            ))}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onClick={() => setPendingFormation(null)}
+                className="min-h-[44px] rounded-xl bg-[#EEDCAE] text-[#38101C] font-cinzel font-bold text-xs">
+                Agora não
+              </button>
+              <button type="button" disabled={agreed.length < AGREEMENTS.length}
+                onClick={() => { onChangeFormation(pendingFormation); setPendingFormation(null); }}
+                className="min-h-[44px] rounded-xl bg-[#6D1629] text-[#F3D9A0] font-cinzel font-bold text-xs disabled:opacity-40">
+                Combinado, ligar formação
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+      )}
+      {/* Bloco 2: Filtro Sem Preconceito / Discrição Tradicional */}
       <div className="card-pergaminho p-3.5 border border-[#E9C987]/40 flex items-center justify-between"> <div className="flex items-center gap-2"> <ShieldCheck className="w-5 h-5 text-[#6D1629]" /> <div> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> Modo Tradicional (Homem & Mulher)
             </h3> <p className="text-[11px] text-[#6D3542]"> Ocultar posições e opções LGBTQIA+ / ménage do app
             </p> </div> </div> <button

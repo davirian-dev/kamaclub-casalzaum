@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Header } from './components/Header';
 import { BottomNav, TabType } from './components/BottomNav';
 import { GameView } from './components/GameView';
-import { PositionsView } from './components/PositionsView';
+import { PositionsView, PositionReview } from './components/PositionsView';
 import { RodaSetup } from './components/RodaSetup';
 import { LugaresIdeiasView } from './components/LugaresIdeiasView';
 import { ClubeVipModal } from './components/ClubeVipModal';
@@ -12,6 +12,7 @@ import { CriarPersonalizadoModal } from './components/CriarPersonalizadoModal';
 import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
 import { ShareButtons } from './components/ShareButtons';
+import { Formation } from './utils/positionFilters';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
 import { PacksView } from './components/PacksView';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
@@ -288,6 +289,21 @@ export const App: React.FC = () => {
   const [hideLgbt, setHideLgbt] = useState(
     () => localStorage.getItem('kama_hide_lgbt') === 'true' );
 
+  // Formação escolhida (casal, ménage, troca...): salva no aparelho,
+  // filtra o guia sem esconder o catálogo de quem não escolher.
+  const [formation, setFormation] = useState<Formation | null>(() => {
+    const saved = localStorage.getItem('kama_formation');
+    const valid: Formation[] = ['casal', 'dois-homens', 'duas-mulheres', 'trans-nb', 'menage', 'trisal', 'troca', 'grupo'];
+    return valid.includes(saved as Formation) ? (saved as Formation) : null;
+  });
+  const handleChangeFormation = (f: Formation | null) => {
+    setFormation(f);
+    try {
+      if (f) localStorage.setItem('kama_formation', f);
+      else localStorage.removeItem('kama_formation');
+    } catch { /* vale nesta visita */ }
+  };
+
   // Estado das Posições (Feitas, Favoritas, Fazer)
   const [donePositionIds, setDonePositionIds] = useState<string[]>(() => safeParseJson<string[]>('kama_done_positions', [])
   );
@@ -295,6 +311,19 @@ export const App: React.FC = () => {
   );
   const [todoPositionIds, setTodoPositionIds] = useState<string[]>(() => safeParseJson<string[]>('kama_todo_positions', [])
   );
+  // Avaliação do casal + nota privada por posição (só neste aparelho)
+  const [positionReviews, setPositionReviews] = useState<Record<string, PositionReview>>(
+    () => safeParseJson<Record<string, PositionReview>>('kama_position_reviews', {})
+  );
+  const handleSaveReview = (id: string, review: PositionReview) => {
+    setPositionReviews((prev) => {
+      const next = { ...prev };
+      if (review.stars <= 0 && !review.note.trim()) delete next[id];
+      else next[id] = review;
+      try { localStorage.setItem('kama_position_reviews', JSON.stringify(next)); } catch { /* vale nesta visita */ }
+      return next;
+    });
+  };
 
   // Lugares e Ideias (persiste progresso dos itens marcados no localStorage)
   const [places, setPlaces] = useState<PlaceCategory[]>(() => {
@@ -513,6 +542,8 @@ export const App: React.FC = () => {
           donePositionIds,
           favoritePositionIds,
           todoPositionIds,
+          positionReviews,
+          formation,
           donePlaceIds,
           customChallenges,
           customPositions,
@@ -560,12 +591,27 @@ export const App: React.FC = () => {
         setGameMode(d.gameMode === 'kama' && !isVip ? 'esquenta' : d.gameMode);
       }
       if (typeof d.hideLgbt === 'boolean') setHideLgbt(d.hideLgbt);
+      if (typeof d.formation === 'string') handleChangeFormation(d.formation as Formation);
       if (typeof d.score === 'number' && Number.isFinite(d.score)) setScore(Math.max(0, d.score));
       if (typeof d.coringas === 'number' && Number.isFinite(d.coringas)) setCoringas(Math.max(0, d.coringas));
       if (typeof d.roundNumber === 'number' && Number.isFinite(d.roundNumber)) setRoundNumber(Math.max(1, d.roundNumber));
       if (Array.isArray(d.donePositionIds)) setDonePositionIds(d.donePositionIds);
       if (Array.isArray(d.favoritePositionIds)) setFavoritePositionIds(d.favoritePositionIds);
       if (Array.isArray(d.todoPositionIds)) setTodoPositionIds(d.todoPositionIds);
+      if (d.positionReviews && typeof d.positionReviews === 'object' && !Array.isArray(d.positionReviews)) {
+        const clean: Record<string, PositionReview> = {};
+        for (const [id, r] of Object.entries(d.positionReviews as Record<string, unknown>)) {
+          const rev = r as { stars?: unknown; note?: unknown };
+          if (rev && typeof rev === 'object') {
+            clean[id] = {
+              stars: Math.min(5, Math.max(0, Math.round(Number(rev.stars) || 0))),
+              note: typeof rev.note === 'string' ? rev.note.slice(0, 280) : '',
+            };
+          }
+        }
+        setPositionReviews(clean);
+        localStorage.setItem('kama_position_reviews', JSON.stringify(clean));
+      }
 
       if (Array.isArray(d.donePlaceIds)) {
         const doneSet = new Set<string>(d.donePlaceIds);
@@ -958,6 +1004,9 @@ export const App: React.FC = () => {
               onToggleDone={handleToggleDone}
               onToggleFavorite={handleToggleFavorite}
               onToggleTodo={handleToggleTodo}
+              formation={formation}
+              reviews={positionReviews}
+              onSaveReview={handleSaveReview}
               hideLgbt={hideLgbt}
               isVip={isVip}
               onOpenVipModal={() => setIsVipModalOpen(true)}
@@ -973,6 +1022,8 @@ export const App: React.FC = () => {
               onChangeGameMode={setGameMode}
               hideLgbt={hideLgbt}
               onToggleHideLgbt={setHideLgbt}
+              formation={formation}
+              onChangeFormation={handleChangeFormation}
               isVip={isVip}
               onOpenVipModal={() => setIsVipModalOpen(true)}
               onResetAll={handleResetGame}

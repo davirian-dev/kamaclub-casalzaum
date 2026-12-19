@@ -1,6 +1,7 @@
 import { Position, PlaceCategory, Challenge, IdeaCard, MostLikelyCard, PrefereCard, FetishItem } from '../types';
 import { EXTRA_CHALLENGES, EXTRA_MAIS_PROVAVEL, EXTRA_PREFERE, EXTRA_IDEAS, EXTRA_PRENDAS } from './extraContent';
 import { EXTRA2_EU_NUNCA, EXTRA2_MAIS_PROVAVEL, EXTRA2_PREFERE } from './extraContent2';
+import { EXTRA3_FORMACOES } from './extraContent3';
 
 export const INITIAL_POSITIONS: Position[] = [
   {
@@ -163,6 +164,7 @@ export const INITIAL_POSITIONS: Position[] = [
     id: 'bebedouro',
     title: 'Adoração na Cama',
     subtitle: 'Adoração lenta, de frente um para o outro',
+    aliases: 'bebedouro 68 dela oral nela',
     category: 'oral',
     complexity: 'Iniciante',
     intensity: 'Leve',
@@ -230,6 +232,7 @@ export const INITIAL_POSITIONS: Position[] = [
     id: 'cachorrinho-sentado',
     title: 'Abraço Ajoelhado por Trás',
     subtitle: 'De joelhos, colados e abraçados',
+    aliases: 'cachorrinho sentado',
     category: 'classicas',
     complexity: 'Intermediário',
     intensity: 'Média',
@@ -296,6 +299,7 @@ export const INITIAL_POSITIONS: Position[] = [
     id: 'cruz',
     title: 'Carregada de Frente',
     subtitle: 'Em pé, carregada de frente',
+    aliases: 'cruz carregada em pe',
     category: 'profundidade',
     complexity: 'Intermediário',
     intensity: 'Média',
@@ -625,6 +629,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'terapia-oral',
     title: 'Terapia Oral',
+    aliases: '68 dele oral nele',
     subtitle: 'Do pescoço ao oral, sem pressa',
     category: 'oral',
     complexity: 'Iniciante',
@@ -2475,6 +2480,7 @@ export const INITIAL_POSITIONS: Position[] = [
   {
     id: 'pos-106',
     title: 'Travesseiro Mágico (Oral Passivo)',
+    aliases: '68 dela oral nela',
     subtitle: 'Oral relaxante com quadril elevado em almofada',
     category: 'oral',
     complexity: 'Iniciante',
@@ -5998,7 +6004,7 @@ const BASE_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
 };
 
 // Catálogo completo = base + conteúdo extra anti-repetição (18/12/2026)
-export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA];
+export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA, ...EXTRA3_FORMACOES];
 export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS];
 export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL, ...EXTRA2_MAIS_PROVAVEL];
 export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE, ...EXTRA2_PREFERE];

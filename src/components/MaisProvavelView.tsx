@@ -72,7 +72,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
   return (
     <div className="space-y-4"> {/* Barra de Controle */}
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel"> <div className="flex items-center gap-1.5">  <span className="text-[#F3D9A0] font-bold"> MAIS PROVÁVEL • {gameMode.toUpperCase()}
-          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 border-[#E9C987]/20"> {deck.total > 0 ? `restam ${deck.remaining} de ${deck.total}` : '0 / 0'}
+          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 border-[#E9C987]/20"> {deck.total > 0 ? `${deck.remaining} de ${deck.total} no baralho` : '0 / 0'}
           </span> <button
             onClick={handleReset}
             className="flex items-center gap-1 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow" title="Reiniciar baralho e placar" > <RotateCcw className="w-3 h-3" /> Reiniciar
