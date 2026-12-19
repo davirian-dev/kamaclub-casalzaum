@@ -2,8 +2,10 @@ import { Position, PlaceCategory, Challenge, IdeaCard, MostLikelyCard, PrefereCa
 import { EXTRA_CHALLENGES, EXTRA_MAIS_PROVAVEL, EXTRA_PREFERE, EXTRA_IDEAS, EXTRA_PRENDAS } from './extraContent';
 import { EXTRA2_EU_NUNCA, EXTRA2_MAIS_PROVAVEL, EXTRA2_PREFERE } from './extraContent2';
 import { EXTRA3_FORMACOES } from './extraContent3';
+import { EXTRA_POSITIONS } from './extraPositions';
+import { EXTRA4_SOLO, EXTRA4_DISTANCIA, EXTRA4_IDEIAS, EXTRA4_MAIS_PROVAVEL, EXTRA4_PREFERE } from './extraContent4';
 
-export const INITIAL_POSITIONS: Position[] = [
+const BASE_POSITIONS: Position[] = [
   {
     id: 'abraco-do-sol',
     title: 'O Abraço do Sol',
@@ -6004,10 +6006,11 @@ const BASE_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
 };
 
 // Catálogo completo = base + conteúdo extra anti-repetição (18/12/2026)
-export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA, ...EXTRA3_FORMACOES];
-export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS];
-export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL, ...EXTRA2_MAIS_PROVAVEL];
-export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE, ...EXTRA2_PREFERE];
+export const INITIAL_POSITIONS: Position[] = [...BASE_POSITIONS, ...EXTRA_POSITIONS];
+export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA, ...EXTRA3_FORMACOES, ...EXTRA4_SOLO, ...EXTRA4_DISTANCIA];
+export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS, ...EXTRA4_IDEIAS];
+export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL, ...EXTRA2_MAIS_PROVAVEL, ...EXTRA4_MAIS_PROVAVEL];
+export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE, ...EXTRA2_PREFERE, ...EXTRA4_PREFERE];
 export const INITIAL_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
   amigos: [...BASE_PRENDAS.amigos, ...EXTRA_PRENDAS.amigos],
   esquenta: [...BASE_PRENDAS.esquenta, ...EXTRA_PRENDAS.esquenta],

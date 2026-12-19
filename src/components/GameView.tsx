@@ -11,6 +11,7 @@ import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck, drawFromBag, shuffle } from '../utils/deck';
+import { Formation } from '../utils/positionFilters';
 import confetti from 'canvas-confetti';
 
 interface GameViewProps {
@@ -31,6 +32,7 @@ interface GameViewProps {
   onOpenVipModal?: () => void;
   customMaisProvavel?: MostLikelyCard[];
   customPrefere?: PrefereCard[];
+  formation?: Formation | null;
 }
 
 export const GameView: React.FC<GameViewProps> = ({
@@ -50,7 +52,8 @@ export const GameView: React.FC<GameViewProps> = ({
   isVip = false,
   onOpenVipModal,
   customMaisProvavel = [],
-  customPrefere = []
+  customPrefere = [],
+  formation = null
 }) => {
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -107,8 +110,11 @@ export const GameView: React.FC<GameViewProps> = ({
     selectedLevel === 'todos' ? autoLevel : isVip ? selectedLevel : Math.min(2, selectedLevel);
 
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
+  const formationPool = formation === 'solo' || formation === 'distancia' ? formation : null;
   const baseChallenges = challenges.filter((c) => {
-    if (c.mode !== gameMode) return false;
+    if (formationPool) {
+      if (c.formationTag !== formationPool) return false;
+    } else if (c.mode !== gameMode || c.formationTag === 'solo' || c.formationTag === 'distancia') return false;
     if (hideLgbt && c.isLiberalOrLgbt) return false;
     if (selectedSubGame === 'eu_nunca') {
       return c.type === 'eu_nunca';
@@ -139,7 +145,7 @@ export const GameView: React.FC<GameViewProps> = ({
     [chosenType, gameMode, hideLgbt, effectiveLevel, challenges]
   );
   const deck = useShuffleDeck(
-    `vd-${gameMode}-${chosenType ?? 'none'}-${hideLgbt ? 'trad' : 'livre'}`,
+    `vd-${formationPool ?? gameMode}-${chosenType ?? 'none'}-${hideLgbt ? 'trad' : 'livre'}`,
     vdPool,
     { order: selectedLevel === 'todos' ? (c) => c.level : undefined }
   );
@@ -162,6 +168,14 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Sorteia quem faz e quem recebe com animação de roleta de nomes
   const spinTurn = () => {
+    if (formation === 'solo' && participants.length >= 1) {
+      setActiveAuthor(participants[0]);
+      setActiveTarget(participants[0]);
+      setChosenType(null);
+      setIsRevealPending(false);
+      audioPlayer.playCardReveal();
+      return;
+    }
     if (participants.length < 2 || isSpinningTurn) return;
     setIsSpinningTurn(true);
     audioPlayer.playSpin(0.85);
@@ -390,7 +404,7 @@ export const GameView: React.FC<GameViewProps> = ({
   };
 
   // Se não houver participantes cadastrados ou menos de 2 participantes, exibe tela de convite para cadastrar
-  if (participants.length < 2) {
+  if (participants.length < 2 && !(formation === 'solo' && participants.length === 1)) {
     return (
       <div className="space-y-3.5"> <div className="card-pergaminho p-6 border-2 border-[#E9C987]/60 text-center space-y-4"> <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-[#6D1629] to-[#3A0C18] border border-[#E9C987]/70 flex items-center justify-center shadow-lg"><Users className="w-7 h-7 text-[#F3D9A0]" /></div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> QUEM VAI JOGAR HOJE?
           </h2> <p className="text-xs sm:text-sm text-[#6D3542] font-serif leading-relaxed px-2"> {participants.length === 0
@@ -434,7 +448,8 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 3: EU NUNCA COM BOTÃO DE REINICIAR */}
       {selectedSubGame === 'eu_nunca' && (
         <EuNuncaView
-          challenges={challenges}
+          challenges={formationPool ? challenges.filter((c) => c.formationTag === formationPool) : challenges.filter((c) => c.formationTag !== 'solo' && c.formationTag !== 'distancia')}
+          formationPool={formationPool}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}

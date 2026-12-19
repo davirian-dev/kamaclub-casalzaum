@@ -498,7 +498,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             className={`px-2.5 py-1.5 rounded-full whitespace-nowrap border transition ${selectedFormation === 'todas' ? 'bg-[#E9C987] text-[#1D050B] border-[#F3D9A0] font-bold' : 'bg-[#1D050B] text-[#FDF1EC]/75 border-[#E9C987]/30'}`}>
             Todas
           </button>
-          {(Object.keys(FORMATION_LABELS) as Formation[]).map((f) => {
+          {(Object.keys(FORMATION_LABELS) as Formation[]).filter((f) => f !== 'solo' && f !== 'distancia').map((f) => {
             const count = visibleCatalog.filter((x) => positionFormations(x).includes(f)).length;
             if (count === 0) return null;
             return (

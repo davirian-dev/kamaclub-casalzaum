@@ -116,7 +116,9 @@ export type Formation =
   | 'menage'
   | 'trisal'
   | 'troca'
-  | 'grupo';
+  | 'grupo'
+  | 'solo'
+  | 'distancia';
 
 export const FORMATION_LABELS: Record<Formation, string> = {
   casal: 'Casal',
@@ -127,6 +129,8 @@ export const FORMATION_LABELS: Record<Formation, string> = {
   trisal: 'Trisal / poliamor',
   troca: 'Troca de casais (4)',
   grupo: 'Grupo (5+)',
+  solo: 'Solo',
+  distancia: 'Casal à distância',
 };
 
 export const FORMATION_PEOPLE: Record<Formation, string> = {
@@ -138,6 +142,8 @@ export const FORMATION_PEOPLE: Record<Formation, string> = {
   trisal: '3 pessoas',
   troca: '4 pessoas',
   grupo: '5 ou mais',
+  solo: '1 pessoa',
+  distancia: '2 pessoas, longe',
 };
 
 const COUPLE_FORMATIONS: Formation[] = ['casal', 'dois-homens', 'duas-mulheres', 'trans-nb'];

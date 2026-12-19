@@ -293,7 +293,7 @@ export const App: React.FC = () => {
   // filtra o guia sem esconder o catálogo de quem não escolher.
   const [formation, setFormation] = useState<Formation | null>(() => {
     const saved = localStorage.getItem('kama_formation');
-    const valid: Formation[] = ['casal', 'dois-homens', 'duas-mulheres', 'trans-nb', 'menage', 'trisal', 'troca', 'grupo'];
+    const valid: Formation[] = ['casal', 'dois-homens', 'duas-mulheres', 'trans-nb', 'menage', 'trisal', 'troca', 'grupo', 'solo', 'distancia'];
     return valid.includes(saved as Formation) ? (saved as Formation) : null;
   });
   const handleChangeFormation = (f: Formation | null) => {
@@ -980,6 +980,7 @@ export const App: React.FC = () => {
               participants={participants}
               gameMode={gameMode}
               hideLgbt={hideLgbt}
+              formation={formation}
               onAddScore={handleAddScore}
               onUseCoringa={handleUseCoringa}
               score={score}

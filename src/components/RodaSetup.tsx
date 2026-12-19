@@ -289,7 +289,7 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
             onClick={handleAddParticipant}
             className="w-full py-2 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-lg shadow-md hover:brightness-110 transition mt-1" > + Adicionar à Roda
           </button> </div> {/* Botão de Iniciar Jogo (visível quando há pelo menos 2 participantes) */}
-        {participants.length >= 2 && onStartGame && (
+        {(participants.length >= 2 || (formation === 'solo' && participants.length === 1)) && onStartGame && (
           <div className="pt-2"> <button
               onClick={onStartGame}
               className="w-full py-3 bg-gradient-to-r from-[#E9C987] via-[#F3D9A0] to-[#B98A3E] hover:brightness-110 active:scale-[0.98] text-[#1D050B] font-cinzel font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#F3D9A0]/60" > <Play className="w-4 h-4 fill-[#1D050B]" /> INICIAR JOGO COM ESSES JOGADORES ({participants.length})

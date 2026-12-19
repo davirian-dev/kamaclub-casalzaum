@@ -12,6 +12,7 @@ interface EuNuncaViewProps {
   hideLgbt?: boolean;
   onAddScore: (pts: number) => void;
   onAdvanceRound?: () => void;
+  formationPool?: 'solo' | 'distancia' | null;
 }
 
 export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
@@ -19,15 +20,16 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   gameMode,
   hideLgbt = false,
   onAddScore,
-  onAdvanceRound
+  onAdvanceRound,
+  formationPool = null
 }) => {
   // Filtra as afirmações de Eu Nunca para o modo selecionado
   const rawList = challenges.filter(
-    (c) => c.mode === gameMode && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
+    (c) => (formationPool ? c.formationTag === formationPool : c.mode === gameMode) && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
   );
 
   // Baralho sem repetir até esgotar, salvo no aparelho (reload/aba não reseta)
-  const deck = useShuffleDeck(`eununca-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, rawList, {
+  const deck = useShuffleDeck(`eununca-${formationPool ?? gameMode}-${hideLgbt ? 'trad' : 'livre'}`, rawList, {
     order: (c) => c.level,
   });
   const currentItem = deck.current || rawList[0];
