@@ -765,7 +765,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Mantenha o foco dividido entre as duas parceiras com toques e olhar constante.',
     passiveTip: 'Deixe o ritmo ser guiado e aproveite o estímulo duplo sem pressa.',
     versatileTip: 'As duas parceiras podem alternar entre beijar-se, estimular uma à outra e trocar de posição.',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-35',
@@ -834,7 +834,7 @@ export const INITIAL_POSITIONS: Position[] = [
     activeTip: 'Respeite o tempo de adaptação do outro casal e mantenha o clima leve e sedutor.',
     passiveTip: 'Aproveite o voyeurismo mútuo antes de dar o próximo passo.',
     versatileTip: 'Podem começar apenas assistindo (mesmo ambiente) e evoluir conforme a química.',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-38',
@@ -1605,7 +1605,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Relaxe e deixe as sensações virem de todos os lados.',
     versatileTip: 'Funciona perfeitamente em qualquer combinação (MFF, MMF, FFF, MMM).',
     roleFocus: 'passivo',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-70',
@@ -1701,7 +1701,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Mostre cada reação com naturalidade voltada para o observador.',
     versatileTip: 'O observador pode apenas assistir ou ser convidado a se aproximar para beijos.',
     roleFocus: 'versatil',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-74',
@@ -2743,7 +2743,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Você dita o ritmo e escolhe para quem se inclina a cada momento.',
     versatileTip: 'Ideal para quem está realizando o primeiro ménage MMF.',
     roleFocus: 'passivo',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-117',
@@ -2815,7 +2815,7 @@ export const INITIAL_POSITIONS: Position[] = [
     passiveTip: 'Sinta a liberdade de escolher quando trocar.',
     versatileTip: 'Ideal para clubes de swing ou quartos amplos.',
     roleFocus: 'versatil',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-120',
