@@ -155,6 +155,7 @@ const COUPLE_FORMATIONS: Formation[] = ['casal', 'dois-homens', 'duas-mulheres',
  * pela categoria e pelo foco já cadastrados.
  */
 export function positionFormations(p: Position): Formation[] {
+  if (p.focus.startsWith('Solo')) return ['solo'];
   if (p.category === 'menage') return ['menage', 'trisal'];
   if (p.category === 'swing') return ['troca', 'grupo'];
   if (p.category === 'lgbtqia') {

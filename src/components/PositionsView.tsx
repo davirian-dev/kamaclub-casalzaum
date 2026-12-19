@@ -77,9 +77,11 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   // Posição do dia: fixada na data, sem repetir até fechar o ciclo.
   // Sem VIP, sorteia só entre as grátis (nada bloqueado na vitrine).
   const [dailyPosition] = useState<Position | null>(() => {
-    const catalog = hideLgbt
+    const baseCatalog = hideLgbt
       ? positions.filter((x) => x.category !== 'lgbtqia' && x.category !== 'menage' && x.category !== 'swing')
       : positions;
+    // Solo só entra na posição do dia pra quem escolheu a formação solo.
+    const catalog = formation === 'solo' ? baseCatalog : baseCatalog.filter((x) => !x.focus.startsWith('Solo'));
     const pool = isVip ? catalog : catalog.filter((x) => !x.isVip);
     if (pool.length === 0) return null;
     const now = new Date();
@@ -498,7 +500,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             className={`px-2.5 py-1.5 rounded-full whitespace-nowrap border transition ${selectedFormation === 'todas' ? 'bg-[#E9C987] text-[#1D050B] border-[#F3D9A0] font-bold' : 'bg-[#1D050B] text-[#FDF1EC]/75 border-[#E9C987]/30'}`}>
             Todas
           </button>
-          {(Object.keys(FORMATION_LABELS) as Formation[]).filter((f) => f !== 'solo' && f !== 'distancia').map((f) => {
+          {(Object.keys(FORMATION_LABELS) as Formation[]).filter((f) => f !== 'distancia').map((f) => {
             const count = visibleCatalog.filter((x) => positionFormations(x).includes(f)).length;
             if (count === 0) return null;
             return (
