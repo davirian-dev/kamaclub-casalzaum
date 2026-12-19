@@ -18,7 +18,9 @@ export type FunnelEvent =
   | 'daily_card_done'
   | 'pack_open'
   | 'pack_card'
-  | 'pack_vip_click';
+  | 'pack_vip_click'
+  | 'push_subscribed'
+  | 'push_unsubscribed';
 
 export function track(event: FunnelEvent): void {
   try {

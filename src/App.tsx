@@ -16,6 +16,16 @@ import { Formation } from './utils/positionFilters';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
 import { PacksView } from './components/PacksView';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
+import { hasValidAgeConfirmation } from './components/AgeGate';
+import {
+  registerServiceWorker,
+  showLocalReminder,
+  syncReminderPrefsToSw,
+  tryRegisterPeriodicSync,
+  subscribeToPush,
+  updatePushSchedule,
+  unsubscribeFromPush,
+} from './utils/push';
 import {
   INITIAL_POSITIONS,
   INITIAL_CHALLENGES,
@@ -377,16 +387,33 @@ export const App: React.FC = () => {
     }
   };
 
+  // Service worker só depois do gate +18 confirmado.
+  useEffect(() => {
+    if (!hasValidAgeConfirmation()) return;
+    void registerServiceWorker();
+    if (reminderEnabled) {
+      void syncReminderPrefsToSw(true, reminderTime);
+      void tryRegisterPeriodicSync();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleToggleReminder = (next: boolean) => {
     setReminderEnabled(next);
     try {
       localStorage.setItem('kama_reminder_enabled', String(next));
       localStorage.setItem('kama_reminder_time', reminderTime);
     } catch { /* vale nesta visita */ }
+    void syncReminderPrefsToSw(next, reminderTime);
     if (next) {
+      void tryRegisterPeriodicSync();
+      void subscribeToPush(reminderTime).then((result) => {
+        if (result === 'subscribed') track('push_subscribed');
+      });
       track('reminder_optin');
       showToast('Lembrete ligado neste aparelho. Ele aparece ao abrir o app depois do horário.');
     } else {
+      void unsubscribeFromPush();
       setShowReminderBanner(false);
       showToast('Lembrete desligado.');
     }
@@ -396,6 +423,8 @@ export const App: React.FC = () => {
     if (!time) return;
     setReminderTime(time);
     try { localStorage.setItem('kama_reminder_time', time); } catch { /* idem */ }
+    void syncReminderPrefsToSw(reminderEnabled, time);
+    if (reminderEnabled) void updatePushSchedule(time);
   };
 
   const handleRequestNotification = async () => {
@@ -425,14 +454,7 @@ export const App: React.FC = () => {
       try { localStorage.setItem('kama_reminder_last_shown', today); } catch { /* idem */ }
       setShowReminderBanner(true);
       track('reminder_shown');
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('Nosso momento ♥', {
-            body: 'A carta de hoje está esperando vocês.',
-            tag: 'kamaclub-lembrete',
-          });
-        } catch { /* banner interno já cobre */ }
-      }
+      void showLocalReminder(); // via SW: funciona no Android e no desktop
     };
     check();
     const timer = window.setInterval(check, 60 * 1000);

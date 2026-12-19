@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800">
+<rect width="800" height="800" fill="#1D050B"/>
+<path d="M 90 660 A 330 330 0 0 1 710 660" fill="none" stroke="#8A5A3B" stroke-width="3" opacity="0.55"/>
+<rect x="70" y="605" width="660" height="40" fill="none" stroke="#8A5A3B" stroke-width="5"/>
+<line x1="60" y1="660" x2="740" y2="660" stroke="#8A5A3B" stroke-width="4"/>
+<path d="M 276 577 L 378 563 L 458 609" fill="none" stroke="#E0AA5E" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 276 577 L 372 543 L 452 597" fill="none" stroke="#E0AA5E" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 152 567 L 276 577" fill="none" stroke="#E0AA5E" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 160 575 L 222 631 L 292 633" fill="none" stroke="#E0AA5E" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 160 575 L 234 607 L 308 601" fill="none" stroke="#E0AA5E" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="110" cy="555" r="27" fill="#E0AA5E"/>
+<path d="M 440 548 L 470 660 L 562 666" fill="none" stroke="#EFE3C8" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 440 548 L 434 660 L 532 666" fill="none" stroke="#EFE3C8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 292 530 L 440 548" fill="none" stroke="#EFE3C8" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 300 544 L 326 606 L 324 664" fill="none" stroke="#EFE3C8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 300 544 L 292 606 L 290 664" fill="none" stroke="#EFE3C8" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="244" cy="510" r="27" fill="#EFE3C8"/>
+<path d="M 665 548 L 695 660 L 787 666" fill="none" stroke="#D98CA6" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 665 548 L 659 660 L 757 666" fill="none" stroke="#D98CA6" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 517 530 L 665 548" fill="none" stroke="#D98CA6" stroke-width="47" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 525 544 L 551 606 L 549 664" fill="none" stroke="#D98CA6" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 525 544 L 517 606 L 515 664" fill="none" stroke="#D98CA6" stroke-width="25" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="469" cy="510" r="27" fill="#D98CA6"/>
+</svg>

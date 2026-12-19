@@ -20,7 +20,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: '68-de-lado', title: '68 De Lado', subtitle: 'Oral de lado, um só faz e o outro recebe',
     category: 'oral', complexity: 'Iniciante', intensity: 'Leve', location: 'Cama',
-    focus: 'Oral • Conforto', rating: 4, illustrationUrl: '/assets/art/art-68-de-lado.svg',
+    focus: 'Oral • Conforto', rating: 4, illustrationUrl: '/media/art-68-de-lado.webp',
     description: 'Versão preguiçosa do oral: quem recebe deita de costas com os joelhos dobrados e quem faz deita de lado, com a cabeça na altura do quadril do par.',
     instructions: ['Quem recebe deita de costas, joelhos dobrados e pés apoiados.', 'Quem faz deita de lado ao lado, cabeça apoiada na coxa ou num travesseiro baixo.', 'Ritmo lento, com a mão livre em carícias e o olhar de vez em quando.'],
     comfortTip: 'Travesseiro sob a cabeça de quem faz evita torcer o pescoço.',
@@ -44,7 +44,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: 'encaixe', title: 'Encaixe', subtitle: 'Frente a frente, pernas entrelaçadas',
     category: 'classicas', complexity: 'Intermediário', intensity: 'Média', location: 'Cama',
-    focus: 'Intimidade • Contato', rating: 4, illustrationUrl: '/assets/art/art-encaixe.svg',
+    focus: 'Intimidade • Contato', rating: 4, illustrationUrl: '/media/art-encaixe.webp',
     description: 'Deitados frente a frente, um reclinado sobre o outro e as pernas entrelaçadas em tesoura suave: encaixe total, olho no olho e ritmo compartilhado.',
     instructions: ['Deitem de frente um pro outro, bem próximos.', 'Entrelacem as pernas, uma por cima e outra por baixo, até encaixar.', 'Quem está por cima reclina o tronco e os dois balançam juntos.'],
     comfortTip: 'Ajustem o ângulo do quadril aos poucos até o encaixe ficar confortável pros dois.',
@@ -68,7 +68,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: 'cabeca-pes-invertida', title: 'Cabeça aos Pés Invertida', subtitle: 'Cabeça aos pés com quem recebe por cima',
     category: 'oral', complexity: 'Avançado', intensity: 'Alta', location: 'Cama',
-    focus: 'Oral • Novidade', rating: 4, illustrationUrl: '/assets/art/art-cabeca-pes-invertida.svg',
+    focus: 'Oral • Novidade', rating: 4, illustrationUrl: '/media/art-cabeca-pes-invertida.webp',
     description: 'O cabeça-aos-pés ao contrário: quem está por baixo deita de costas e quem recebe fica por cima invertido, cabeça nos pés do par e pés perto da cabeça dele.',
     instructions: ['Quem fica por baixo deita de costas, cabeça num travesseiro.', 'Quem recebe sobe por cima em sentido contrário, apoiando os joelhos.', 'Combinem sinais de ritmo e pausa antes de começar, porque ninguém vê o rosto do outro.'],
     comfortTip: 'Quem está por cima controla o peso nos joelhos pra não pressionar o pescoço do par.',
@@ -80,7 +80,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: 'jockey-invertido', title: 'Jockey Invertido', subtitle: 'De bruços empilhados, cabeças em pontas opostas',
     category: 'profundidade', complexity: 'Avançado', intensity: 'Alta', location: 'Cama',
-    focus: 'Profundidade • Novidade', rating: 4, illustrationUrl: '/assets/art/art-jockey-invertido.svg',
+    focus: 'Profundidade • Novidade', rating: 4, illustrationUrl: '/media/art-jockey-invertido.webp',
     description: 'Os dois de bruços, um sobre o outro e em sentidos opostos: pressão diferente, ângulo novo e sensação de novidade pra quem já fez o Jockey clássico.',
     instructions: ['Quem recebe deita de bruços com um travesseiro sob o quadril.', 'Quem faz deita por cima em sentido contrário, cabeça perto dos pés do par.', 'Movimento curto, testando o ângulo aos poucos.'],
     comfortTip: 'Travesseiro sob o quadril de quem recebe muda o ângulo e alivia a lombar.',
@@ -188,7 +188,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: 'velejador', title: 'Velejador', subtitle: 'Deitados lado a lado, uma perna no ar',
     category: 'classicas', complexity: 'Iniciante', intensity: 'Leve', location: 'Cama',
-    focus: 'Conforto • Preguiça boa', rating: 4, illustrationUrl: '/assets/art/art-velejador.svg',
+    focus: 'Conforto • Preguiça boa', rating: 4, illustrationUrl: '/media/art-velejador.webp',
     description: 'Deitados lado a lado sem pressa: um com a perna levantada como vela, o outro com a cabeça apoiada no corpo do par. Posição de domingo de manhã.',
     instructions: ['Deitem lado a lado, bem encostados.', 'Um levanta uma perna, apoiando no par ou na parede.', 'O outro apoia a cabeça no corpo do par e o movimento é lento e junto.'],
     comfortTip: 'Perna apoiada na parede cansa bem menos que segurar no ar.',
@@ -212,7 +212,7 @@ export const EXTRA_POSITIONS: Position[] = [
   {
     id: 'britadeira', title: 'Britadeira', subtitle: 'Em pé sustentando o par invertido, cabeça para baixo',
     category: 'acrobaticas', complexity: 'Acrobático', intensity: 'Intensa', location: 'Em Pé',
-    focus: 'Adrenalina • Força', rating: 4, illustrationUrl: '/assets/art/art-britadeira.svg',
+    focus: 'Adrenalina • Força', rating: 4, illustrationUrl: '/media/art-britadeira.webp',
     description: 'A mais acrobática do catálogo: quem faz fica em pé sustentando o par invertido, cabeça para baixo e pernas para cima. Só pra quem tem força, equilíbrio e combinado claro.',
     instructions: ['Comecem sentados na borda da cama, nunca direto em pé.', 'Quem sustenta segura o par pelo quadril e levanta aos poucos, com parede perto.', 'Poucos segundos por vez, com palavra de parar combinada antes.'],
     comfortTip: 'Parede ou móvel firme ao lado e colchão embaixo: segurança antes da adrenalina.',

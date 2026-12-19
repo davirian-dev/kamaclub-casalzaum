@@ -1,0 +1,295 @@
+// KamaClub — service worker mínimo e honesto.
+//
+// O que ele faz:
+//  1) Cache do app shell com NETWORK-FIRST nas navegações: online, sempre
+//     baixa a versão nova (nunca serve app velho); offline, abre a última
+//     versão guardada em vez de tela de erro do navegador.
+//  2) Assets com hash no nome (build do Vite) e /assets/*: cache-first /
+//     stale-while-revalidate — são imutáveis, não envelhecem.
+//  3) Recebe Web Push de verdade (evento `push`) QUANDO o servidor estiver
+//     configurado (VAPID + armazenamento). Sem isso, este arquivo sozinho
+//     NÃO cria notificação com o app fechado — ninguém deve prometer isso.
+//  4) Bônus Android (PWA instalado): `periodicsync` pode mostrar o lembrete
+//     se o Chrome acordar o SW dentro da janela do horário escolhido.
+//     Cadência é do Chrome (≥12h, depende de uso) — bônus, nunca garantia.
+//
+// O que ele NUNCA faz: cachear /api/* (pagamento, push), cachear POST,
+// ou guardar dado do casal. A única preferência guardada aqui é o horário
+// do lembrete (sem nome, sem carta, sem progresso), e só se o usuário
+// ligar o lembrete — ver mensagem 'kama-reminder-prefs' abaixo.
+//
+// Ao mudar este arquivo de forma incompatível, suba o número da versão:
+// caches antigos são apagados no `activate`.
+
+const VERSION = 'v1';
+const SHELL_CACHE = `kama-shell-${VERSION}`;
+const ASSET_CACHE = `kama-assets-${VERSION}`;
+const PREFS_CACHE = 'kama-prefs-v1'; // sem versão: sobrevive a update do SW
+const PREFS_URL = '/__kama_reminder_prefs__'; // nunca vai pra rede
+const SHELL_URLS = ['/app', '/manifest.json', '/media/icon-192.png'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) => cache.addAll(SHELL_URLS).catch(() => undefined))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== SHELL_CACHE && key !== ASSET_CACHE && key !== PREFS_CACHE)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+function isHashedAsset(url) {
+  // Build do Vite: /assets/index-AbC123.js etc. + artes versionadas.
+  return url.pathname.startsWith('/assets/');
+}
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  const sameOrigin = url.origin === self.location.origin;
+
+  // API (Mercado Pago, push, media dinâmica de pagamento): rede sempre,
+  // sem cache — resposta velha aqui é bug de dinheiro.
+  if (sameOrigin && url.pathname.startsWith('/api/')) return;
+
+  // Navegação (abrir o app / landing): network-first com fallback offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok && sameOrigin) {
+            const copy = response.clone();
+            caches.open(SHELL_CACHE).then((cache) => cache.put('/app', copy));
+          }
+          return response;
+        })
+        .catch(async () => {
+          const cache = await caches.open(SHELL_CACHE);
+          return (
+            (await cache.match('/app')) ||
+            new Response('Sem conexão. Abra o KamaClub quando a internet voltar.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            })
+          );
+        })
+    );
+    return;
+  }
+
+  if (!sameOrigin) return; // fontes/GTM: navegador cuida, sem cache nosso
+
+  // Ícones do app: estáveis, cache-first.
+  if (url.pathname.startsWith('/media/icon-')) {
+    event.respondWith(
+      caches.match(request).then(
+        (hit) =>
+          hit ||
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
+
+  // Assets do build: stale-while-revalidate (rápido e nunca preso no velho,
+  // porque nome com hash muda a cada build e a navegação é network-first).
+  if (isHashedAsset(url)) {
+    event.respondWith(
+      caches.open(ASSET_CACHE).then(async (cache) => {
+        const hit = await cache.match(request);
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) cache.put(request, response.clone());
+            return response;
+          })
+          .catch(() => hit);
+        return hit || network;
+      })
+    );
+  }
+  // Todo o resto: rede normal, sem interceptar.
+});
+
+// ---------------------------------------------------------------------------
+// Preferência do lembrete (só horário + ligado/desligado), enviada pela
+// página via postMessage. Fica num cache próprio porque SW não lê
+// localStorage. Desligar o lembrete apaga a preferência daqui também.
+// ---------------------------------------------------------------------------
+
+async function saveReminderPrefs(prefs) {
+  const cache = await caches.open(PREFS_CACHE);
+  if (!prefs || prefs.enabled !== true) {
+    await cache.delete(PREFS_URL);
+    return;
+  }
+  const previous = await readReminderPrefs();
+  const next = {
+    enabled: true,
+    time: /^\d{2}:\d{2}$/.test(prefs.time || '') ? prefs.time : '21:00',
+    // Preserva o "já mostrou hoje" ao só trocar o horário.
+    lastShownDate: previous?.lastShownDate || null,
+  };
+  await cache.put(
+    PREFS_URL,
+    new Response(JSON.stringify(next), {
+      headers: { 'Content-Type': 'application/json' },
+    })
+  );
+}
+
+async function readReminderPrefs() {
+  try {
+    const cache = await caches.open(PREFS_CACHE);
+    const hit = await cache.match(PREFS_URL);
+    return hit ? await hit.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'kama-reminder-prefs') {
+    event.waitUntil(saveReminderPrefs(event.data.prefs));
+  }
+  if (event.data?.type === 'kama-skip-waiting') {
+    self.skipWaiting();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Web Push real (só dispara se houver servidor configurado enviando).
+// Payload esperado: JSON { title, body, url?, tag? } — sempre discreto,
+// nada +18 no texto (aparece na tela bloqueada).
+// Regra de ouro (exigência do iOS e do Chrome): todo push mostra uma
+// notificação visível. Push silencioso faz o navegador revogar a permissão.
+// ---------------------------------------------------------------------------
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data ? event.data.text() : '' };
+  }
+  const title = typeof data.title === 'string' && data.title ? data.title : 'Nosso momento ♥';
+  const options = {
+    body:
+      typeof data.body === 'string' && data.body
+        ? data.body
+        : 'A carta de hoje está esperando vocês.',
+    icon: '/media/icon-192.png',
+    badge: '/media/icon-192.png',
+    tag: typeof data.tag === 'string' && data.tag ? data.tag : 'kamaclub-lembrete',
+    renotify: false,
+    data: { url: typeof data.url === 'string' && data.url.startsWith('/') ? data.url : '/app' },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Assinatura trocou/expirou no navegador: avisa as páginas abertas pra
+// re-assinar (só funciona com app aberto; com app fechado, o servidor
+// descobre pelo erro 404/410 no envio e apaga a inscrição morta).
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          client.postMessage({ type: 'kama-push-subscription-change' });
+        }
+      })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = event.notification.data?.url || '/app';
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clients) => {
+        for (const client of clients) {
+          if ('focus' in client) {
+            client.navigate?.(target).catch(() => undefined);
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(target);
+      })
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Bônus sem servidor (Android, PWA instalado): Periodic Background Sync.
+// O Chrome decide quando acordar (no mínimo ~12h entre acordadas, e só pra
+// app instalado e usado com frequência). Se acordar dentro da janela
+// [horário, horário+3h] e ainda não mostrou hoje, mostra o lembrete.
+// Fora da janela não mostra nada — notificação de madrugada num app +18
+// seria pior que nenhuma. Isto NÃO é garantia de aviso: o .ics e o
+// banner ao abrir continuam sendo a base honesta.
+// ---------------------------------------------------------------------------
+
+function localDateKey(d) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+async function maybeShowPeriodicReminder() {
+  const prefs = await readReminderPrefs();
+  if (!prefs?.enabled) return;
+  if (self.Notification?.permission !== 'granted') return;
+
+  const now = new Date();
+  const today = localDateKey(now);
+  if (prefs.lastShownDate === today) return;
+
+  const [h, m] = prefs.time.split(':').map(Number);
+  const dueMinutes = h * 60 + m;
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const WINDOW_MINUTES = 3 * 60;
+  if (nowMinutes < dueMinutes || nowMinutes > dueMinutes + WINDOW_MINUTES) return;
+
+  await self.registration.showNotification('Nosso momento ♥', {
+    body: 'A carta de hoje está esperando vocês.',
+    icon: '/media/icon-192.png',
+    badge: '/media/icon-192.png',
+    tag: 'kamaclub-lembrete',
+    data: { url: '/app' },
+  });
+
+  const cache = await caches.open(PREFS_CACHE);
+  await cache.put(
+    PREFS_URL,
+    new Response(JSON.stringify({ ...prefs, lastShownDate: today }), {
+      headers: { 'Content-Type': 'application/json' },
+    })
+  );
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'kama-lembrete') {
+    event.waitUntil(maybeShowPeriodicReminder());
+  }
+});
