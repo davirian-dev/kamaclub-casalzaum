@@ -47,6 +47,6 @@ export const EXTRA3_FORMACOES: Challenge[] = [
   ch(['form-g-2', 'garrafa', 'kama', 2, 'Fundo e gargalo: combinem em voz alta um limite de cada um antes de qualquer toque. Depois, beijo de 10 segundos se os dois toparem.', 50, 10]),
   ch(['form-g-3', 'garrafa', 'kama', 2, 'Quem o gargalo apontar conduz; quem o fundo apontar recebe e dita o ritmo com uma palavra.', 50]),
   ch(['form-g-4', 'garrafa', 'esquenta', 2, 'A roda inteira faz um brinde aos combinados: cada um diz uma regra que mantém todo mundo confortável.', 35]),
-  ch(['form-g-5', 'garrafa', 'kama', 3, 'Gargalo e fundo escolhem juntos uma terceira pessoa da roda pra receber um elogio demorado dos dois — só elogio, se ela topar.', 60]),
+  ch(['form-g-5', 'garrafa', 'kama', 3, 'Gargalo e fundo escolhem juntos uma terceira pessoa da roda pra receber um elogio demorado dos dois — só elogio, se essa pessoa topar.', 60]),
   ch(['form-g-6', 'garrafa', 'esquenta', 1, 'Fundo manda um áudio carinhoso pra pessoa do gargalo como se ela estivesse longe, do outro lado do país.', 30]),
 ];

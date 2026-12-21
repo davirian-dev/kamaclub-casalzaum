@@ -49,7 +49,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Massagem nas costas e ombros',
     'Beijos lentos no ombro e clavícula',
     'Carinho no cabelo olhando nos olhos',
-    'Dançar coladinho(a) sem música',
+    'Dançar coladinhos sem música',
     'Elogio demorado sussurrando',
     'Abraço apertado com respiração junto' ];
 
@@ -96,9 +96,9 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'No sofá macio',
     'No balcão da cozinha',
     'No chuveiro morno',
-    'Encostado(a) na parede',
+    'Encostados na parede',
     'No chão, sobre um cobertor',
-    'Sentado(a) na beira da cama',
+    'Sentados na beira da cama',
     'Perto da janela à meia-luz' ];
 
   type RollMode = 'clima' | 'ousado' | 'grupo';

@@ -3,6 +3,7 @@ import { Cake, Check, ChevronLeft, EyeOff, HeartHandshake, Lock, Plane, RotateCc
 import { THEMED_PACKS, FREE_CARDS_PER_PACK, ThemedPack } from '../data/themedPacks';
 import { useShuffleDeck } from '../utils/deck';
 import { track } from '../utils/analytics';
+import { neutralGender } from '../utils/pronouns';
 
 // Etapa 3: pacotes temáticos VIP (aniversário, viagem, reconciliação).
 // Prévia grátis honesta: 3 cartas por pacote; o resto é do VIP Vitalício
@@ -229,7 +230,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
           </span>
         </div>
         <h4 className="font-serif text-xl font-semibold text-[#38101C] leading-snug">{card.title}</h4>
-        <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{card.text}</p>
+        <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{neutralGender(card.text)}</p>
         <p className="text-[11px] text-[#6D3542]/80 font-serif">
           Consentimento sempre: qualquer um pode pular ou parar, sem punição e sem cobrança.
         </p>

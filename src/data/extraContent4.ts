@@ -22,7 +22,7 @@ export const EXTRA4_SOLO: Challenge[] = [
   solo(['solo-v-3', 'verdade', 'kama', 2, 'Quando você está só, o que mais te ajuda a entrar no clima: música, banho, roupa, imaginação?', 45]),
   solo(['solo-v-4', 'verdade', 'esquenta', 1, 'Qual elogio você gostaria de se fazer mais vezes, em voz alta, sem vergonha?', 30]),
   solo(['solo-v-5', 'verdade', 'kama', 3, 'O que você descobriu sobre o seu prazer que mudou o jeito de você se relacionar?', 60]),
-  solo(['solo-v-6', 'verdade', 'esquenta', 2, 'Se hoje fosse uma noite só sua, do seu jeito, como ela seria do começo ao fim?', 40]),
+  solo(['solo-v-6', 'verdade', 'esquenta', 2, 'Se hoje fosse uma noite só sua, do seu jeito, como essa noite seria do começo ao fim?', 40]),
   solo(['solo-d-1', 'desafio', 'esquenta', 1, 'Arrume-se só pra você: roupa que te faz bem, perfume, espelho. Fique 1 minuto se olhando com carinho.', 35, 60]),
   solo(['solo-d-2', 'desafio', 'esquenta', 2, 'Banho demorado sem celular: água morna, música baixa e atenção total nas sensações do corpo.', 45]),
   solo(['solo-d-3', 'desafio', 'kama', 2, 'Explore-se devagar por 2 minutos, sem meta nenhuma: só descobrir onde o toque é melhor hoje.', 55, 120]),

@@ -28,6 +28,9 @@ const ROLE_LABELS: Record<string, string> = {
   versatil: 'Versátil'
 };
 
+// Teto prático da roda: acima disso a Garrafa fica ilegível no celular.
+export const MAX_PARTICIPANTS = 12;
+
 interface RodaSetupProps {
   participants: Participant[];
   gameMode: GameMode;
@@ -81,15 +84,37 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   const [newRole, setNewRole] = useState<IntimateRole>('versatil');
   const [newInteractsWithAll, setNewInteractsWithAll] = useState(false);
 
+  // Formação precisa bater com o tamanho da roda (matriz 21/12: antes
+  // dava pra ligar Grupo com 2 ou Solo com 5 e o jogo ignorava o resto).
+  const formationMismatch = (() => {
+    if (!formation) return null;
+    const n = participants.length;
+    const need: Record<string, [number, number, string]> = {
+      solo: [1, 1, 'Solo é pra 1 pessoa'],
+      distancia: [2, 2, 'Casal à distância é pra 2 pessoas'],
+      casal: [2, 2, 'Casal é pra 2 pessoas — com 3+ escolha ménage/trisal/grupo'],
+      'dois-homens': [2, 2, 'Dois homens é pra 2 pessoas'],
+      'duas-mulheres': [2, 2, 'Duas mulheres é pra 2 pessoas'],
+      'trans-nb': [2, 2, 'Trans/NB é pra 2 pessoas'],
+      menage: [3, 3, 'Ménage é pra 3 pessoas'],
+      trisal: [3, 3, 'Trisal é pra 3 pessoas'],
+      troca: [4, MAX_PARTICIPANTS, 'Troca de casais pede pelo menos 4 pessoas'],
+      grupo: [5, MAX_PARTICIPANTS, 'Grupo pede pelo menos 5 pessoas'],
+    };
+    const rule = need[formation];
+    if (!rule || (n >= rule[0] && n <= rule[1])) return null;
+    return `${rule[2]} (a roda tem ${n}). Ajuste a roda ou troque a formação pra iniciar.`;
+  })();
+
   const handleAddParticipant = () => {
-    if (!newName.trim()) return;
+    if (!newName.trim() || participants.length >= MAX_PARTICIPANTS) return;
     const effectiveGender: GenderIdentity = hideLgbt
       ? newGender.includes('homem')
         ? 'homem_cis' : 'mulher_cis' : newGender;
     const effectiveOrientation: SexualOrientation = hideLgbt ? 'hetero' : newOrientation;
 
     const newP: Participant = {
-      id: 'p-' + Date.now(),
+      id: 'p-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
       name: newName.trim(),
       gender: effectiveGender,
       orientation: effectiveOrientation,
@@ -289,9 +314,14 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
             onClick={handleAddParticipant}
             className="w-full py-2 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-lg shadow-md hover:brightness-110 transition mt-1" > + Adicionar à Roda
           </button> </div> {/* Botão de Iniciar Jogo (visível quando há pelo menos 2 participantes) */}
+        {formationMismatch && (
+          <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
+            {formationMismatch}
+          </p>
+        )}
         {(participants.length >= 2 || (formation === 'solo' && participants.length === 1)) && onStartGame && (
           <div className="pt-2"> <button
-              onClick={onStartGame}
+              onClick={() => { if (!formationMismatch) onStartGame(); }}
               className="w-full py-3 bg-gradient-to-r from-[#E9C987] via-[#F3D9A0] to-[#B98A3E] hover:brightness-110 active:scale-[0.98] text-[#1D050B] font-cinzel font-bold text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-[#F3D9A0]/60" > <Play className="w-4 h-4 fill-[#1D050B]" /> INICIAR JOGO COM ESSES JOGADORES ({participants.length})
             </button> </div> )}
       </div> </div> );

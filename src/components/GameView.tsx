@@ -130,7 +130,7 @@ export const GameView: React.FC<GameViewProps> = ({
   const modeCap = gameMode === 'amigos' ? 2 : 3;
   const autoLevel = Math.min(modeCap, isVip ? rawAutoLevel : Math.min(2, rawAutoLevel));
   const effectiveLevel =
-    selectedLevel === 'todos' ? autoLevel : isVip ? selectedLevel : Math.min(2, selectedLevel);
+    selectedLevel === 'todos' ? autoLevel : Math.min(modeCap, isVip ? selectedLevel : Math.min(2, selectedLevel));
 
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
   const formationPool = formation === 'solo' || formation === 'distancia' ? formation : null;

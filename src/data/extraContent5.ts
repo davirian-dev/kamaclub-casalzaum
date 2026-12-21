@@ -35,7 +35,7 @@ export const EXTRA5_SOLO: Challenge[] = [
   solo(['solo2-v-7', 'verdade', 'kama', 3, 'Qual desejo seu você ainda trata como segredo até de você — e o que te impede de olhar pra ele sem culpa?', 60]),
   solo(['solo2-v-8', 'verdade', 'kama', 3, 'Quando foi a última vez que você se permitiu prazer sem pressa de terminar — e o que fez diferença naquela vez?', 60]),
   solo(['solo2-d-1', 'desafio', 'esquenta', 1, 'Três minutos de respiração lenta, mão no peito, só sentindo o corpo acalmar. Celular longe, sem interrupção.', 30, 180]),
-  solo(['solo2-d-2', 'desafio', 'esquenta', 1, 'Troque a roupa de casa pela peça que mais te faz sentir bem e fique com ela a noite toda, só por você.', 30]),
+  solo(['solo2-d-2', 'desafio', 'esquenta', 1, 'Troque a roupa de casa pela peça que mais te faz sentir bem e fique com essa peça a noite toda, só por você.', 30]),
   solo(['solo2-d-3', 'desafio', 'esquenta', 2, 'Massageie ombros, pescoço e pés por 2 minutos, com creme ou óleo se tiver, sem pressa de acabar.', 40, 120]),
   solo(['solo2-d-4', 'desafio', 'esquenta', 2, 'Monte uma playlist só sua, com 5 músicas que mexem com você, e ouça a primeira inteira de olhos fechados.', 40]),
   solo(['solo2-d-5', 'desafio', 'kama', 2, 'Vista ou use algo que te faça sentir no comando de si — roupa, perfume, acessório — e fique 2 minutos curtindo essa sua versão.', 50, 120]),

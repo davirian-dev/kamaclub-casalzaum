@@ -52,6 +52,15 @@ export function getPronouns(p: Participant | null) {
 /**
  * Injeta nomes e pronomes adaptativos com concordância no texto do desafio.
  */
+// Superfícies sem alvo (Eu Nunca, Mais Provável, Prefere, Pacotes):
+// "coladinho(a)" não pode aparecer literal na carta.
+export function neutralGender(text: string): string {
+  return text
+    .replace(/\bele\(a\)/gi, 'elu')
+    .replace(/([A-Za-zÀ-ÿ]+)o\(a\)/g, '$1e')
+    .replace(/([A-Za-zÀ-ÿ]+)a\(o\)/g, '$1e');
+}
+
 export function injectNames(
   text: string,
   author: Participant | null,
@@ -64,6 +73,7 @@ export function injectNames(
   const isMale = target?.gender === 'homem_cis' || target?.gender === 'homem_trans';
 
   let res = text
+    .replace(/\bele\(a\)/gi, '\uE000') // placeholder: não pode virar nome do alvo abaixo
     .replace(/Pessoa A/g, authorName)
     .replace(/Pessoa B/g, targetName)
     .replace(/\bno corpo dela\b/gi, `no corpo ${tp.possessivo}`)
@@ -94,8 +104,7 @@ export function injectNames(
   const genderSuffix = isFemale ? 'a' : isMale ? 'o' : 'e';
   res = res
     .replace(/([A-Za-zÀ-ÿ]+)o\(a\)/g, `$1${genderSuffix}`)
-    .replace(/([A-Za-zÀ-ÿ]+)a\(o\)/g, `$1${genderSuffix}`)
-    .replace(/\bele\(a\)/gi, isFemale ? 'ela' : isMale ? 'ele' : 'elu');
+    .replace(/([A-Za-zÀ-ÿ]+)a\(o\)/g, `$1${genderSuffix}`);
 
   if (isFemale) {
     res = res
@@ -111,5 +120,5 @@ export function injectNames(
       .replace(/\bvendada\b/gi, 'vendado');
   }
 
-  return res;
+  return res.replace(/\uE000/g, isFemale ? 'ela' : isMale ? 'ele' : 'elu');
 }

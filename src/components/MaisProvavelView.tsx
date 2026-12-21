@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck } from '../utils/deck';
+import { neutralGender } from '../utils/pronouns';
 
 interface MaisProvavelViewProps {
   cards: MostLikelyCard[];
@@ -91,7 +92,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
       {/* Card Pergaminho */}
       {currentItem && (
         <div className="card-pergaminho p-5 border-gold-ornament shadow-2xl space-y-4"> <div className="flex items-center justify-between text-[11px] font-cinzel text-[#6D1629] font-bold"> <span className="flex items-center gap-1"> <Users className="w-3.5 h-3.5" /> CONTEM ATÉ 3 E APONTEM!
-            </span> <span>+{currentItem.points} PTS</span> </div> <p className="font-serif text-lg sm:text-xl font-bold text-[#38101C] leading-snug text-center py-2"> {currentItem.text}
+            </span> <span>+{currentItem.points} PTS</span> </div> <p className="font-serif text-lg sm:text-xl font-bold text-[#38101C] leading-snug text-center py-2"> {neutralGender(currentItem.text)}
           </p> {currentItem.penalty && (
             <div className="bg-[#38101C]/10 border border-[#6D1629]/25 rounded-xl p-2.5 text-center text-xs text-[#4A1220]"> <strong>Prenda do mais votado:</strong> {currentItem.penalty}
             </div> )}

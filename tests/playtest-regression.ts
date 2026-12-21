@@ -178,5 +178,16 @@ const criar = readFileSync('src/components/CriarPersonalizadoModal.tsx', 'utf8')
 ok(criar.includes("scrollIntoView({ block: 'center'") && criar.includes('92dvh'), 'textarea sobe acima do teclado');
 ok(criar.includes('preventScroll: true') && criar.includes('setSelectionRange(start, start + 3)'), 'lacuna ___ selecionada sem regredir');
 
+// Matriz jogadores 21/12/2026: correções B1/B2/B3/B4/B8/B10.
+ok(gameTsx.includes('Math.min(modeCap, isVip ? selectedLevel'), 'B1 nível manual respeita teto do modo (amigos N2)');
+const posView = readFileSync('src/components/PositionsView.tsx', 'utf8');
+ok(posView.includes("formation === 'distancia'") && posView.includes("x.focus.startsWith('Solo')"), 'B2 posição do dia solo/distância');
+const roda = readFileSync('src/components/RodaSetup.tsx', 'utf8');
+ok(roda.includes('MAX_PARTICIPANTS = 12') && roda.includes('formationMismatch'), 'B3/B10 validação formação x roda + teto 12');
+ok(injectNames('ele(a) chegou', davi, mari) === 'ela chegou', 'B4 ele(a) vira ela, não Nome(a)');
+ok(!readFileSync('src/data/extraContent.ts','utf8').includes('como ela começaria'), 'B4 carta objeto sem ela ambíguo');
+const pron = readFileSync('src/utils/pronouns.ts', 'utf8');
+ok(pron.includes('neutralGender'), 'B8 (a) literal fora das superfícies sem alvo');
+
 console.log(`\nRESUMO regressão: pass=${pass} fail=${fail}`);
 if (fail > 0) process.exitCode = 1;

@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck } from '../utils/deck';
+import { neutralGender } from '../utils/pronouns';
 
 interface PrefereViewProps {
   cards: PrefereCard[];
@@ -89,7 +90,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
               onClick={() => { audioPlayer.playClick(); setVotesA((v) => v + 1); }}
               className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
                 minoritySide === 'A' ? 'bg-[#6D1629]/15 border-[#6D1629]' : 'bg-[#FFF9ED] border-[#E9C987]/60 hover:border-[#6D1629]' }`}
-            > <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#6D1629]"> <span>OPÇÃO A {minoritySide === 'A' ? '• MINORIA!' : ''}</span> <span>{votesA} voto{votesA === 1 ? '' : 's'} ({pctA}%)</span> </div> <p className="font-serif text-base font-bold text-[#38101C] leading-snug"> {currentItem.optionA}
+            > <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#6D1629]"> <span>OPÇÃO A {minoritySide === 'A' ? '• MINORIA!' : ''}</span> <span>{votesA} voto{votesA === 1 ? '' : 's'} ({pctA}%)</span> </div> <p className="font-serif text-base font-bold text-[#38101C] leading-snug"> {neutralGender(currentItem.optionA)}
               </p> {totalVotes > 0 && (
                 <div className="w-full h-1.5 bg-[#38101C]/10 rounded-full overflow-hidden"> <div
                     className="h-full bg-[#6D1629] transition-all duration-300" style={{ width: `${pctA}%` }}
@@ -100,13 +101,13 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
               onClick={() => { audioPlayer.playClick(); setVotesB((v) => v + 1); }}
               className={`w-full text-left p-4 rounded-xl border-2 transition space-y-1.5 ${
                 minoritySide === 'B' ? 'bg-[#6D1629]/15 border-[#6D1629]' : 'bg-[#FFF9ED] border-[#E9C987]/60 hover:border-[#6D1629]' }`}
-            > <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#6D1629]"> <span>OPÇÃO B {minoritySide === 'B' ? '• MINORIA!' : ''}</span> <span>{votesB} voto{votesB === 1 ? '' : 's'} ({pctB}%)</span> </div> <p className="font-serif text-base font-bold text-[#38101C] leading-snug"> {currentItem.optionB}
+            > <div className="flex items-center justify-between text-[11px] font-cinzel font-bold text-[#6D1629]"> <span>OPÇÃO B {minoritySide === 'B' ? '• MINORIA!' : ''}</span> <span>{votesB} voto{votesB === 1 ? '' : 's'} ({pctB}%)</span> </div> <p className="font-serif text-base font-bold text-[#38101C] leading-snug"> {neutralGender(currentItem.optionB)}
               </p> {totalVotes > 0 && (
                 <div className="w-full h-1.5 bg-[#38101C]/10 rounded-full overflow-hidden"> <div
                     className="h-full bg-[#E9C987] transition-all duration-300" style={{ width: `${pctB}%` }}
                   /> </div> )}
             </button> </div> {currentItem.penalty && (
-            <div className="bg-[#38101C]/10 border border-[#6D1629]/25 rounded-xl p-2.5 text-center text-xs text-[#4A1220]"> <Sparkles className="w-3.5 h-3.5 inline mr-1 text-[#6D1629]" /> {currentItem.penalty}
+            <div className="bg-[#38101C]/10 border border-[#6D1629]/25 rounded-xl p-2.5 text-center text-xs text-[#4A1220]"> <Sparkles className="w-3.5 h-3.5 inline mr-1 text-[#6D1629]" /> {neutralGender(currentItem.penalty)}
             </div> )}
 
           <div className="flex gap-2"> {totalVotes > 0 && (

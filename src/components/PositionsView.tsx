@@ -80,8 +80,14 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     const baseCatalog = hideLgbt
       ? positions.filter((x) => x.category !== 'lgbtqia' && x.category !== 'menage' && x.category !== 'swing')
       : positions;
-    // Solo só entra na posição do dia pra quem escolheu a formação solo.
-    const catalog = formation === 'solo' ? baseCatalog : baseCatalog.filter((x) => !x.focus.startsWith('Solo'));
+    // Posição do dia respeita a formação: solo só sorteia das solo (4),
+    // distância não tem posição presencial (sem vitrine), demais sem solo.
+    const catalog =
+      formation === 'solo'
+        ? baseCatalog.filter((x) => x.focus.startsWith('Solo'))
+        : formation === 'distancia'
+          ? []
+          : baseCatalog.filter((x) => !x.focus.startsWith('Solo'));
     const pool = isVip ? catalog : catalog.filter((x) => !x.isVip);
     if (pool.length === 0) return null;
     const now = new Date();

@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck } from '../utils/deck';
+import { neutralGender } from '../utils/pronouns';
 
 interface EuNuncaViewProps {
   challenges: Challenge[];
@@ -93,7 +94,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
       <div className="card-pergaminho p-5 border-2 border-[#E9C987]/60 text-center relative overflow-hidden shadow-xl"> <div className="inline-flex items-center gap-1 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow mb-2"> <Sparkles className="w-3 h-3 text-yellow-300" /> Roda do Eu Nunca • Quem já fez, bebe!
         </div> {/* Medalhão Temático */}
         <div className="w-16 h-16 mx-auto my-3 rounded-full border border-[#E9C987]/80 bg-gradient-to-br from-[#B2334D] via-[#6D1629] to-[#3A0C18] flex items-center justify-center shadow-[0_16px_34px_-12px_rgba(109,22,41,0.75)]"> <EyeOff className="w-8 h-8 text-[#F3D9A0]" aria-hidden="true" /> </div> {/* Frase do Eu Nunca */}
-        <div className="min-h-[90px] flex items-center justify-center px-2 my-2"> <p className="font-serif text-lg sm:text-xl text-[#38101C] leading-relaxed font-bold italic"> "{currentItem?.text || 'Eu nunca joguei Kama & Desafios.'}" </p> </div> {/* Regra de Consequência */}
+        <div className="min-h-[90px] flex items-center justify-center px-2 my-2"> <p className="font-serif text-lg sm:text-xl text-[#38101C] leading-relaxed font-bold italic"> "{neutralGender(currentItem?.text || 'Eu nunca joguei Kama & Desafios.')}" </p> </div> {/* Regra de Consequência */}
         <div className="bg-[#FBF4E4] border border-[#E9C987]/30 rounded-xl p-2.5 my-3 text-xs text-[#6D3542]"> <span className="font-cinzel font-bold text-[#6D1629] block text-[10px] uppercase mb-0.5"> CONSEQUÊNCIA:
           </span> <span className="font-medium"> {currentItem?.refusalOption || 'Quem já fez esta afirmação na vida real, deve tomar 1 gole ou shot!'}
           </span> </div> {/* Botões de Ação Dinâmicos */}
