@@ -21,7 +21,7 @@
 // Ao mudar este arquivo de forma incompatível, suba o número da versão:
 // caches antigos são apagados no `activate`.
 
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `kama-shell-${VERSION}`;
 const ASSET_CACHE = `kama-assets-${VERSION}`;
 const PREFS_CACHE = 'kama-prefs-v1'; // sem versão: sobrevive a update do SW
@@ -42,12 +42,29 @@ async function precacheShellAndAssets() {
     const html = await (await fetch('/app.html')).text();
     for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) discovered.add(m[1]);
   } catch { /* offline no install: runtime cache cobre depois */ }
-  // Chunks lazy (App/catalog/vendor) são referenciados dentro do JS.
-  for (const url of [...discovered].filter((u) => u.endsWith('.js'))) {
-    try {
-      const js = await (await fetch(url)).text();
-      for (const m of js.matchAll(/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)) discovered.add('/' + m[0]);
-    } catch { /* segue sem esse chunk */ }
+  // Chunks lazy são referenciados dentro do JS, em profundidade
+  // (entry -> App -> aba/modal -> catálogo de posições). BFS até
+  // fechar o grafo: sem isso, chunk lazy de 2º nível não entrava no
+  // precache e a aba quebrava na 1ª abertura offline (21/12/2026).
+  const scanned = new Set();
+  let frontier = [...discovered].filter((u) => u.endsWith('.js'));
+  while (frontier.length) {
+    const next = [];
+    for (const url of frontier) {
+      if (scanned.has(url)) continue;
+      scanned.add(url);
+      try {
+        const js = await (await fetch(url)).text();
+        for (const m of js.matchAll(/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)) {
+          const found = '/' + m[0];
+          if (!discovered.has(found)) {
+            discovered.add(found);
+            if (found.endsWith('.js')) next.push(found);
+          }
+        }
+      } catch { /* segue sem esse chunk */ }
+    }
+    frontier = next;
   }
   await Promise.allSettled([...discovered].map((url) => assets.add(url)));
 }

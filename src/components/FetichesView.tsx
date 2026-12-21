@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { FetishCategory, FetishItem, FetishStatus, GameMode, Participant } from '../types';
-import { INITIAL_FETISHES } from '../data/mockData';
+import { INITIAL_FETISHES } from '../data/fetishes';
 import { Flame, Heart, Users, Lock, EyeOff, Smartphone, Sparkles, BookmarkCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
 

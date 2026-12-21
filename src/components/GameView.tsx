@@ -1,19 +1,31 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { Challenge, Participant, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices, Lock, Heart, EyeOff, Hand, Scale, Layers, Sparkles, Users, Snowflake, X } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
-import { DadosClimaView } from './DadosClimaView';
-import { GarrafaView } from './GarrafaView';
-import { EuNuncaView } from './EuNuncaView';
-import { MaisProvavelView } from './MaisProvavelView';
-import { PrefereView } from './PrefereView';
 import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data/mockData';
 import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck, drawFromBag, shuffle, bagRemaining } from '../utils/deck';
 import { Formation } from '../utils/positionFilters';
-import confetti from 'canvas-confetti';
+
+
+// Sub-jogos fora do bundle inicial (21/12/2026, celular fraco): o
+// Verdade ou Desafio (tela inicial) fica eager; os outros baixam ao
+// tocar no chip. SW precacheia os chunks (offline completo).
+const DadosClimaView = React.lazy(() => import('./DadosClimaView').then((m) => ({ default: m.DadosClimaView })));
+const GarrafaView = React.lazy(() => import('./GarrafaView').then((m) => ({ default: m.GarrafaView })));
+const EuNuncaView = React.lazy(() => import('./EuNuncaView').then((m) => ({ default: m.EuNuncaView })));
+const MaisProvavelView = React.lazy(() => import('./MaisProvavelView').then((m) => ({ default: m.MaisProvavelView })));
+const PrefereView = React.lazy(() => import('./PrefereView').then((m) => ({ default: m.PrefereView })));
+
+// Confete só quando dispara (não pesa a abertura).
+const fireConfetti = (opts: Record<string, unknown>) => {
+  void import('canvas-confetti').then((m) => m.default(opts as never)).catch(() => undefined);
+};
+const SubGameLoading: React.FC = () => (
+  <div role="status" className="card-pergaminho p-6 text-center text-sm font-serif text-[#6D3542]">Carregando…</div>
+);
 
 interface GameViewProps {
   challenges: Challenge[];
@@ -212,7 +224,7 @@ export const GameView: React.FC<GameViewProps> = ({
         sortParticipants();
         setIsSpinningTurn(false);
         audioPlayer.playCardReveal();
-        confetti({
+        fireConfetti({
           particleCount: 35,
           spread: 50,
           origin: { y: 0.4 },
@@ -298,7 +310,7 @@ export const GameView: React.FC<GameViewProps> = ({
   // Completar desafio
   const handleComplete = () => {
     if (!lockAction()) return;
-    confetti({
+    fireConfetti({
       particleCount: 50,
       spread: 60,
       origin: { y: 0.7 },
@@ -381,7 +393,7 @@ export const GameView: React.FC<GameViewProps> = ({
     const temp = activeAuthor;
     setActiveAuthor(activeTarget);
     setActiveTarget(temp);
-    confetti({
+    fireConfetti({
       particleCount: 30,
       spread: 40,
       origin: { y: 0.6 },
@@ -454,16 +466,16 @@ export const GameView: React.FC<GameViewProps> = ({
 
       {/* CASO 1: DADOS DO CLIMA */}
       {selectedSubGame === 'dados_clima' && (
-        <DadosClimaView
+        <Suspense fallback={<SubGameLoading />}><DadosClimaView
           gameMode={gameMode}
           participants={participants}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
-        /> )}
+        /></Suspense> )}
 
       {/* CASO 2: JOGO DA GARRAFA COM RODA REAL */}
       {selectedSubGame === 'garrafa' && (
-        <GarrafaView
+        <Suspense fallback={<SubGameLoading />}><GarrafaView
           participants={participants}
           challenges={challenges}
           gameMode={gameMode}
@@ -472,11 +484,11 @@ export const GameView: React.FC<GameViewProps> = ({
           onAddScore={onAddScore}
           onGoToSetup={onGoToSetup}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
-        /> )}
+        /></Suspense> )}
 
       {/* CASO 3: EU NUNCA COM BOTÃO DE REINICIAR */}
       {selectedSubGame === 'eu_nunca' && (
-        <EuNuncaView
+        <Suspense fallback={<SubGameLoading />}><EuNuncaView
           challenges={formationPool ? challenges.filter((c) => c.formationTag === formationPool) : challenges.filter((c) => c.formationTag !== 'solo' && c.formationTag !== 'distancia')}
           formationPool={formationPool}
           gameMode={gameMode}
@@ -484,28 +496,28 @@ export const GameView: React.FC<GameViewProps> = ({
           isVip={isVip}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
-        /> )}
+        /></Suspense> )}
 
       {/* CASO 3.5: QUEM É MAIS PROVÁVEL */}
       {selectedSubGame === 'mais_provavel' && (
-        <MaisProvavelView
+        <Suspense fallback={<SubGameLoading />}><MaisProvavelView
           cards={maisCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           participants={participants}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
-        /> )}
+        /></Suspense> )}
 
       {/* CASO 3.6: O QUE VOCÊ PREFERE */}
       {selectedSubGame === 'prefere' && (
-        <PrefereView
+        <Suspense fallback={<SubGameLoading />}><PrefereView
           cards={prefereCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
-        /> )}
+        /></Suspense> )}
 
       {/* CASO 4: VERDADE OU DESAFIO */}
       {selectedSubGame === 'verdade_desafio' && (

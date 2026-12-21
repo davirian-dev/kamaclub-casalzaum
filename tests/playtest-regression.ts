@@ -1,7 +1,8 @@
 // Regressão do playtest 21/12/2026 (bugs B1-B7, N1-N12, aparelho 1-12).
 // Rodar: node_modules/.bin/rolldown tests/playtest-regression.ts --platform node --format esm --file /tmp/kama-reg.mjs && node /tmp/kama-reg.mjs
 import { readFileSync } from 'node:fs';
-import { INITIAL_POSITIONS, INITIAL_CHALLENGES, INITIAL_IDEAS } from '../src/data/mockData';
+import { INITIAL_CHALLENGES, INITIAL_IDEAS } from '../src/data/mockData';
+import { INITIAL_POSITIONS } from '../src/data/positionsCatalog';
 import { drawFromBag, pickDailyId, nextDailySeen } from '../src/utils/deck';
 import { injectNames } from '../src/utils/pronouns';
 import { DADOS_FACES_EXTRA } from '../src/data/extraContent6';
@@ -154,7 +155,7 @@ ok(injectNames('Pessoa A pergunta, Pessoa B responde', davi, mari) === 'Davi per
 
 // N10 SW + FAQ estáticos
 const sw = readFileSync('public/sw.js', 'utf8');
-ok(sw.includes("VERSION = 'v2'"), 'SW VERSION v2');
+ok(sw.includes("VERSION = 'v3'"), 'SW VERSION v3 (precache BFS chunks lazy)');
 ok(sw.includes('precacheShellAndAssets') && sw.includes('Promise.allSettled'), 'SW precache individual shell+assets');
 ok(sw.includes("startsWith('/media/')") && sw.includes("startsWith('/audio/')"), 'SW /media e /audio cacheiam');
 ok(sw.includes('shellKey') && !sw.includes("cache.put('/app', copy)"), 'SW navegação não sobrescreve shell');
@@ -162,6 +163,20 @@ const landing = readFileSync('index.html', 'utf8');
 ok(landing.includes('412 desafios'), 'landing 412 desafios');
 ok(landing.includes('abre sem internet') && !landing.includes('não prometemos uso totalmente offline'), 'FAQ offline atualizado');
 ok(!landing.includes('357 desafios') && !landing.includes('381 desafios'), 'landing sem contagem velha 357/381');
+
+// Bundle leve 21/12/2026: posições/fetiches fora do catálogo inicial,
+// abas/modais/sub-jogos lazy, SW descobre chunks em profundidade.
+const mock = readFileSync('src/data/mockData.ts', 'utf8');
+ok(!mock.includes('INITIAL_POSITIONS') && !mock.includes('INITIAL_FETISHES'), 'mockData sem posições/fetiches (fora da abertura)');
+const appTsx = readFileSync('src/App.tsx', 'utf8');
+ok(appTsx.includes("React.lazy") && appTsx.includes('PositionsTab') && appTsx.includes('LazyModal'), 'App lazy abas/modais pesados');
+ok(appTsx.includes("import { PinModal }"), 'PinModal eager (bloqueio sem piscar)');
+const gameTsx = readFileSync('src/components/GameView.tsx', 'utf8');
+ok(gameTsx.includes("import('./GarrafaView')") && gameTsx.includes("import('canvas-confetti')"), 'sub-jogos/confete lazy');
+ok(sw.includes('frontier') && sw.includes('scanned'), 'SW precache BFS profundidade');
+const criar = readFileSync('src/components/CriarPersonalizadoModal.tsx', 'utf8');
+ok(criar.includes("scrollIntoView({ block: 'center'") && criar.includes('92dvh'), 'textarea sobe acima do teclado');
+ok(criar.includes('preventScroll: true') && criar.includes('setSelectionRange(start, start + 3)'), 'lacuna ___ selecionada sem regredir');
 
 console.log(`\nRESUMO regressão: pass=${pass} fail=${fail}`);
 if (fail > 0) process.exitCode = 1;

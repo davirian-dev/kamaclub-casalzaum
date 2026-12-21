@@ -1,14 +1,45 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import { Header } from './components/Header';
+// Telas/modais pesados fora do bundle inicial (21/12/2026, celular
+// fraco): baixam ao abrir a aba/modal. O service worker precacheia os
+// chunks, então offline continua completo. PinModal fica eager de
+// propósito: a tela de bloqueio não pode atrasar nem piscar conteúdo.
+const PositionsTab = React.lazy(() =>
+  import('./components/PositionsTab').then((m) => ({ default: m.PositionsTab }))
+);
+const LugaresIdeiasView = React.lazy(() =>
+  import('./components/LugaresIdeiasView').then((m) => ({ default: m.LugaresIdeiasView }))
+);
+const ClubeVipModal = React.lazy(() =>
+  import('./components/ClubeVipModal').then((m) => ({ default: m.ClubeVipModal }))
+);
+const ConquistasModal = React.lazy(() =>
+  import('./components/ConquistasModal').then((m) => ({ default: m.ConquistasModal }))
+);
+const CriarPersonalizadoModal = React.lazy(() =>
+  import('./components/CriarPersonalizadoModal').then((m) => ({ default: m.CriarPersonalizadoModal }))
+);
+
+const TabLoading: React.FC = () => (
+  <div role="status" className="card-pergaminho p-6 text-center text-sm font-serif text-[#6D3542]">
+    Carregando…
+  </div>
+);
+
+// Modal lazy monta na 1ª abertura e fica montado (estado/rascunho
+// preservados ao fechar e reabrir, igual ao comportamento anterior).
+const LazyModal: React.FC<{ open: boolean; children: React.ReactNode }> = ({ open, children }) => {
+  const [everOpened, setEverOpened] = useState(false);
+  useEffect(() => { if (open) setEverOpened(true); }, [open ]);
+  if (!everOpened && !open) return null;
+  return <Suspense fallback={null}>{children}</Suspense>;
+};
+
 import { BottomNav, TabType } from './components/BottomNav';
 import { GameView } from './components/GameView';
-import { PositionsView, PositionReview } from './components/PositionsView';
+import type { PositionReview } from './components/PositionsView';
 import { RodaSetup } from './components/RodaSetup';
-import { LugaresIdeiasView } from './components/LugaresIdeiasView';
-import { ClubeVipModal } from './components/ClubeVipModal';
 import { PinModal } from './components/PinModal';
-import { ConquistasModal } from './components/ConquistasModal';
-import { CriarPersonalizadoModal } from './components/CriarPersonalizadoModal';
 import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
 import { sanitizeImportedExtraLocal, sanitizeImportedCustomPositions } from './utils/backupImport';
@@ -30,7 +61,6 @@ import {
   unsubscribeFromPush,
 } from './utils/push';
 import {
-  INITIAL_POSITIONS,
   INITIAL_CHALLENGES,
   INITIAL_PLACES,
   INITIAL_IDEAS
@@ -746,10 +776,6 @@ export const App: React.FC = () => {
     () => [...INITIAL_CHALLENGES, ...customChallenges],
     [customChallenges]
   );
-  const allPositions = useMemo(
-    () => [...INITIAL_POSITIONS, ...customPositions],
-    [customPositions]
-  );
 
   // Alternar Áudio Sexy
   const handleToggleAudio = () => {
@@ -1162,8 +1188,9 @@ export const App: React.FC = () => {
             /> </div> )}
 
           {currentTab === 'posicoes' && (
-            <PositionsView
-              positions={allPositions}
+            <Suspense fallback={<TabLoading />}>
+            <PositionsTab
+              customPositions={customPositions}
               doneIds={donePositionIds}
               favoriteIds={favoritePositionIds}
               todoIds={todoPositionIds}
@@ -1178,7 +1205,8 @@ export const App: React.FC = () => {
               onOpenVipModal={() => setIsVipModalOpen(true)}
               gameMode={gameMode}
               onGoToSetup={() => setCurrentTab('roda')}
-            /> )}
+            />
+            </Suspense> )}
 
           {currentTab === 'roda' && (
             <RodaSetup
@@ -1197,6 +1225,7 @@ export const App: React.FC = () => {
             /> )}
 
           {currentTab === 'lugares' && (
+            <Suspense fallback={<TabLoading />}>
             <LugaresIdeiasView
               places={places}
               ideas={ideas}
@@ -1208,7 +1237,8 @@ export const App: React.FC = () => {
               hideLgbt={hideLgbt}
               isVip={isVip}
               onOpenVipModal={() => setIsVipModalOpen(true)}
-            /> )}
+            />
+            </Suspense> )}
 
           {currentTab === 'clube' && (
             <section aria-label="Carta do dia" className="card-pergaminho p-5 mb-3.5 text-left space-y-2 relative overflow-hidden"> <div className="flex items-center justify-between gap-2"> <h2 className="font-cinzel text-xs font-bold tracking-[0.22em] text-[#B98A3E]">CARTA DO DIA</h2> <span className="text-[11px] font-bold text-[#6D1629]"> {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
@@ -1311,6 +1341,7 @@ export const App: React.FC = () => {
                   className="hidden" /> </div> </div> )}
         </main> {/* Navegação Inferior Fixa */}
         <BottomNav currentTab={currentTab} onChangeTab={setCurrentTab} /> {/* Modais Globais */}
+        <LazyModal open={isVipModalOpen}>
         <ClubeVipModal
           isOpen={isVipModalOpen}
           onClose={() => setIsVipModalOpen(false)}
@@ -1319,7 +1350,8 @@ export const App: React.FC = () => {
           vipSource={vipSource}
           onVipRestored={handleVipRestored}
           onRestoreCodeSaved={handleRestoreCodeSaved}
-        /> <PinModal
+        />
+        </LazyModal> <PinModal
           isOpen={isPinModalOpen || (isPinLocked && Boolean(currentPin))}
           onClose={() => {
             if (!isPinLocked) setIsPinModalOpen(false);
@@ -1342,7 +1374,8 @@ export const App: React.FC = () => {
             }
           }}
           isLockedScreen={isPinLocked && Boolean(currentPin)}
-        /> <ConquistasModal
+        /> <LazyModal open={isConquistasModalOpen}>
+        <ConquistasModal
           isOpen={isConquistasModalOpen}
           onClose={() => setIsConquistasModalOpen(false)}
           score={score}
@@ -1352,7 +1385,9 @@ export const App: React.FC = () => {
           coringas={coringas}
           onBuyCoringa={handleBuyCoringa}
           onClaimReward={handleClaimReward}
-        /> <CriarPersonalizadoModal
+        />
+        </LazyModal> <LazyModal open={isCriarModalOpen}>
+        <CriarPersonalizadoModal
           isOpen={isCriarModalOpen}
           onClose={() => setIsCriarModalOpen(false)}
           onAddChallenge={handleAddCustomChallenge}
@@ -1368,7 +1403,8 @@ export const App: React.FC = () => {
             customPrefere.length
           }
           onOpenVipModal={() => setIsVipModalOpen(true)}
-        /> {/* Modal de Confirmação: Nova Rodada */}
+        />
+        </LazyModal> {/* Modal de Confirmação: Nova Rodada */}
         {isResetConfirmOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4"> <h3 className="font-cinzel font-bold text-base text-[#38101C]"> INICIAR NOVA RODADA?
               </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1. Seus coringas e favoritos ficam como estão.
