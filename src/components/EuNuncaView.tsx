@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Challenge, GameMode } from '../types';
 import { RotateCcw, Beer, Check, ChevronRight, Sparkles, EyeOff } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -13,6 +13,7 @@ interface EuNuncaViewProps {
   onAddScore: (pts: number) => void;
   onAdvanceRound?: () => void;
   formationPool?: 'solo' | 'distancia' | null;
+  isVip?: boolean;
 }
 
 export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
@@ -21,12 +22,30 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   hideLgbt = false,
   onAddScore,
   onAdvanceRound,
-  formationPool = null
+  formationPool = null,
+  isVip = false
 }) => {
-  // Filtra as afirmações de Eu Nunca para o modo selecionado
+  // Teto de nível igual ao V ou D: amigos até N2, grátis até N2, VIP N3.
+  const levelCap = gameMode === 'amigos' || !isVip ? 2 : 3;
+  // Filtra as afirmações de Eu Nunca para o modo selecionado.
+  // Na roda presencial (sem formação solo/distância) cartas solo/
+  // distância NÃO entram (B2) e N3 não vaza pro grátis (B3).
   const rawList = challenges.filter(
-    (c) => (formationPool ? c.formationTag === formationPool : c.mode === gameMode) && c.type === 'eu_nunca' && !(hideLgbt && c.isLiberalOrLgbt)
+    (c) =>
+      (formationPool
+        ? c.formationTag === formationPool
+        : c.mode === gameMode && c.formationTag !== 'solo' && c.formationTag !== 'distancia') &&
+      c.type === 'eu_nunca' &&
+      c.level <= levelCap &&
+      !(hideLgbt && c.isLiberalOrLgbt)
   );
+  const lockRef = useRef(0);
+  const lock = () => {
+    const now = Date.now();
+    if (now - lockRef.current < 800) return false;
+    lockRef.current = now;
+    return true;
+  };
 
   // Baralho sem repetir até esgotar, salvo no aparelho (reload/aba não reseta)
   const deck = useShuffleDeck(`eununca-${formationPool ?? gameMode}-${hideLgbt ? 'trad' : 'livre'}`, rawList, {
@@ -41,6 +60,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   };
 
   const handleAlreadyDone = () => {
+    if (!lock()) return;
     audioPlayer.playSuccessChime();
     confetti({ particleCount: 40, spread: 60, origin: { y: 0.7 }, colors: ['#F3D9A0', '#E9C987', '#6D1629'] });
     onAddScore(currentItem.points || 20);
@@ -49,11 +69,13 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   };
 
   const handleNeverDone = () => {
+    if (!lock()) return;
     audioPlayer.playClick();
     deck.next();
   };
 
   const handleBan = () => {
+    if (!lock()) return;
     audioPlayer.playClick();
     deck.banCurrent();
   };
@@ -61,7 +83,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   return (
     <div className="space-y-4"> {/* Barra de Controle do Eu Nunca */}
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel"> <div className="flex items-center gap-1.5">  <span className="text-[#F3D9A0] font-bold whitespace-nowrap"> EU NUNCA • {gameMode.toUpperCase()}
-          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2.5 py-1 rounded-full border border-[#E9C987]/20 whitespace-nowrap shrink-0"> {deck.total > 0 ? `${deck.remaining} de ${deck.total} no baralho` : '0 / 0'}
+          </span> </div> <div className="flex items-center gap-1.5"> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2.5 py-1 rounded-full border border-[#E9C987]/20 whitespace-nowrap shrink-0"> {deck.cycleNotice ? 'zerou e reembaralhou! ' : ''}{deck.total > 0 ? `${deck.remaining} de ${deck.total} no baralho` : '0 / 0'}
           </span> </div> </div> <ComoJogarBox
         title="Eu Nunca" steps={[
           'Leiam a frase em voz alta para toda a roda.',

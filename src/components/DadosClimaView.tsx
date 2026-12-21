@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { GameMode, Participant } from '../types';
 import { canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
@@ -122,6 +122,10 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     setDadoLocal(locais[0]);
     setActivePair(null);
     setHasRolled(false);
+    try {
+      const seen = JSON.parse(localStorage.getItem(`kama_dados_combos_${rollMode}`) || '[]');
+      setComboCount(Array.isArray(seen) ? seen.length : 0);
+    } catch { setComboCount(0); }
   }, [gameMode, rollMode]);
 
   useEffect(() => {
@@ -173,13 +177,14 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
           if (!seen.includes(`${fa}|${fr}|${fl}`)) break;
         }
         const combo = `${fa}|${fr}|${fl}`;
-        const nextSeen = seen.includes(combo) ? seen : [...seen, combo].slice(-300);
+        const nextSeen = seen.includes(combo) ? seen : [...seen, combo].slice(-2000);
         try { localStorage.setItem(`kama_dados_combos_${rollMode}`, JSON.stringify(nextSeen)); } catch { /* ignore */ }
         setComboCount(nextSeen.length);
         setDadoAcao(fa); setDadoRitmo(fr); setDadoLocal(fl);
         setActivePair(pickPair());
         setIsRolling(false);
         setHasRolled(true);
+        setComboScored(false);
         audioPlayer.playCardReveal();
         confetti({
           particleCount: 40,
@@ -191,9 +196,25 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     }, 100);
   };
 
+  const completeLockRef = useRef(0);
+  const [comboScored, setComboScored] = useState(false);
   const handleComplete = () => {
+    const now = Date.now();
+    if (now - completeLockRef.current < 800) return;
+    completeLockRef.current = now;
     audioPlayer.playSuccessChime();
-    onAddScore(50);
+    // +50 só na primeira vez desta combinação neste aparelho (farm B7):
+    // rolar de novo continua valendo a brincadeira, sem virar coringa.
+    const combo = `${dadoAcao}|${dadoRitmo}|${dadoLocal}`;
+    let scored: string[] = [];
+    try { scored = JSON.parse(localStorage.getItem('kama_dados_scored') || '[]'); } catch { /* ignore */ }
+    if (!scored.includes(combo)) {
+      try { localStorage.setItem('kama_dados_scored', JSON.stringify([...scored, combo].slice(-2000))); } catch { /* ignore */ }
+      onAddScore(50);
+      setComboScored(false);
+    } else {
+      setComboScored(true);
+    }
     onAdvanceRound?.();
     setHasRolled(false);
     confetti({
@@ -206,7 +227,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
   return (
     <div className="card-pergaminho p-4 sm:p-5 border-2 border-[#E9C987]/60 text-center space-y-4"> <div className="flex items-center justify-between border-b border-[#E9C987]/30 pb-2"> <div className="flex items-center gap-2"> <Dices className="w-5 h-5 text-[#6D1629]" /> <h2 className="font-cinzel font-bold text-sm sm:text-base text-[#38101C]"> DADO DO CLIMA & ESTILO
           </h2> </div> <span className="text-[10px] bg-[#6D1629] text-white font-bold px-2 py-0.5 rounded-full font-cinzel"> Modo {gameMode}
-        </span> </div> <p className="text-xs text-[#6D3542] font-serif leading-relaxed px-1"> Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
+        </span> </div> <p className="text-[11px] text-[#6D3542] font-cinzel font-bold">{comboCount} combinações já sorteadas neste aparelho · {acoes.length * ritmos.length * locais.length} possíveis, sem repetir a combinação</p> <p className="text-xs text-[#6D3542] font-serif leading-relaxed px-1"> Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
       </p> <ComoJogarBox
         title="Dados do Clima" steps={[
           'Toque em "Rolar Dados do Clima" para sortear o par + Ação, Ritmo e Ambiente.',
@@ -243,7 +264,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
         </button> {hasRolled && (
           <button
             onClick={handleComplete}
-            className="w-full py-2.5 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1.5" > <CheckCircle className="w-4 h-4 text-[#6D1629]" /> CUMPRI ESSA COMBINAÇÃO (+50 pts)
+            className="w-full py-2.5 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1.5" > <CheckCircle className="w-4 h-4 text-[#6D1629]" /> {comboScored ? 'CUMPRI DE NOVO (essa já pontuou)' : 'CUMPRI ESSA COMBINAÇÃO (+50 pts)'}
           </button> )}
       </div> </div> );
 };

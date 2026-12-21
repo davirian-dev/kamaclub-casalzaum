@@ -60,11 +60,11 @@ export const Header: React.FC<HeaderProps> = ({
         >
           K
         </span>
-        <div className="min-w-0">
-          <h1 className="font-serif text-[clamp(13px,3.9vw,17px)] sm:text-lg font-semibold leading-tight whitespace-nowrap">
+        <div className="min-w-0 overflow-hidden">
+          <h1 className="font-serif text-[clamp(12px,3.4vw,17px)] sm:text-lg font-semibold leading-tight whitespace-nowrap truncate">
             Kama &amp; Desafios
           </h1>
-          <p className="text-[9px] text-[#E6C2B8]/90 font-sans font-bold tracking-[0.16em] min-[400px]:tracking-[0.22em] whitespace-nowrap">
+          <p className="text-[9px] text-[#E6C2B8]/90 font-sans font-bold tracking-[0.08em] min-[400px]:tracking-[0.14em] whitespace-nowrap truncate">
             CLUBE DO CASALZÃO
           </p>
         </div>
@@ -74,25 +74,25 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={onOpenConquistasModal}
-          className="kama-glass flex items-center gap-1.5 h-10 px-2.5 min-[400px]:px-3 rounded-full text-sm font-sans"
+          className="kama-glass flex items-center gap-1 h-10 px-2 min-[400px]:px-2.5 rounded-full text-[13px] font-sans"
           title="Ver Conquistas & Barra de Evolução da Noite"
           aria-label="Ver conquistas e pontuação"
         >
-          <Trophy className="w-4 h-4 text-[#E9C987] hidden min-[380px]:block" />
-          <span className="text-[#F3D9A0] font-extrabold tabular-nums">{score}</span>
+          <Trophy className="w-4 h-4 text-[#E9C987] hidden min-[480px]:block" />
+          <span className="text-[#F3D9A0] font-extrabold tabular-nums whitespace-nowrap">{score.toLocaleString('pt-BR')}</span>
         </button>
 
 
         <button
           onClick={onOpenVipModal}
-          className={`h-10 px-3 min-[400px]:px-3.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
+          className={`h-10 px-2.5 min-[400px]:px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
             isVip
               ? 'kama-gold-btn'
               : 'bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white border border-[#E9C987]/55 hover:brightness-110'
           }`}
           aria-label="Abrir Clube VIP"
         >
-          <Crown className="w-4 h-4 hidden min-[380px]:block" />
+          <Crown className="w-4 h-4 hidden min-[480px]:block" />
           <span>VIP</span>
         </button>
 

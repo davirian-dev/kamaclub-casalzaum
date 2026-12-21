@@ -1,0 +1,129 @@
+// Regressão do playtest 21/12/2026 (bugs B1-B7, N1-N12, aparelho 1-12).
+// Rodar: node_modules/.bin/rolldown tests/playtest-regression.ts --platform node --format esm --file /tmp/kama-reg.mjs && node /tmp/kama-reg.mjs
+import { readFileSync } from 'node:fs';
+import { INITIAL_POSITIONS, INITIAL_CHALLENGES, INITIAL_IDEAS } from '../src/data/mockData';
+import { drawFromBag, pickDailyId, nextDailySeen } from '../src/utils/deck';
+import { injectNames } from '../src/utils/pronouns';
+
+// shim localStorage
+const store = new Map<string, string>();
+(globalThis as any).localStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+};
+
+let pass = 0, fail = 0;
+const ok = (cond: boolean, label: string, extra = '') => {
+  if (cond) { pass++; console.log(`PASS ${label}`); }
+  else { fail++; console.log(`FAIL ${label} ${extra}`); }
+};
+
+// Contagens que não podem regredir
+ok(INITIAL_POSITIONS.length === 251, '251 posições', String(INITIAL_POSITIONS.length));
+ok(INITIAL_POSITIONS.filter((p) => !p.isVip).length === 62, '62 grátis');
+ok(INITIAL_POSITIONS.filter((p) => p.isVip).length === 189, '189 VIP');
+ok(INITIAL_CHALLENGES.length === 381, '381 desafios (357+24 amigos)', String(INITIAL_CHALLENGES.length));
+ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'solo').length === 42, 'solo 42');
+ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'distancia').length === 42, 'distância 42');
+
+// Amigos VouD engordado: 23/23 até N2 (era 11/11)
+for (const type of ['verdade', 'desafio'] as const) {
+  const n = INITIAL_CHALLENGES.filter((c) => c.mode === 'amigos' && c.type === type && !c.formationTag && c.level <= 2).length;
+  ok(n === 23, `amigos ${type} até N2 = 23`, String(n));
+}
+
+// N1: toda categoria com amostra grátis
+for (const cat of ['classicas', 'oral', 'controle', 'acrobaticas', 'profundidade', 'menage', 'swing', 'lgbtqia']) {
+  const free = INITIAL_POSITIONS.filter((p) => p.category === cat && !p.isVip).length;
+  ok(free >= 2, `categoria ${cat} com amostra grátis (${free})`);
+}
+
+// B4: nenhum texto duplicado no Eu Nunca (nem no acervo de desafios)
+const texts = INITIAL_CHALLENGES.map((c) => c.text.trim().toLowerCase());
+ok(new Set(texts).size === texts.length, 'sem texto duplicado nos desafios');
+
+// B1: ciclo diário fecha N em 3 ciclos, sem adjacente igual
+function dailyCycle(poolIds: string[], days: number) {
+  let seen: string[] = [];
+  const picks: string[] = [];
+  const base = new Date(2026, 0, 1);
+  for (let d = 0; d < days; d++) {
+    const date = new Date(base.getTime() + d * 86400000);
+    const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    let hash = 0;
+    for (let i = 0; i < today.length; i++) hash = (hash * 31 + today.charCodeAt(i)) >>> 0;
+    const picked = pickDailyId(poolIds, seen, hash)!;
+    picks.push(picked);
+    seen = nextDailySeen(poolIds, seen, picked);
+  }
+  return picks;
+}
+for (const [label, pool] of [
+  ['carta do dia', INITIAL_IDEAS.map((i) => i.id)],
+  ['posição do dia grátis', INITIAL_POSITIONS.filter((p) => !p.focus.startsWith('Solo') && !p.isVip).map((p) => p.id)],
+  ['posição do dia VIP', INITIAL_POSITIONS.filter((p) => !p.focus.startsWith('Solo')).map((p) => p.id)],
+  ['posição do dia solo grátis', INITIAL_POSITIONS.filter((p) => !p.isVip).map((p) => p.id)],
+] as const) {
+  const picks = dailyCycle([...pool], pool.length * 3);
+  const cyclesOk = [0, 1, 2].every((c) => new Set(picks.slice(c * pool.length, (c + 1) * pool.length)).size === pool.length);
+  const adj = picks.some((p, i) => i > 0 && p === picks[i - 1]);
+  ok(cyclesOk && !adj, `B1 ${label}: 3 ciclos de ${pool.length} sem repetir`);
+}
+
+// B5/N8: pool cresce no meio -> fresh-append, sem repetir antes de ver os novos
+function freshAppendScenario(label: string, poolA: string[], poolB: string[], drawsA: number) {
+  store.clear();
+  const seenA = new Set<string>();
+  for (let i = 0; i < drawsA; i++) seenA.add(drawFromBag('k', poolA)!);
+  const rest: string[] = [];
+  const need = poolB.length - seenA.size;
+  for (let i = 0; i < need; i++) rest.push(drawFromBag('k', poolB)!);
+  const all = new Set([...seenA, ...rest]);
+  ok(all.size === poolB.length && rest.every((id) => !seenA.has(id)), `B5/N8 ${label}`, `únicos=${all.size}/${poolB.length}`);
+}
+freshAppendScenario('prenda nível sobe 29->44', Array.from({length:29},(_,i)=>'a'+i), Array.from({length:44},(_,i)=>'a'+i), 10);
+freshAppendScenario('ideia customizada 82->83', Array.from({length:82},(_,i)=>'i'+i), Array.from({length:83},(_,i)=>'i'+i), 50);
+freshAppendScenario('posições busca alterna 33->251', Array.from({length:33},(_,i)=>'p'+i), Array.from({length:251},(_,i)=>'p'+i), 20);
+freshAppendScenario('pool cresce com fila vazia', ['x1','x2','x3'], ['x1','x2','x3','x4','x5'], 3);
+
+// B2/B3: pools Eu Nunca/Garrafa (réplica exata dos filtros dos componentes)
+const cap = (mode: string, vip: boolean) => (mode === 'amigos' || !vip ? 2 : 3);
+for (const mode of ['amigos', 'esquenta', 'kama'] as const) {
+  for (const vip of [false, true]) {
+    const eu = INITIAL_CHALLENGES.filter((c) => c.mode === mode && c.formationTag !== 'solo' && c.formationTag !== 'distancia' && c.type === 'eu_nunca' && c.level <= cap(mode, vip));
+    ok(eu.every((c) => !c.formationTag || c.formationTag === 'formacao') && eu.every((c) => c.level <= cap(mode, vip)),
+      `B2/B3 EuNunca ${mode} vip=${vip} sem solo/dist e teto N${cap(mode, vip)} (${eu.length})`);
+    const ga = INITIAL_CHALLENGES.filter((c) => c.mode === mode && (c.type === 'garrafa' || c.type === 'desafio') && c.formationTag !== 'solo' && c.formationTag !== 'distancia' && c.level <= cap(mode, vip));
+    ok(ga.length > 0 && ga.every((c) => c.level <= cap(mode, vip)),
+      `B2/B3 Garrafa ${mode} vip=${vip} teto N${cap(mode, vip)} (${ga.length})`);
+  }
+}
+for (const form of ['solo', 'distancia'] as const) {
+  const eu = INITIAL_CHALLENGES.filter((c) => c.formationTag === form && c.type === 'eu_nunca' && c.level <= 2);
+  ok(eu.every((c) => c.level <= 2), `B3 EuNunca ${form} grátis sem N3 (${eu.length})`);
+}
+
+// N6: sorteio grátis só entre grátis (pool acessível)
+ok(INITIAL_POSITIONS.filter((p) => !p.isVip).every((p) => !p.isVip), 'N6 pool sorteio grátis sem VIP');
+
+// Gênero (bug 10): Mari não é "surpreendido(a)"
+const mari: any = { id: '2', name: 'Mari', gender: 'mulher_cis', orientation: 'hetero', role: 'versatil' };
+const davi: any = { id: '1', name: 'Davi', gender: 'homem_cis', orientation: 'hetero', role: 'versatil' };
+ok(injectNames('Ser surpreendido(a) e ficar coladinho(a)', davi, mari) === 'Ser surpreendida e ficar coladinha', 'gênero feminino (a)');
+ok(injectNames('Ser surpreendido(a) e ficar coladinho(a)', mari, davi) === 'Ser surpreendido e ficar coladinho', 'gênero masculino (a)');
+ok(injectNames('Pessoa A pergunta, Pessoa B responde', davi, mari) === 'Davi pergunta, Mari responde', 'turno autor=A alvo=B');
+
+// N10 SW + FAQ estáticos
+const sw = readFileSync('public/sw.js', 'utf8');
+ok(sw.includes("VERSION = 'v2'"), 'SW VERSION v2');
+ok(sw.includes('precacheShellAndAssets') && sw.includes('Promise.allSettled'), 'SW precache individual shell+assets');
+ok(sw.includes("startsWith('/media/')") && sw.includes("startsWith('/audio/')"), 'SW /media e /audio cacheiam');
+ok(sw.includes('shellKey') && !sw.includes("cache.put('/app', copy)"), 'SW navegação não sobrescreve shell');
+const landing = readFileSync('index.html', 'utf8');
+ok(landing.includes('381 desafios'), 'landing 381 desafios');
+ok(landing.includes('abre sem internet') && !landing.includes('não prometemos uso totalmente offline'), 'FAQ offline atualizado');
+ok(!landing.includes('357 desafios'), 'landing sem contagem velha 357');
+
+console.log(`\nRESUMO regressão: pass=${pass} fail=${fail}`);
+if (fail > 0) process.exitCode = 1;

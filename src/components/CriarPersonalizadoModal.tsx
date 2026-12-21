@@ -93,17 +93,28 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
   // Foca o campo e deixa a lacuna ___ selecionada (destacada) pra completar
   // digitando por cima, sem precisar caçar o cursor no celular.
   const focusLacuna = (el: HTMLTextAreaElement | HTMLInputElement | null, value: string) => {
+    // Espera o teclado abrir e o layout assentar: selecionar a lacuna
+    // durante a animação fazia o teclado Android substituir a seleção
+    // por tecla/autocorreção (lacuna virava "6y" no aparelho).
     window.setTimeout(() => {
       if (!el) return;
-      el.focus();
+      el.focus({ preventScroll: true });
       const start = value.indexOf('___');
       if (start >= 0) {
         el.setSelectionRange(start, start + 3);
       } else {
         el.setSelectionRange(value.length, value.length);
       }
-      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }, 60);
+    }, 350);
+  };
+
+  const reselectLacuna = (el: HTMLTextAreaElement | HTMLInputElement, value: string) => {
+    const start = value.indexOf('___');
+    if (start >= 0) {
+      window.setTimeout(() => {
+        try { el.setSelectionRange(start, start + 3); } catch { /* ignore */ }
+      }, 0);
+    }
   };
 
   const applyTemplate = (tpl: (typeof CRIAR_TEMPLATES)[number]) => {
@@ -195,7 +206,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
       });
       setChOptionA('');
       setChOptionB('');
-      onNotify?.('Dilema "Você Prefere?" salvo e adicionado ao baralho! (+30 pts)');
+      onNotify?.('Dilema "Você Prefere?" salvo e adicionado ao baralho! (pontos nas 3 primeiras criações do dia)');
       onClose();
       return;
     }
@@ -210,7 +221,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
         points: Number(chPoints) || 20
       });
       setChText('');
-      onNotify?.('Pergunta de "Mais Provável" salva no baralho! (+30 pts)');
+      onNotify?.('Pergunta de "Mais Provável" salva no baralho! (pontos nas 3 primeiras criações do dia)');
       onClose();
       return;
     }
@@ -227,7 +238,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
 
     onAddChallenge(newChallenge);
     setChText('');
-    onNotify?.('Pergunta/desafio personalizado salvo no baralho! (+30 pts)');
+    onNotify?.('Pergunta/desafio personalizado salvo no baralho! (pontos nas 3 primeiras criações do dia)');
     onClose();
   };
 
@@ -274,7 +285,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
     setPosInstructions('');
     setPosComfortTip('');
     setPosPhotoUrl(null);
-    onNotify?.('Posição personalizada criada e adicionada ao catálogo! (+40 pts)');
+    onNotify?.('Posição personalizada criada e adicionada ao catálogo! (pontos nas 3 primeiras criações do dia)');
     onClose();
   };
 
@@ -383,12 +394,16 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
                   </label> <input
                     ref={optionARef}
                     type="text" value={chOptionA}
+                    autoCorrect="off" autoCapitalize="off" autoComplete="off" spellCheck={false}
+                    onFocus={(e) => reselectLacuna(e.currentTarget, chOptionA)}
                     onChange={(e) => { setChOptionA(e.target.value); setActiveTemplateId(null); }}
                     placeholder="Ex: Passar a noite vendado(a)..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px] text-[#38101C]" required
                   /> </div> <div> <label className="block font-bold text-[#6D3542] mb-1 font-cinzel"> Opção B:
                   </label> <input
                     ref={optionBRef}
                     type="text" value={chOptionB}
+                    autoCorrect="off" autoCapitalize="off" autoComplete="off" spellCheck={false}
+                    onFocus={(e) => reselectLacuna(e.currentTarget, chOptionB)}
                     onChange={(e) => { setChOptionB(e.target.value); setActiveTemplateId(null); }}
                     placeholder="Ex: Ter total controle da noite..." className="w-full bg-[#FFFAF0] border border-[#E9C987]/60 rounded-lg p-2 text-xs min-h-[44px] text-[#38101C]" required
                   /> </div> </div> ) : (
@@ -396,6 +411,8 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
                 </label> <textarea
                   ref={textRef}
                   value={chText}
+                  autoCorrect="off" autoCapitalize="off" autoComplete="off" spellCheck={false}
+                  onFocus={(e) => reselectLacuna(e.currentTarget, chText)}
                   onChange={(e) => { setChText(e.target.value); setActiveTemplateId(null); }}
                   rows={3}
                   placeholder={

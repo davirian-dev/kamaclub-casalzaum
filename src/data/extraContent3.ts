@@ -39,7 +39,7 @@ export const EXTRA3_FORMACOES: Challenge[] = [
   ch(['form-en-1', 'eu_nunca', 'esquenta', 2, 'Eu nunca fiquei a fim de alguém do mesmo gênero e demorei pra admitir pra mim.', 35]),
   ch(['form-en-2', 'eu_nunca', 'kama', 3, 'Eu nunca participei de uma noite a três (ou quase participei e travei na hora).', 55]),
   ch(['form-en-3', 'eu_nunca', 'kama', 3, 'Eu nunca fui a um clube ou festa liberal, nem que fosse só pra olhar.', 55]),
-  ch(['form-en-4', 'eu_nunca', 'esquenta', 2, 'Eu nunca fiz chamada de vídeo picante com alguém que estava longe.', 35]),
+  ch(['form-en-4', 'eu_nunca', 'esquenta', 2, 'Eu nunca mandei um áudio sussurrado pra alguém que estava longe, torcendo pra pessoa ouvir sozinha.', 35]),
   ch(['form-en-5', 'eu_nunca', 'kama', 2, 'Eu nunca combinei uma palavra de segurança e precisei usar de verdade.', 45]),
   ch(['form-en-6', 'eu_nunca', 'esquenta', 1, 'Eu nunca me arrumei só pra mim, me olhei no espelho e me achei gostosa(o).', 25]),
   // ---- Garrafa: roda de qualquer tamanho ----

@@ -72,9 +72,27 @@ export function drawFromBag(
   if (pool.length === 0) return undefined;
 
   let queue = readJson<string[]>(bagKey(key), []).filter((id) => pool.includes(id));
+  const seenBefore = getSeen(key).filter((id) => pool.includes(id));
+  // Pool mudou no meio do ciclo (nível subiu, busca alternou, carta
+  // customizada entrou): as cartas novas entram no FIM da fila
+  // (fresh-append), sem trazer de volta as já vistas. Sem isso, ao
+  // esvaziar a fila o pool inteiro reembaralhava e repetia carta vista
+  // antes de mostrar todas as novas (B5/N8).
+  const known = new Set([...queue, ...seenBefore, ...banned]);
+  const fresh = pool.filter((id) => !known.has(id));
+  if (queue.length > 0 && fresh.length > 0) {
+    queue = [...queue, ...shuffle(fresh)];
+  }
   if (queue.length === 0) {
-    writeJson(`${bagKey(key)}_seen`, []);
-    queue = shuffle(pool);
+    // Fila vazia mas ainda há cartas nunca vistas neste ciclo (pool
+    // cresceu depois): sorteia só entre as novas, sem resetar o seen.
+    const unseen = pool.filter((id) => !seenBefore.includes(id));
+    if (unseen.length > 0 && seenBefore.length > 0) {
+      queue = shuffle(unseen);
+    } else {
+      writeJson(`${bagKey(key)}_seen`, []);
+      queue = shuffle(pool);
+    }
     if (opts?.order) {
       const jitter = new Map(queue.map((id) => [id, Math.random()]));
       queue.sort((a, b) => (opts.order!(a) + jitter.get(a)! * 0.9) - (opts.order!(b) + jitter.get(b)! * 0.9));
@@ -91,6 +109,42 @@ export function drawFromBag(
   return next;
 }
 
+/**
+ * Diário sem repetir (carta/posição do dia): o ciclo só fecha quando
+ * TODAS as cartas do pool foram vistas. O reset antigo em `N-1`
+ * encurtava o ciclo e repetia carta antes de esgotar (B1). Aqui o
+ * `seen` guarda o ciclo inteiro; ao completar, a próxima escolha
+ * evita só a última e o seen recomeça com a nova carta.
+ */
+export function pickDailyId(poolIds: string[], seenIds: string[], startIndex: number): string | undefined {
+  if (poolIds.length === 0) return undefined;
+  const seenInPool = seenIds.filter((id) => poolIds.includes(id));
+  const cycleComplete = seenInPool.length >= poolIds.length;
+  const avoid = cycleComplete ? seenInPool[seenInPool.length - 1] : null;
+  const start = ((startIndex % poolIds.length) + poolIds.length) % poolIds.length;
+  for (let step = 0; step < poolIds.length; step++) {
+    const cand = poolIds[(start + step) % poolIds.length];
+    if (cycleComplete ? cand !== avoid : !seenInPool.includes(cand)) return cand;
+  }
+  return poolIds[start];
+}
+
+export function nextDailySeen(poolIds: string[], seenIds: string[], pickedId: string): string[] {
+  const seenInPool = seenIds.filter((id) => poolIds.includes(id));
+  if (seenInPool.length >= poolIds.length) return [pickedId]; // ciclo novo
+  return seenInPool.includes(pickedId) ? seenInPool : [...seenInPool, pickedId];
+}
+
+/** Restantes no bag (contando a carta atual já sorteada), p/ contador visível. */
+export function bagRemaining(key: string, poolIds: string[]): number {
+  const banned = new Set(getBanned(key));
+  const pool = poolIds.filter((id) => !banned.has(id));
+  const queue = readJson<string[]>(bagKey(key), []).filter((id) => pool.includes(id));
+  const seen = getSeen(key).filter((id) => pool.includes(id));
+  if (queue.length === 0 && seen.length === 0) return pool.length;
+  return Math.min(pool.length, queue.length + 1);
+}
+
 export interface ShuffleDeck<T extends { id: string }> {
   current: T | undefined;
   /** cartas restantes neste ciclo (incluindo a atual) */
@@ -102,6 +156,8 @@ export interface ShuffleDeck<T extends { id: string }> {
   banCurrent: () => void;
   /** recomeça o baralho (volta inclusive as banidas) */
   reset: () => void;
+  /** true logo após o baralho zerar e reembaralhar (aviso na tela) */
+  cycleNotice: boolean;
 }
 
 /**
@@ -121,6 +177,7 @@ export function useShuffleDeck<T extends { id: string }>(
 
   const [currentId, setCurrentId] = useState<string | undefined>(undefined);
   const [remaining, setRemaining] = useState(0);
+  const [cycleNotice, setCycleNotice] = useState(false);
   const stateRef = useRef<{ key: string; poolKey: string; currentId?: string }>({
     key: '',
     poolKey: '',
@@ -181,11 +238,15 @@ export function useShuffleDeck<T extends { id: string }>(
   }, [key, poolKey]);
 
   const next = useCallback(() => {
+    // Era a última do ciclo: o próximo sorteio reembaralha — avisa na
+    // tela em vez de loopar em silêncio (N12).
+    setCycleNotice(remaining <= 1 && poolIds.length > 1);
     const id = draw(currentId);
     if (id) writeJson(`${bagKey(key)}_current`, id);
-  }, [draw, currentId, key]);
+  }, [draw, currentId, key, remaining, poolIds.length]);
 
   const banCurrent = useCallback(() => {
+    setCycleNotice(false);
     if (currentId) banId(key, currentId);
     const id = draw(currentId);
     if (id) writeJson(`${bagKey(key)}_current`, id);
@@ -200,12 +261,16 @@ export function useShuffleDeck<T extends { id: string }>(
     if (id) writeJson(`${bagKey(key)}_current`, id);
   }, [draw, currentId, key]);
 
+  const bannedNow = getBanned(key);
+  const totalSemBanidas = poolIds.filter((id) => !bannedNow.includes(id)).length;
   return {
     current: currentId ? itemsById.get(currentId) : undefined,
     remaining,
-    total: poolIds.length,
+    // Contador fecha: banida sai do total (antes ciclo de 4 dizia "de 5")
+    total: totalSemBanidas > 0 ? Math.max(totalSemBanidas, remaining) : poolIds.length,
     next,
     banCurrent,
     reset,
+    cycleNotice,
   };
 }

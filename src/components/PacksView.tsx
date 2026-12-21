@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Cake, Check, ChevronLeft, EyeOff, HeartHandshake, Lock, Plane, RotateCcw, SkipForward, Sparkles } from 'lucide-react';
 import { THEMED_PACKS, FREE_CARDS_PER_PACK, ThemedPack } from '../data/themedPacks';
 import { useShuffleDeck } from '../utils/deck';
@@ -142,7 +142,11 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
   const alreadyScored = scored.includes(card.id);
   const lockedCount = pack.cards.length - FREE_CARDS_PER_PACK;
 
+  const doneLockRef = useRef(0);
   const handleDone = () => {
+    const now = Date.now();
+    if (now - doneLockRef.current < 800) return;
+    doneLockRef.current = now;
     if (!alreadyScored) {
       const next = [...scored, card.id];
       setScored(next);
@@ -172,7 +176,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
           <ChevronLeft className="w-4 h-4" aria-hidden /> Pacotes
         </button>
         <span className="text-[11px] font-bold text-[#6D3542] text-right">
-          {deck.remaining} de {deck.total} neste ciclo
+          {finished ? `${deck.total} de ${deck.total}` : `${deck.remaining} de ${deck.total}`} neste ciclo
         </span>
       </div>
 

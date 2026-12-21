@@ -12,7 +12,7 @@ import {
   Check
 } from 'lucide-react';
 import { FetichesView } from './FetichesView';
-import { drawFromBag } from '../utils/deck';
+import { drawFromBag, bagRemaining } from '../utils/deck';
 import { EXTRA6_IDEIAS, MISSAO_LUGAR_DESAFIOS } from '../data/extraContent6';
 
 interface LugaresIdeiasViewProps {
@@ -135,6 +135,8 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [doneIdeas, setDoneIdeas] = useState<string[]>(() => loadDoneIdeas());
+  const [ideaRemaining, setIdeaRemaining] = useState<number | null>(null);
+  const [missionRemaining, setMissionRemaining] = useState<number | null>(null);
 
   // Ideias recebidas + EXTRA6, sem duplicar id (a recebida vence).
   const allIdeas = useMemo(() => {
@@ -224,6 +226,7 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
     });
     const target = undonePlaces.find(({ cat, item }) => `${cat.id}:${item.id}` === picked);
     if (!target) return;
+    setMissionRemaining(bagRemaining('missao-lugar', pool));
     let challenge = '';
     if (MISSAO_LUGAR_DESAFIOS.length > 0) {
       const idx = drawFromBag(
@@ -258,6 +261,7 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
       filteredIdeas.map((i) => i.id),
       { avoidId: highlightedIdeaId || undefined }
     );
+    setIdeaRemaining(bagRemaining(`ideias6-${selectedIdeaCategory}-${selectedOccasion}`, filteredIdeas.map((i) => i.id)));
     setHighlightedIdeaId(pickedId || filteredIdeas[0].id);
   };
 
@@ -338,6 +342,7 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
               <span className="text-[11px] text-[#FDF1EC]/70">
                 {undonePlaces.length}{' '}
                 {undonePlaces.length === 1 ? 'lugar por fazer' : 'lugares por fazer'}
+                {missionRemaining !== null ? ` · sorteio: ${missionRemaining} restantes` : ''}
               </span>
             </div>
 
@@ -513,22 +518,31 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
           <div className="bg-[#1D050B] p-2 rounded-xl border border-[#E9C987]/30 space-y-1.5">
             <div className="kama-chips flex gap-1 overflow-x-auto no-scrollbar">
               {(['Todas', 'Criativo', 'Escandalosos', 'Acessível', 'Rápido', 'Clássico'] as const).map(
-                (cat) => (
+                (cat) => {
+                  const comboCount = allIdeas.filter(
+                    (i) => (cat === 'Todas' || i.category === cat) &&
+                      (selectedOccasion === 'Todas' || occasionOf(i) === selectedOccasion)
+                  ).length;
+                  return (
                   <button
                     key={cat}
+                    disabled={comboCount === 0}
+                    title={comboCount === 0 ? 'Sem ideias nessa combinação de categoria e ocasião' : undefined}
                     onClick={() => {
                       setSelectedIdeaCategory(cat);
                       setHighlightedIdeaId(null);
+                      setIdeaRemaining(null);
                     }}
-                    className={`min-h-[44px] px-3 py-2 rounded-lg whitespace-nowrap text-[11px] font-cinzel transition ${
+                    className={`min-h-[44px] px-3 py-2 rounded-lg whitespace-nowrap text-[11px] font-cinzel transition disabled:opacity-35 disabled:line-through ${
                       selectedIdeaCategory === cat
                         ? 'bg-[#6D1629] text-[#F3D9A0] font-bold'
                         : 'text-[#FDF1EC]/70 hover:text-white'
                     }`}
                   >
-                    {cat}
+                    {cat} ({comboCount})
                   </button>
-                )
+                  );
+                }
               )}
             </div>
             <div className="kama-chips flex gap-1 overflow-x-auto no-scrollbar">
@@ -545,22 +559,31 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
               >
                 Toda ocasião
               </button>
-              {OCCASIONS.filter((occ) => (occasionCounts.get(occ) || 0) > 0).map((occ) => (
+              {OCCASIONS.filter((occ) => (occasionCounts.get(occ) || 0) > 0).map((occ) => {
+                const comboCount = allIdeas.filter(
+                  (i) => (selectedIdeaCategory === 'Todas' || i.category === selectedIdeaCategory) &&
+                    occasionOf(i) === occ
+                ).length;
+                return (
                 <button
                   key={occ}
+                  disabled={comboCount === 0}
+                  title={comboCount === 0 ? 'Sem ideias nessa combinação de categoria e ocasião' : undefined}
                   onClick={() => {
                     setSelectedOccasion(occ);
                     setHighlightedIdeaId(null);
+                    setIdeaRemaining(null);
                   }}
-                  className={`min-h-[44px] px-3 py-2 rounded-lg whitespace-nowrap text-[11px] font-cinzel transition border ${
+                  className={`min-h-[44px] px-3 py-2 rounded-lg whitespace-nowrap text-[11px] font-cinzel transition border disabled:opacity-35 disabled:line-through ${
                     selectedOccasion === occ
                       ? 'bg-[#E9C987] text-[#1D050B] font-bold border-[#E9C987]'
                       : 'text-[#F3D9A0]/85 border-[#E9C987]/30 hover:text-white'
                   }`}
                 >
-                  {occ} ({occasionCounts.get(occ)})
+                  {occ} ({comboCount})
                 </button>
-              ))}
+                );
+              })}
             </div>
             <button
               onClick={drawIdea}
@@ -568,8 +591,11 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
               className="w-full min-h-[48px] py-2.5 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-xs rounded-lg shadow flex items-center justify-center gap-1.5 active:scale-[0.98] transition disabled:opacity-40"
               title="Sortear uma ideia do filtro atual, sem repetir"
             >
-              <Dices className="w-4 h-4" /> Sortear ideia do filtro ({filteredIdeas.length})
+              <Dices className="w-4 h-4" /> Sortear ideia do filtro ({filteredIdeas.length}{ideaRemaining !== null ? ` · ${ideaRemaining} restantes sem repetir` : ''})
             </button>
+            {filteredIdeas.length > 0 && filteredIdeas.length <= 3 && (
+              <p className="text-[11px] text-[#F3D9A0]/85 px-1">Filtro curto: só {filteredIdeas.length} {filteredIdeas.length === 1 ? 'ideia' : 'ideias'} — o sorteio repete rápido. Troque categoria ou ocasião pra variar.</p>
+            )}
           </div>
 
           <div className="space-y-2.5">

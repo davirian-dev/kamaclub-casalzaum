@@ -21,20 +21,39 @@
 // Ao mudar este arquivo de forma incompatível, suba o número da versão:
 // caches antigos são apagados no `activate`.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL_CACHE = `kama-shell-${VERSION}`;
 const ASSET_CACHE = `kama-assets-${VERSION}`;
 const PREFS_CACHE = 'kama-prefs-v1'; // sem versão: sobrevive a update do SW
 const PREFS_URL = '/__kama_reminder_prefs__'; // nunca vai pra rede
-const SHELL_URLS = ['/app', '/manifest.json', '/media/icon-192.png'];
+const SHELL_URLS = ['/app', '/app.html', '/', '/manifest.json', '/media/icon-192.png', '/media/icon-512.png'];
+
+// Precache individual (addAll é atômico: 1 falha derrubava tudo em
+// silêncio) + assets do build descobertos no HTML do app e nos JS
+// referenciados (chunks lazy do Vite). Sem isso, a 1ª visita não
+// garantia abrir offline (N10): JS/CSS só entravam por runtime cache
+// depois de pedidos com o SW já controlando a página.
+async function precacheShellAndAssets() {
+  const shell = await caches.open(SHELL_CACHE);
+  const assets = await caches.open(ASSET_CACHE);
+  await Promise.allSettled(SHELL_URLS.map((url) => shell.add(url)));
+  const discovered = new Set();
+  try {
+    const html = await (await fetch('/app.html')).text();
+    for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) discovered.add(m[1]);
+  } catch { /* offline no install: runtime cache cobre depois */ }
+  // Chunks lazy (App/catalog/vendor) são referenciados dentro do JS.
+  for (const url of [...discovered].filter((u) => u.endsWith('.js'))) {
+    try {
+      const js = await (await fetch(url)).text();
+      for (const m of js.matchAll(/assets\/[A-Za-z0-9._-]+\.(?:js|css)/g)) discovered.add('/' + m[0]);
+    } catch { /* segue sem esse chunk */ }
+  }
+  await Promise.allSettled([...discovered].map((url) => assets.add(url)));
+}
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_URLS).catch(() => undefined))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil(precacheShellAndAssets().then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -70,18 +89,25 @@ self.addEventListener('fetch', (event) => {
 
   // Navegação (abrir o app / landing): network-first com fallback offline.
   if (request.mode === 'navigate') {
+    // Cada rota guarda o SEU shell: landing não sobrescreve o /app
+    // (antes qualquer navegação gravava em '/app' e offline o app
+    // podia abrir a landing cacheada).
+    const shellKey =
+      url.pathname === '/' || url.pathname === '/index.html' ? '/' :
+      url.pathname.endsWith('.html') ? url.pathname : '/app';
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response.ok && sameOrigin) {
             const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put('/app', copy));
+            caches.open(SHELL_CACHE).then((cache) => cache.put(shellKey, copy));
           }
           return response;
         })
         .catch(async () => {
           const cache = await caches.open(SHELL_CACHE);
           return (
+            (await cache.match(shellKey)) ||
             (await cache.match('/app')) ||
             new Response('Sem conexão. Abra o KamaClub quando a internet voltar.', {
               status: 503,
@@ -95,14 +121,16 @@ self.addEventListener('fetch', (event) => {
 
   if (!sameOrigin) return; // fontes/GTM: navegador cuida, sem cache nosso
 
-  // Ícones do app: estáveis, cache-first.
-  if (url.pathname.startsWith('/media/icon-')) {
+  // Ícones e artes /media/* (8 posições) + áudio: cache-first.
+  // Antes só icon-* cacheava: arte /media quebrava offline.
+  if (url.pathname.startsWith('/media/') || url.pathname.startsWith('/audio/')) {
     event.respondWith(
       caches.match(request).then(
         (hit) =>
           hit ||
           fetch(request).then((response) => {
-            if (response.ok) {
+            // 206 (range do áudio) não entra no cache; só resposta cheia.
+            if (response.ok && response.status === 200) {
               const copy = response.clone();
               caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
             }
@@ -175,6 +203,19 @@ self.addEventListener('message', (event) => {
   }
   if (event.data?.type === 'kama-skip-waiting') {
     self.skipWaiting();
+  }
+  if (event.data?.type === 'kama-cache-resources' && Array.isArray(event.data.urls)) {
+    // A página manda o que já carregou (JS/CSS/artes desta visita,
+    // inclusive o que baixou antes do SW controlar) pra guardar.
+    const urls = event.data.urls.filter(
+      (u) => typeof u === 'string' &&
+        (u.startsWith('/assets/') || u.startsWith('/media/') || u.startsWith('/audio/') || u === '/manifest.json')
+    );
+    event.waitUntil(
+      caches.open(ASSET_CACHE).then((cache) =>
+        Promise.allSettled(urls.map((url) => cache.add(url)))
+      )
+    );
   }
 });
 

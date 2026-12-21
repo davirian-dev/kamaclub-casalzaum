@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Position } from '../types';
 import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
-import { drawFromBag } from '../utils/deck';
+import { drawFromBag, bagRemaining, pickDailyId, nextDailySeen } from '../utils/deck';
 import {
   postureFamily, positionGoal, desireScores,
   POSTURE_LABELS, GOAL_LABELS, PostureFamily, PositionGoal,
@@ -97,16 +97,11 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     try { seen = JSON.parse(localStorage.getItem('kama_seen_daily_positions') || '[]'); } catch { seen = []; }
     let hash = 0;
     for (let i = 0; i < today.length; i++) hash = (hash * 31 + today.charCodeAt(i)) >>> 0;
-    const start = hash % pool.length;
-    let picked = pool[start];
-    for (let step = 0; step < pool.length; step++) {
-      const cand = pool[(start + step) % pool.length];
-      if (!seen.includes(cand.id)) { picked = cand; break; }
-    }
+    const pickedId = pickDailyId(pool.map((x) => x.id), seen, hash);
+    const picked = pool.find((x) => x.id === pickedId) || pool[0];
     try {
       localStorage.setItem('kama_daily_position', JSON.stringify({ date: today, id: picked.id }));
-      const nextSeen = seen.length >= pool.length - 1 ? [picked.id] : [...seen.filter((x) => x !== picked.id), picked.id];
-      localStorage.setItem('kama_seen_daily_positions', JSON.stringify(nextSeen));
+      localStorage.setItem('kama_seen_daily_positions', JSON.stringify(nextDailySeen(pool.map((x) => x.id), seen, picked.id)));
     } catch { /* vale nesta visita */ }
     return picked;
   });
@@ -250,17 +245,25 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedPosition, canNavigate, currentIndex, navList]);
 
+  const [randomRemaining, setRandomRemaining] = useState<number | null>(null);
+  const [randomMsg, setRandomMsg] = useState<string | null>(null);
   const handleRandomPosition = () => {
     if (filtered.length === 0) return;
+    // Sem VIP, o sorteio só cai em posição grátis (igual posição do
+    // dia) — nada de cair no detalhe bloqueado (N6).
+    const accessible = isVip ? filtered : filtered.filter((p) => !p.isVip);
+    if (accessible.length === 0) {
+      setRandomMsg('Nesse filtro só há posições VIP. Limpe os filtros pra sortear entre as 62 grátis, ou libere o guia completo no VIP.');
+      return;
+    }
+    setRandomMsg(null);
     // sem repetir até esgotar o filtro atual (salvo no aparelho);
     // prefere as que ainda não foram feitas, se houver
-    const notDone = filtered.filter((p) => !doneIds.includes(p.id));
-    const pool = notDone.length >= 3 ? notDone : filtered;
-    const id = drawFromBag(
-      `posicoes-${selectedCategory}-${selectedComplexity}-${selectedLocation}-${selectedRole}-${selectedPosture}-${selectedGoal}-${selectedIntensity}-${selectedFormation}-${filterTab}-${showSliders ? `${intimidade}${complexidade}${forca}` : 'livre'}`,
-      pool.map((p) => p.id),
-      { avoidId: selectedPosition?.id }
-    );
+    const notDone = accessible.filter((p) => !doneIds.includes(p.id));
+    const pool = notDone.length >= 3 ? notDone : accessible;
+    const bagKeyPos = `posicoes-${selectedCategory}-${selectedComplexity}-${selectedLocation}-${selectedRole}-${selectedPosture}-${selectedGoal}-${selectedIntensity}-${selectedFormation}-${filterTab}-${hideLgbt ? 'trad' : 'livre'}-${isVip ? 'vip' : 'gratis'}-${trimmedQuery.toLowerCase()}-${showSliders ? `${intimidade}${complexidade}${forca}` : 'livre'}`;
+    const id = drawFromBag(bagKeyPos, pool.map((p) => p.id), { avoidId: selectedPosition?.id });
+    setRandomRemaining(bagRemaining(bagKeyPos, pool.map((p) => p.id)));
     setSelectedPosition(pool.find((p) => p.id === id) || pool[0]);
   };
 
@@ -540,12 +543,15 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
         </div>
       </div>
       <div className="flex items-center gap-2 text-[11px] text-[#FDF1EC]/80 font-sans">
-        <span>Exibindo <strong className="text-[#F3D9A0]">{filtered.length}</strong> de {visibleCatalog.length}</span>
+        <span>Exibindo <strong className="text-[#F3D9A0]">{filtered.length}</strong> de {visibleCatalog.length}{!isVip ? ` · ${filtered.filter((p) => !p.isVip).length} grátis no filtro` : ''}{randomRemaining !== null ? ` · sorteio: ${randomRemaining} restantes no baralho` : ''}</span>
         {hasActiveFilters && (
           <button type="button" onClick={handleClearFilters}
             className="text-[11px] text-[#F3D9A0] underline underline-offset-2 hover:text-white transition">Limpar filtros</button>
         )}
       </div>
+      {randomMsg && (
+        <p className="text-[12px] text-[#F3D9A0] bg-[#1D050B] border border-[#E9C987]/40 rounded-xl px-3 py-2.5" role="status">{randomMsg}</p>
+      )}
       <button type="button" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters}
         className="w-full min-h-[44px] rounded-xl border border-[#E9C987]/40 bg-[#1D050B] text-[#F3D9A0] font-cinzel font-bold text-xs flex items-center justify-center gap-2">
         <Filter className="w-4 h-4" /> {showFilters ? 'Ocultar filtros' : 'Filtros: lugar, dificuldade, intensidade, objetivo e desejo'}
@@ -668,8 +674,15 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
       {/* Lista das Posições em Formato Pergaminho */}
       <div className="space-y-2.5"> {filtered.length === 0 ? (
           <div className="card-pergaminho p-6 border border-[#E9C987]/50 text-center space-y-3"> <p className="font-cinzel font-bold text-sm text-[#38101C]"> Nenhuma posição encontrada
-            </p> <p className="text-xs text-[#7A3B47] font-serif"> Tente outro termo de busca ou limpe os filtros ativos para explorar todas as {visibleCatalog.length} posições.
-            </p> <button
+            </p> <p className="text-xs text-[#7A3B47] font-serif"> {showSliders
+                ? 'Os sliders de desejo (Intimidade/Complexidade/Força) zeraram o catálogo nesse limite. Suba os sliders ou relaxe pra 5/5/5.'
+                : `Tente outro termo de busca ou limpe os filtros ativos para explorar todas as ${visibleCatalog.length} posições.`}
+            </p> {showSliders && (
+              <button type="button" onClick={() => { setIntimidade(5); setComplexidade(5); setForca(5); }}
+                className="px-4 py-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition">
+                Relaxar sliders (5/5/5)
+              </button>
+            )} <button
               type="button" onClick={handleClearFilters}
               className="px-4 py-2 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel font-bold text-xs rounded-xl shadow hover:brightness-110 transition" > Limpar filtros e ver todas
             </button> </div> ) : (

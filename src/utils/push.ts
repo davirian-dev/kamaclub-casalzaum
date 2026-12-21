@@ -1,7 +1,8 @@
 // Push do KamaClub — camada do aparelho (sem conta, sem login).
 //
 // Três degraus, do mais honesto pro mais forte:
-//  1) Service worker (public/sw.js): app abre offline com a última versão,
+//  1) Service worker (public/sw.js): depois da 1ª visita online, o app
+//     abre offline com a última versão (shell+assets precacheados);
 //     navegação network-first (nunca serve versão velha online).
 //  2) Bônus Android instalado: Periodic Background Sync pode mostrar o
 //     lembrete com o app fechado SE o Chrome acordar o SW na janela do
@@ -34,6 +35,25 @@ export function registerServiceWorker(): Promise<ServiceWorkerRegistration | nul
   if (!registrationPromise) {
     registrationPromise = navigator.serviceWorker
       .register('/sw.js', { scope: '/' })
+      .then(async (registration) => {
+        // Guarda no SW o que esta visita já baixou (chunks/artes de
+        // antes do SW controlar a página) pra abrir offline depois.
+        const sendResources = () => {
+          try {
+            const urls = performance
+              .getEntriesByType('resource')
+              .map((e) => new URL(e.name))
+              .filter((u) => u.origin === location.origin)
+              .map((u) => u.pathname);
+            const target = registration.active || navigator.serviceWorker.controller;
+            target?.postMessage({ type: 'kama-cache-resources', urls: [...new Set(urls)] });
+          } catch { /* sem cache de recursos: runtime cache cobre */ }
+        };
+        await navigator.serviceWorker.ready.catch(() => undefined);
+        sendResources();
+        window.setTimeout(sendResources, 4000);
+        return registration;
+      })
       .catch(() => null);
   }
   return registrationPromise;

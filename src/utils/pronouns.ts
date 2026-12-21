@@ -88,6 +88,15 @@ export function injectNames(
     .replace(/\bela\b/gi, targetName)
     .replace(/\bele\b/gi, targetName);
 
+  // Concordância genérica das cartas: "surpreendido(a)", "coladinho(a)",
+  // "chamada(o)" viram a forma do gênero de quem responde (Mari não é
+  // "surpreendido(a)"). Sem gênero definido, forma neutra com -e.
+  const genderSuffix = isFemale ? 'a' : isMale ? 'o' : 'e';
+  res = res
+    .replace(/([A-Za-zÀ-ÿ]+)o\(a\)/g, `$1${genderSuffix}`)
+    .replace(/([A-Za-zÀ-ÿ]+)a\(o\)/g, `$1${genderSuffix}`)
+    .replace(/\bele\(a\)/gi, isFemale ? 'ela' : isMale ? 'ele' : 'elu');
+
   if (isFemale) {
     res = res
       .replace(/\bnele\b/gi, 'nela')

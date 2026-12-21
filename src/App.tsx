@@ -13,6 +13,7 @@ import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
 import { ShareButtons } from './components/ShareButtons';
 import { Formation } from './utils/positionFilters';
+import { pickDailyId, nextDailySeen } from './utils/deck';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
 import { PacksView } from './components/PacksView';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
@@ -65,12 +66,8 @@ function pickDailyIdea(seenIds: string[]): IdeaCard {
   const today = localDateKey();
   let hash = 0;
   for (let i = 0; i < today.length; i++) hash = (hash * 31 + today.charCodeAt(i)) >>> 0;
-  const start = hash % INITIAL_IDEAS.length;
-  for (let step = 0; step < INITIAL_IDEAS.length; step++) {
-    const candidate = INITIAL_IDEAS[(start + step) % INITIAL_IDEAS.length];
-    if (!seenIds.includes(candidate.id)) return candidate;
-  }
-  return INITIAL_IDEAS[start];
+  const id = pickDailyId(INITIAL_IDEAS.map((i) => i.id), seenIds, hash);
+  return INITIAL_IDEAS.find((i) => i.id === id) || INITIAL_IDEAS[0];
 }
 
 export const App: React.FC = () => {
@@ -186,8 +183,8 @@ export const App: React.FC = () => {
     }
     // Marca a carta de hoje como vista (não repete até fechar o ciclo)
     setSeenIdeaIds((prev) => {
-      if (prev.includes(dailyIdea.id)) return prev;
-      const next = prev.length >= INITIAL_IDEAS.length - 1 ? [dailyIdea.id] : [...prev, dailyIdea.id];
+      const next = nextDailySeen(INITIAL_IDEAS.map((i) => i.id), prev, dailyIdea.id);
+      if (next.length === prev.length && next.every((id, i) => id === prev[i])) return prev;
       localStorage.setItem('kama_seen_ideas', JSON.stringify(next));
       return next;
     });
@@ -581,7 +578,7 @@ export const App: React.FC = () => {
           reminderEnabled,
           reminderTime,
           extraLocal: Object.fromEntries(
-            ['kama_fetish_matches','kama_place_meta','kama_done_ideas','kama_claimed_rewards','kama_manual_conquistas']
+            ['kama_fetish_matches','kama_place_meta','kama_done_ideas','kama_claimed_rewards','kama_manual_conquistas','kama_scored_places','kama_scored_positions']
               .map((k) => [k, safeParseJson(k, null)]).filter(([, v]) => v !== null)
           )
         }
@@ -749,9 +746,10 @@ export const App: React.FC = () => {
   };
 
   const handleUseCoringa = (): boolean => {
-    // Coringa já foi ganho/comprado: usar é grátis, só consome 1
-    if (coringas > 0) {
+    // Como diz o rótulo do botão: usar coringa consome 1 coringa E 20 pts.
+    if (coringas > 0 && score >= 20) {
       setCoringas((prev) => prev - 1);
+      setScore((prev) => prev - 20);
       return true;
     }
     return false;
@@ -817,8 +815,8 @@ export const App: React.FC = () => {
     localStorage.removeItem('kama_participants');
     setScore(0);
     localStorage.setItem('kama_score', '0');
-    setCoringas(3);
-    localStorage.setItem('kama_coringas', '3');
+    // Coringas NÃO são repostos na nova rodada (senão gastar os 3 e
+    // resetar virava coringa infinito). Os que o casal tem, ficam.
     setRoundNumber(1);
     localStorage.setItem('kama_round_number', '1');
     setCurrentTab('roda');
@@ -868,10 +866,37 @@ export const App: React.FC = () => {
       })
     );
     if (willBeDone) {
-      handleAddScore(25);
-    } else {
-      setScore((prev) => Math.max(0, prev - 25));
+      // +25 só na primeira vez neste aparelho (igual posições/ideias):
+      // marcar -> comprar coringa -> desmarcar -> remarcar não farma.
+      let scored: string[] = [];
+      try {
+        scored = JSON.parse(localStorage.getItem('kama_scored_places') || '[]');
+      } catch { /* ignore */ }
+      if (!scored.includes(itemId)) {
+        localStorage.setItem('kama_scored_places', JSON.stringify([...scored, itemId]));
+        handleAddScore(25);
+      }
     }
+    // Desmarcar não tira pontos: o que foi vivido, foi vivido.
+  };
+
+  // Criar pontua nas 3 primeiras criações do dia (uso normal sempre
+  // pontua; criar em loop pra farmar coringa, não).
+  const addCreateScore = (pts: number) => {
+    const today = localDateKey();
+    let rec: { date: string; count: number } = { date: today, count: 0 };
+    try {
+      const raw = JSON.parse(localStorage.getItem('kama_create_scored') || 'null');
+      if (raw && raw.date === today && typeof raw.count === 'number') rec = raw;
+    } catch { /* ignore */ }
+    if (rec.count >= 3) {
+      showToast('Carta salva! Pontos de criação de hoje já foram (3 por dia) — criar continua liberado.');
+      return;
+    }
+    try {
+      localStorage.setItem('kama_create_scored', JSON.stringify({ date: today, count: rec.count + 1 }));
+    } catch { /* ignore */ }
+    handleAddScore(pts);
   };
 
   // Adicionar Nova Ideia Customizada
@@ -879,21 +904,21 @@ export const App: React.FC = () => {
     setIdeas((prev) => [idea, ...prev]);
     const customOnly = ideas.filter((i) => i.id.startsWith('custom-'));
     localStorage.setItem('kama_custom_ideas', JSON.stringify([idea, ...customOnly]));
-    handleAddScore(50);
+    addCreateScore(50);
   };
 
   // Adicionar Desafio Customizado
   const handleAddCustomChallenge = (ch: Challenge) => {
     setCustomChallenges((prev) => [ch, ...prev]);
     localStorage.setItem('kama_custom_challenges', JSON.stringify([ch, ...customChallenges]));
-    handleAddScore(30);
+    addCreateScore(30);
   };
 
   // Adicionar Posição Customizada
   const handleAddCustomPosition = (pos: Position) => {
     setCustomPositions((prev) => [pos, ...prev]);
     localStorage.setItem('kama_custom_positions', JSON.stringify([pos, ...customPositions]));
-    handleAddScore(40);
+    addCreateScore(40);
   };
 
   const handleAddCustomMaisProvavel = (card: MostLikelyCard) => {
@@ -902,7 +927,7 @@ export const App: React.FC = () => {
       localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(next));
       return next;
     });
-    handleAddScore(30);
+    addCreateScore(30);
   };
 
   const handleAddCustomPrefere = (card: PrefereCard) => {
@@ -911,7 +936,7 @@ export const App: React.FC = () => {
       localStorage.setItem('kama_custom_prefere', JSON.stringify(next));
       return next;
     });
-    handleAddScore(30);
+    addCreateScore(30);
   };
 
   // Código de restauração: guardar neste aparelho p/ mostrar no modal VIP.
@@ -1036,7 +1061,7 @@ export const App: React.FC = () => {
           score={score}
           coringas={coringas}
         /> {/* Conteúdo Principal com Rolagem 100% Livre */}
-        <main className="flex-1 p-3.5 pb-40"> {showReminderBanner && !isDailyDone && (
+        <main className="flex-1 p-3.5 pb-[calc(128px+env(safe-area-inset-bottom))]"> {showReminderBanner && !isDailyDone && (
             <ReminderBanner
               onOpenDaily={handleOpenDaily}
               onDismiss={() => setShowReminderBanner(false)}
@@ -1051,10 +1076,16 @@ export const App: React.FC = () => {
               onOpenDaily={handleOpenDaily}
             /> )} {currentTab === 'jogar' && (
             <div className="grid grid-cols-3 gap-2 mb-3" role="group" aria-label="Começar rápido">
-              {([['casal','Casal esquenta'],['grupo','Grupo amigos'],['kama', isVip ? 'Kama VIP' : 'Kama VIP (trava)']] as const).map(([id,label]) => (
-                <button key={id} type="button" onClick={() => applyPreset(id)}
-                  className="min-h-[48px] px-2 py-2 rounded-xl border border-[#E9C987]/50 bg-[#1D050B] text-[#F3D9A0] font-cinzel font-bold text-[11px] active:scale-[0.98] transition">{label}</button>
-              ))}
+              {([['casal','Casal esquenta'],['grupo','Grupo amigos'],['kama', isVip ? 'Kama VIP' : 'Kama VIP (trava)']] as const).map(([id,label]) => {
+                const selected =
+                  (id === 'casal' && gameMode === 'esquenta' && formation === 'casal') ||
+                  (id === 'grupo' && gameMode === 'amigos') ||
+                  (id === 'kama' && gameMode === 'kama');
+                return (
+                <button key={id} type="button" onClick={() => applyPreset(id)} aria-pressed={selected}
+                  className={`min-h-[48px] px-2 py-2 rounded-xl border font-cinzel font-bold text-[11px] active:scale-[0.98] transition ${selected ? 'kama-gold-btn border-[#F3D9A0]' : 'border-[#E9C987]/50 bg-[#1D050B] text-[#F3D9A0]'}`}>{selected ? '✓ ' : ''}{label}</button>
+                );
+              })}
             </div> )} {currentTab === 'jogar' && (
             <DailyStrip
               dailyIdea={dailyIdea}
@@ -1142,7 +1173,7 @@ export const App: React.FC = () => {
 
           {currentTab === 'clube' && (
             <section aria-label="Carta do dia" className="card-pergaminho p-5 mb-3.5 text-left space-y-2 relative overflow-hidden"> <div className="flex items-center justify-between gap-2"> <h2 className="font-cinzel text-xs font-bold tracking-[0.22em] text-[#B98A3E]">CARTA DO DIA</h2> <span className="text-[11px] font-bold text-[#6D1629]"> {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
-                </span> </div> <p className="font-serif text-xl font-semibold text-[#38101C] leading-snug">{dailyIdea.title}</p> <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{dailyIdea.description}</p> <p className="text-[11px] text-[#6D3542]/80"> Progresso do casal: {score} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
+                </span> </div> <p className="font-serif text-xl font-semibold text-[#38101C] leading-snug">{dailyIdea.title}</p> <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{dailyIdea.description}</p> <p className="text-[11px] text-[#6D3542]/80"> Progresso do casal: {score.toLocaleString('pt-BR')} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
               </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
                   type="button" onClick={handleDailyDone}
                   disabled={isDailyDone}
@@ -1169,7 +1200,7 @@ export const App: React.FC = () => {
                   src="/assets/logo-crest.jpg" alt="Clube do Casalzão" className="w-20 h-20 rounded-full mx-auto border-2 border-[#E9C987] object-cover shadow-lg" /> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> ECOSSISTEMA CLUBE DO CASALZÃO
                 </h2> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Bem-vindo ao espaço oficial do Davi e Mari. Aqui você encontra novidades exclusivas, bastidores, nossa comunidade e atualizações do Kama & Desafios.
                 </p> <div className="space-y-2 pt-2"> <a
-                    href="https://clubcasalzaum.vercel.app" target="_blank" rel="noopener noreferrer" onClick={() => track('club_click')} className="w-full py-2.5 bg-[#6D1629] hover:bg-[#9C2740] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <ExternalLink className="w-3.5 h-3.5" /> Acessar Landing Page Oficial
+                    href="https://clubcasalzaum.vercel.app" target="_blank" rel="noopener noreferrer" onClick={() => track('club_click')} className="w-full py-2.5 bg-[#6D1629] hover:bg-[#9C2740] text-white rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <ExternalLink className="w-3.5 h-3.5" /> Site do Club Casalzaum (comunidade)
                   </a> <a
                     href="https://casalzaumofc.vercel.app/links" target="_blank" rel="noopener noreferrer" className="w-full py-2.5 kama-gold-btn rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <Heart className="w-3.5 h-3.5" /> Nossas Redes Sociais Oficiais
                   </a> <div className="pt-4 flex items-center justify-center gap-4 text-[11px] text-[#6D3542]/80"> <a href="/privacidade.html" className="hover:text-[#38101C] underline underline-offset-2"> Privacidade & LGPD
@@ -1184,7 +1215,49 @@ export const App: React.FC = () => {
                   </button>
                 <ShareButtons />
                 <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> <strong>Privacidade:</strong> nomes, pontos, favoritos e cartas ficam só neste celular (nada disso vai para servidor). Pagamento é no Mercado Pago; métricas de visita são anônimas/agregadas.
-                </p> </div> {/* Backup Local (JSON) */}
+                </p> </div>               {/* Conteúdo criado pelo casal: listar e apagar (bug 12) */}
+              {(customChallenges.length + customPositions.length + customMaisProvavel.length + customPrefere.length + ideas.filter((i) => i.id.startsWith('custom-')).length) > 0 && (
+              <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2 text-left">
+                <h3 className="font-cinzel text-xs font-bold text-[#38101C]">CRIADO POR VOCÊS NESTE APARELHO</h3>
+                <div className="space-y-1.5">
+                  {customChallenges.map((c) => (
+                    <div key={c.id} className="flex items-center gap-2 text-[12px] text-[#38101C] bg-[#FBF4E4] border border-[#E9C987]/40 rounded-lg px-2.5 py-1.5">
+                      <span className="flex-1 min-w-0 truncate">Carta: {c.text}</span>
+                      <button type="button" aria-label="Apagar carta criada" className="min-h-[44px] px-2 font-cinzel font-bold text-[#6D1629] shrink-0"
+                        onClick={() => { const next = customChallenges.filter((x) => x.id !== c.id); setCustomChallenges(next); localStorage.setItem('kama_custom_challenges', JSON.stringify(next)); showToast('Carta criada apagada.'); }}>Apagar</button>
+                    </div>
+                  ))}
+                  {customPositions.map((p) => (
+                    <div key={p.id} className="flex items-center gap-2 text-[12px] text-[#38101C] bg-[#FBF4E4] border border-[#E9C987]/40 rounded-lg px-2.5 py-1.5">
+                      <span className="flex-1 min-w-0 truncate">Posição: {p.title}</span>
+                      <button type="button" aria-label="Apagar posição criada" className="min-h-[44px] px-2 font-cinzel font-bold text-[#6D1629] shrink-0"
+                        onClick={() => { const next = customPositions.filter((x) => x.id !== p.id); setCustomPositions(next); localStorage.setItem('kama_custom_positions', JSON.stringify(next)); showToast('Posição criada apagada.'); }}>Apagar</button>
+                    </div>
+                  ))}
+                  {customMaisProvavel.map((c) => (
+                    <div key={c.id} className="flex items-center gap-2 text-[12px] text-[#38101C] bg-[#FBF4E4] border border-[#E9C987]/40 rounded-lg px-2.5 py-1.5">
+                      <span className="flex-1 min-w-0 truncate">Mais Provável: {c.text}</span>
+                      <button type="button" aria-label="Apagar carta criada" className="min-h-[44px] px-2 font-cinzel font-bold text-[#6D1629] shrink-0"
+                        onClick={() => { const next = customMaisProvavel.filter((x) => x.id !== c.id); setCustomMaisProvavel(next); localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(next)); showToast('Carta criada apagada.'); }}>Apagar</button>
+                    </div>
+                  ))}
+                  {customPrefere.map((c) => (
+                    <div key={c.id} className="flex items-center gap-2 text-[12px] text-[#38101C] bg-[#FBF4E4] border border-[#E9C987]/40 rounded-lg px-2.5 py-1.5">
+                      <span className="flex-1 min-w-0 truncate">Prefere: {c.optionA} ou {c.optionB}</span>
+                      <button type="button" aria-label="Apagar carta criada" className="min-h-[44px] px-2 font-cinzel font-bold text-[#6D1629] shrink-0"
+                        onClick={() => { const next = customPrefere.filter((x) => x.id !== c.id); setCustomPrefere(next); localStorage.setItem('kama_custom_prefere', JSON.stringify(next)); showToast('Carta criada apagada.'); }}>Apagar</button>
+                    </div>
+                  ))}
+                  {ideas.filter((i) => i.id.startsWith('custom-')).map((i) => (
+                    <div key={i.id} className="flex items-center gap-2 text-[12px] text-[#38101C] bg-[#FBF4E4] border border-[#E9C987]/40 rounded-lg px-2.5 py-1.5">
+                      <span className="flex-1 min-w-0 truncate">Ideia: {i.title}</span>
+                      <button type="button" aria-label="Apagar ideia criada" className="min-h-[44px] px-2 font-cinzel font-bold text-[#6D1629] shrink-0"
+                        onClick={() => { const next = ideas.filter((x) => x.id !== i.id); setIdeas(next); localStorage.setItem('kama_custom_ideas', JSON.stringify(next.filter((x) => x.id.startsWith('custom-')))); showToast('Ideia criada apagada.'); }}>Apagar</button>
+                    </div>
+                  ))}
+                </div>
+              </div> )}
+              {/* Backup Local (JSON) */}
               <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2.5 text-left"> <div className="flex items-center gap-2"> <ShieldCheck className="w-4 h-4 text-[#6D1629] shrink-0" /> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> BACKUP DOS SEUS DADOS (JSON)
                   </h3> </div> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador.
                 </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
@@ -1266,7 +1339,7 @@ export const App: React.FC = () => {
         /> {/* Modal de Confirmação: Nova Rodada */}
         {isResetConfirmOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4"> <h3 className="font-cinzel font-bold text-base text-[#38101C]"> INICIAR NOVA RODADA?
-              </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1.
+              </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1. Seus coringas e favoritos ficam como estão.
               </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
                   onClick={() => setIsResetConfirmOpen(false)}
                   className="py-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] font-cinzel font-bold text-xs rounded-xl transition" > Cancelar

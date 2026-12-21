@@ -54,7 +54,7 @@ const R: Row[] = [
   ['libelula', 'Libélula', 'De bruços com pernas em V, peso suave por cima', 'profundidade', 'Intermediário', 'Média', 'Cama', 'Profundidade • Conforto',
    'Quem recebe deita de bruços com as pernas abertas em V, como asas de libélula, e quem faz deita sobre as costas do par, deslizando junto.',
    ['Quem recebe deita de bruços e abre as pernas em V confortável.', 'Quem faz deita por cima, alinhando o corpo e apoiando os antebraços.', 'Movimento curto e junto, com beijos na nuca e nas costas.'],
-   'Abrir as pernas só até onde a virilha aguenta sem forçar.', true],
+   'Abrir as pernas só até onde a virilha aguenta sem forçar.', false],
 ];
 export const SCRIBD_POSITIONS: Position[] = R.map(([id, title, subtitle, category, complexity, intensity, location, focus, description, instructions, comfortTip, isVip]) => ({
   id, title, subtitle, category, complexity, intensity, location, focus,

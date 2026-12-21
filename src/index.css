@@ -205,7 +205,7 @@ body{font-family:var(--font-sans);background:var(--kama-bg);color:var(--kama-txt
 }
 .kama-corner{position:absolute;font-family:var(--font-serif);color:var(--kama-gold2);
   font-size:16px;line-height:1.05;text-align:center;pointer-events:none;z-index:1}
-.kama-corner.tl{top:12px;left:14px}.kama-corner.br{bottom:12px;right:14px;transform:rotate(180deg)}
+.kama-corner.tl{top:12px;left:14px;z-index:0}.kama-corner.br{bottom:12px;right:14px;transform:rotate(180deg);z-index:0}
 /* Liquid Glass */
 .kama-glass{
   background-image:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05) 45%,rgba(255,255,255,.02));
@@ -231,6 +231,7 @@ button:active{transform:scale(.97)}
 .kama-chips{mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
 /* Fileira de modos grudada logo abaixo do header fixo, sem ficar cortada sob ele */
-.kama-modes-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 60px);z-index:30;
+html{scroll-padding-top:calc(env(safe-area-inset-top) + 124px);scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+.kama-modes-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:30;
   background:linear-gradient(180deg,rgba(29,5,11,.96),rgba(29,5,11,.88));backdrop-filter:blur(10px);
   padding-top:6px;padding-bottom:6px}

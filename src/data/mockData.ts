@@ -10,6 +10,7 @@ import { METRO_POSITIONS } from './metroPositions';
 import { METRO2_POSITIONS } from './metro2Positions';
 import { EXTRA5_SOLO, EXTRA5_DISTANCIA, EXTRA5_IDEIAS } from './extraContent5';
 import { EXTRA4_SOLO, EXTRA4_DISTANCIA, EXTRA4_IDEIAS, EXTRA4_MAIS_PROVAVEL, EXTRA4_PREFERE } from './extraContent4';
+import { EXTRA7_AMIGOS } from './extraContent7';
 
 const BASE_POSITIONS: Position[] = [
   {
@@ -166,7 +167,7 @@ const BASE_POSITIONS: Position[] = [
     comfortTip: 'Reduzam a velocidade: o segredo do bambolê é o atrito lento e não a rapidez.',
     activeTip: 'Acompanhe o giro da parceira mantendo a base firme.',
     passiveTip: 'Comande a rotação e a intensidade dos círculos.',
-    isVip: true
+    isVip: false
   },
   {
     id: 'bebedouro',
@@ -478,7 +479,7 @@ const BASE_POSITIONS: Position[] = [
     comfortTip: 'Certifiquem-se de que a cadeira é estável e não escorrega no chão.',
     activeTip: 'Apoie uma das mãos no encosto da cadeira para ritmo constante.',
     passiveTip: 'Distribua o peso entre as pernas e os braços apoiados.',
-    isVip: true
+    isVip: false
   },
   {
     id: 'mordaca',
@@ -677,7 +678,7 @@ const BASE_POSITIONS: Position[] = [
     comfortTip: 'Excelente para quem quer atingir o orgasmo feminino sem cansar os braços.',
     activeTip: 'Mantenha a pressão pélvica constante durante todo o vai e vem.',
     passiveTip: 'Entrelace a perna com firmeza para guiar a fricção.',
-    isVip: true
+    isVip: false
   },
   {
     id: 'vaqueira',
@@ -747,7 +748,7 @@ const BASE_POSITIONS: Position[] = [
     activeTip: 'Comece devagar com pausas para o parceiro acostumar com o ritmo antes de acelerar.',
     passiveTip: 'Expire fundo no momento da penetração e relaxe os glúteos e abdômen.',
     versatileTip: 'Para inverter os papéis, basta girarem 180 graus na cama sem perder o clima.',
-    isVip: true
+    isVip: false
   },
   // ==========================================
   // MÉNAGE (MFF / MMF), SWING, SURUBA & LGBTQIA+
@@ -935,7 +936,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Guie as mãos do par exatamente para onde quer sentir mais pressão.',
     versatileTip: 'Funciona perfeitamente para qualquer identidade de gênero e orientação.',
     roleFocus: 'versatil',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-42',
@@ -1394,7 +1395,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Encontre o ângulo perfeito e aproveite sem pressa.',
     versatileTip: 'Excelente para inversão de papéis ou preliminares longas.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-61',
@@ -1589,7 +1590,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Diga quando quiser mais força ou quando preferir só penetração.',
     versatileTip: 'Ideal para casais iniciantes no BDSM leve/intenso.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-69',
@@ -1952,7 +1953,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Apoie as mãos nos ombros do par para dar impulso.',
     versatileTip: 'Ótima para rapidinhas na cozinha, corredor ou banheiro.',
     roleFocus: 'ativo',
-    isVip: true
+    isVip: false
   },
   {
     id: 'pos-84',
@@ -2679,7 +2680,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Use a palavra de pausa se quiser encerrar ou mudar para banho normal.',
     versatileTip: 'Podem alternar logo em seguida para sexo em pé no chuveiro.',
     roleFocus: 'ativo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-114',
@@ -2703,7 +2704,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Apenas receba, comande com a mão e aproveite os elogios.',
     versatileTip: 'Ótima para alternar quem é adorado em cada noite.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-115',
@@ -3087,7 +3088,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Comunique quando estiver pronto para a transição.',
     versatileTip: 'A sequência mais completa para casais versáteis.',
     roleFocus: 'versatil',
-    isVip: false
+    isVip: true
   },
   // ==========================================
   // CLÁSSICAS DOS PRINTS IKAMASUTRA (POS-131 A POS-150)
@@ -3354,7 +3355,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Obedeça sem usar as mãos até receber permissão.',
     versatileTip: 'Inverta o papel na rodada seguinte.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-142',
@@ -3522,7 +3523,7 @@ const BASE_POSITIONS: Position[] = [
     passiveTip: 'Guie suavemente o ritmo com as pernas.',
     versatileTip: 'Uma das posições de oral mais amadas.',
     roleFocus: 'passivo',
-    isVip: false
+    isVip: true
   },
   {
     id: 'pos-149',
@@ -6013,7 +6014,7 @@ const BASE_PRENDAS: Record<'amigos' | 'esquenta' | 'kama', string[]> = {
 
 // Catálogo completo = base + conteúdo extra anti-repetição (18/12/2026)
 export const INITIAL_POSITIONS: Position[] = [...BASE_POSITIONS, ...EXTRA_POSITIONS, ...GROUP_POSITIONS, ...SCRIBD_POSITIONS, ...DONA_POSITIONS, ...METRO_POSITIONS, ...METRO2_POSITIONS];
-export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA, ...EXTRA3_FORMACOES, ...EXTRA4_SOLO, ...EXTRA4_DISTANCIA, ...EXTRA5_SOLO, ...EXTRA5_DISTANCIA];
+export const INITIAL_CHALLENGES: Challenge[] = [...BASE_CHALLENGES, ...EXTRA_CHALLENGES, ...EXTRA2_EU_NUNCA, ...EXTRA3_FORMACOES, ...EXTRA4_SOLO, ...EXTRA4_DISTANCIA, ...EXTRA5_SOLO, ...EXTRA5_DISTANCIA, ...EXTRA7_AMIGOS];
 export const INITIAL_IDEAS: IdeaCard[] = [...BASE_IDEAS, ...EXTRA_IDEAS, ...EXTRA4_IDEIAS, ...EXTRA5_IDEIAS];
 export const INITIAL_MAIS_PROVAVEL: MostLikelyCard[] = [...BASE_MAIS_PROVAVEL, ...EXTRA_MAIS_PROVAVEL, ...EXTRA2_MAIS_PROVAVEL, ...EXTRA4_MAIS_PROVAVEL];
 export const INITIAL_PREFERE: PrefereCard[] = [...BASE_PREFERE, ...EXTRA_PREFERE, ...EXTRA2_PREFERE, ...EXTRA4_PREFERE];

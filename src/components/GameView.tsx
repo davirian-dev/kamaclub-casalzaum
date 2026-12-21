@@ -11,7 +11,7 @@ import { INITIAL_MAIS_PROVAVEL, INITIAL_PREFERE, INITIAL_PRENDAS } from '../data
 import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
-import { useShuffleDeck, drawFromBag, shuffle } from '../utils/deck';
+import { useShuffleDeck, drawFromBag, shuffle, bagRemaining } from '../utils/deck';
 import { Formation } from '../utils/positionFilters';
 import confetti from 'canvas-confetti';
 
@@ -81,6 +81,16 @@ export const GameView: React.FC<GameViewProps> = ({
   const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinIntervalRef = useRef<number | null>(null);
   const lastPrendaRef = useRef<string | null>(null);
+  const [prendaRemaining, setPrendaRemaining] = useState<number | null>(null);
+  const [prendaTotal, setPrendaTotal] = useState(0);
+  // Double-tap não pontua 2x: trava ações da carta por 800ms (bug 4)
+  const actionLockRef = useRef(0);
+  const lockAction = () => {
+    const now = Date.now();
+    if (now - actionLockRef.current < 800) return false;
+    actionLockRef.current = now;
+    return true;
+  };
   const [surprise, setSurprise] = useState<string | null>(null);
   const maisCards = useMemo(
     () => [...INITIAL_MAIS_PROVAVEL, ...customMaisProvavel],
@@ -254,7 +264,8 @@ export const GameView: React.FC<GameViewProps> = ({
 
   const participantIdsKey = participants.map((p) => p.id).join(',');
   useEffect(() => {
-    if (chosenType) sortParticipants();
+    // NÃO re-sortear aqui: quem foi sorteado no Girar é quem pergunta/
+    // responde; re-sortear ao revelar invertia o turno (bug 9).
     if (currentChallenge?.timeSeconds) {
       setTimerLeft(currentChallenge.timeSeconds);
     } else {
@@ -286,6 +297,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Completar desafio
   const handleComplete = () => {
+    if (!lockAction()) return;
     confetti({
       particleCount: 50,
       spread: 60,
@@ -303,6 +315,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Recusa / Beber
   const handleRefusal = () => {
+    if (!lockAction()) return;
     audioPlayer.playDrinkAlert();
     setChosenType(null);
     setIsRevealPending(false);
@@ -324,6 +337,8 @@ export const GameView: React.FC<GameViewProps> = ({
       drawFromBag(`prenda-${gameMode}`, modePool, { avoidId: lastPrendaRef.current || undefined }) ||
       modePool[0];
     lastPrendaRef.current = picked;
+    setPrendaTotal(modePool.length);
+    setPrendaRemaining(bagRemaining(`prenda-${gameMode}`, modePool));
     return injectNames(picked, activeAuthor, activeTarget);
   };
 
@@ -334,6 +349,7 @@ export const GameView: React.FC<GameViewProps> = ({
   };
 
   const handleConfirmPrenda = () => {
+    if (!lockAction()) return;
     audioPlayer.playSuccessChime();
     setActivePrenda(null);
     setChosenType(null);
@@ -345,14 +361,16 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Trocar carta com Coringa
   const handleCoringa = () => {
+    if (!lockAction()) return;
     const success = onUseCoringa();
     if (success) {
       audioPlayer.playCardReveal();
+      onNotify?.('Coringa usado: -1 coringa e -20 pts, carta trocada sem punição.');
       advanceCard();
     } else if (coringas <= 0) {
-      onNotify?.('Você não tem mais coringas disponíveis nesta partida!');
+      onNotify?.('Você não tem mais coringas: troque 100 pts por 1 nas Conquistas.');
     } else {
-      onNotify?.('Sem coringa: troque 100 pts por 1 nas Conquistas.');
+      onNotify?.('Usar coringa custa 20 pts e o saldo não cobre agora. Cumpram uma carta e tentem de novo.');
     }
   };
 
@@ -393,6 +411,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Pular desafio sem pontuar
   const handleSkip = () => {
+    if (!lockAction()) return;
     audioPlayer.playClick();
     setChosenType(null);
     setIsRevealPending(false);
@@ -402,6 +421,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Não curtimos: tira a carta do baralho sem punição nenhuma
   const handleBanCard = () => {
+    if (!lockAction()) return;
     audioPlayer.playClick();
     setChosenType(null);
     setIsRevealPending(false);
@@ -448,6 +468,7 @@ export const GameView: React.FC<GameViewProps> = ({
           challenges={challenges}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
+          isVip={isVip}
           onAddScore={onAddScore}
           onGoToSetup={onGoToSetup}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
@@ -460,6 +481,7 @@ export const GameView: React.FC<GameViewProps> = ({
           formationPool={formationPool}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
+          isVip={isVip}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         /> )}
@@ -516,10 +538,10 @@ export const GameView: React.FC<GameViewProps> = ({
           <div className="card-pergaminho p-5 border-2 border-[#E9C987]/60 text-center space-y-3 shadow-xl"> <div className="w-14 h-14 mx-auto rounded-full bg-gradient-to-br from-[#6D1629] to-[#3A0C18] flex items-center justify-center shadow-lg"><Layers className="w-6 h-6 text-[#F3D9A0]" /></div> <span className="text-xs font-cinzel font-bold text-[#6D1629] block"> {activeTarget ? activeTarget.name : 'Jogador'}, VOCÊ ESCOLHE:
             </span> <p className="text-xs text-[#6D3542] font-serif"> Escolha abaixo para revelar a sua carta da rodada!
             </p> <div className="grid grid-cols-2 gap-2.5 pt-1"> <button
-                onClick={() => { audioPlayer.playCardReveal(); setChosenType('verdade'); setIsRevealPending(false); }}
+                onClick={() => { audioPlayer.playCardReveal(); if (!activeAuthor || !activeTarget) sortParticipants(); setChosenType('verdade'); setIsRevealPending(false); }}
                 className="min-h-[56px] px-3 rounded-full font-bold text-sm border-2 bg-[#FFFAF0] text-[#38101C] border-[#C99B4E]/70 shadow-sm flex items-center justify-center gap-2" ><Sparkles className="w-4 h-4" /> VERDADE
               </button> <button
-                onClick={() => { audioPlayer.playCardReveal(); setChosenType('desafio'); setIsRevealPending(false); }}
+                onClick={() => { audioPlayer.playCardReveal(); if (!activeAuthor || !activeTarget) sortParticipants(); setChosenType('desafio'); setIsRevealPending(false); }}
                 className="min-h-[56px] px-3 rounded-full font-bold text-sm text-white bg-gradient-to-r from-[#6D1629] to-[#B2334D] shadow-md flex items-center justify-center gap-2" ><Flame className="w-4 h-4" /> DESAFIO
               </button> </div> </div> )}
 
@@ -573,7 +595,7 @@ export const GameView: React.FC<GameViewProps> = ({
           {/* Card Pergaminho do Desafio / Verdade (só revela após escolher) */}
           {chosenType && !isRevealPending && (
           <div className="card-pergaminho p-5 pt-6 text-center relative overflow-hidden" key={currentChallenge.id}> <span className="kama-corner tl" aria-hidden="true">K<br/>♥</span><span className="kama-corner br" aria-hidden="true">K<br/>♥</span> {/* Selo do Nível */}
-            <div className="inline-block bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3"> {currentChallenge.type.replace('_', ' ')} • Carta nível {currentChallenge.level} de até N{effectiveLevel} ({gameMode}) • {deck.remaining} de {deck.total} no baralho
+            <div className="inline-block max-w-[calc(100%-72px)] bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3"> {currentChallenge.type.replace('_', ' ')} • Carta nível {currentChallenge.level} de até N{effectiveLevel} ({gameMode}) • {deck.remaining} de {deck.total} no baralho
             </div> {/* Ilustração ou Ícone da Carta */}
             <div className="w-[52px] h-[52px] mx-auto my-2 rounded-full border border-[#E9C987]/80 overflow-hidden shadow-[0_16px_34px_-12px_rgba(109,22,41,0.75)] bg-gradient-to-br from-[#B2334D] via-[#6D1629] to-[#3A0C18] flex items-center justify-center relative"> {gameMode === 'amigos' ? (
                 <Wine className="w-8 h-8 text-[#F3D9A0]" /> ) : chosenType ? (
@@ -585,7 +607,7 @@ export const GameView: React.FC<GameViewProps> = ({
               </p> )}
 
             {/* Texto do Desafio com Nomes Injetados e Pronomes Adaptativos */}
-            <p className="font-serif text-[20px] sm:text-2xl text-[#38101C] leading-snug my-3 font-medium px-2"> {injectNames(currentChallenge.text, activeTarget, activeAuthor)}
+            <p className="font-serif text-[20px] sm:text-2xl text-[#38101C] leading-snug my-3 font-medium px-2"> {injectNames(currentChallenge.text, activeAuthor, activeTarget)}
             </p> {/* Cronômetro (se houver) */}
             {timerLeft !== null && (
               <div className="my-3 flex flex-col items-center justify-center"> <div className="flex items-center gap-2 bg-[#F5EAD0] px-4 py-1.5 rounded-full border border-[#E9C987]/50 text-[#38101C]"> <span className="font-mono font-bold text-sm"> {Math.floor(timerLeft / 60)}:{String(timerLeft % 60).padStart(2, '0')}
@@ -593,18 +615,18 @@ export const GameView: React.FC<GameViewProps> = ({
                     aria-label={isTimerRunning ? 'Pausar cronômetro' : 'Iniciar cronômetro'}
                     title={isTimerRunning ? 'Pausar' : 'Iniciar'}
                     onClick={() => setIsTimerRunning(!isTimerRunning)}
-                    className="p-1 rounded-full bg-[#6D1629] text-white hover:bg-[#9C2740] transition" > {isTimerRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    className="w-11 h-11 grid place-items-center rounded-full bg-[#6D1629] text-white hover:bg-[#9C2740] transition shrink-0" > {isTimerRunning ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                   </button> <button
                     aria-label="Reiniciar cronômetro" title="Reiniciar" onClick={() => {
                       setIsTimerRunning(false);
                       setTimerLeft(currentChallenge.timeSeconds || 15);
                     }}
-                    className="p-1 rounded-full bg-[#38101C] text-white hover:bg-black transition" > <RotateCcw className="w-3.5 h-3.5" /> </button> </div> <span className="text-[10px] text-[#7A3B47] mt-1 font-sans"> Timer na carta • Cronometre a ação!
+                    className="w-11 h-11 grid place-items-center rounded-full bg-[#38101C] text-white hover:bg-black transition shrink-0" > <RotateCcw className="w-3.5 h-3.5" /> </button> </div> <span className="text-[10px] text-[#7A3B47] mt-1 font-sans"> Timer na carta • Cronometre a ação!
                 </span> </div> )}
 
             <div className="mt-3 text-left" aria-label={`Baralho sem repetir: ${deck.remaining} de ${deck.total} contando a carta atual`}>
-              <div className="h-1.5 rounded-full bg-[#38101C]/15 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[#B2334D] to-[#E9C987] transition-all duration-300" style={{ width: `${deck.total ? Math.round(((deck.total - deck.remaining) / deck.total) * 100) : 0}%` }} /></div>
-              <p className="text-[11px] text-[#6D3542] mt-1 flex justify-between"><span>Baralho sem repetir (contando esta)</span><span>{deck.remaining} de {deck.total}</span></p>
+              <div className="h-1.5 rounded-full bg-[#38101C]/15 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-r from-[#B2334D] to-[#E9C987] transition-all duration-300" style={{ width: `${deck.total ? Math.round(((deck.total - deck.remaining + 1) / deck.total) * 100) : 0}%` }} /></div>
+              <p className="text-[11px] text-[#6D3542] mt-1 flex justify-between"><span>{deck.cycleNotice ? 'Baralho zerou e reembaralhou — ciclo novo!' : 'Baralho sem repetir (contando esta)'}</span><span>{deck.remaining} de {deck.total}</span></p>
             </div>
             {/* Botão de Conclusão e Ações de Jogo */}
             <div className="space-y-2 mt-4"> <button
@@ -651,7 +673,7 @@ export const GameView: React.FC<GameViewProps> = ({
 
           {/* Modal de Prenda Sorteada (Sem Repetição) */}
           {activePrenda && (
-            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4 shadow-2xl"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] flex items-center justify-center text-white shadow"> <Wine className="w-6 h-6 text-[#F3D9A0]" /> </div> <div> <span className="text-[10px] font-cinzel font-bold text-[#6D1629] uppercase tracking-wider block"> PRENDA SORTEADA • {gameMode.toUpperCase()}
+            <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4 shadow-2xl"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] flex items-center justify-center text-white shadow"> <Wine className="w-6 h-6 text-[#F3D9A0]" /> </div> <div> <span className="text-[10px] font-cinzel font-bold text-[#6D1629] uppercase tracking-wider block"> PRENDA SORTEADA • {gameMode.toUpperCase()}{prendaRemaining !== null && prendaTotal > 0 ? ` • ${prendaRemaining} de ${prendaTotal} no baralho` : ''}
                   </span> <h3 className="font-cinzel font-bold text-base text-[#38101C] mt-0.5"> {activeTarget ? `${activeTarget.name}, pague a prenda:` : 'Hora da Prenda!'}
                   </h3> </div> <p className="font-serif text-sm sm:text-base font-bold text-[#38101C] leading-relaxed bg-[#FBF4E4] border border-[#E9C987]/40 rounded-xl p-3.5"> &ldquo;{activePrenda}&rdquo;
                 </p> <div className="space-y-2 pt-1"> <button

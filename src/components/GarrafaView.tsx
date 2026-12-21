@@ -4,7 +4,7 @@ import { RotateCw, Users, Wine, CheckCircle, ArrowUpDown, Shuffle, Sparkles, X }
 import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
-import { drawFromBag, banId } from '../utils/deck';
+import { drawFromBag, banId, bagRemaining } from '../utils/deck';
 import { INITIAL_PRENDAS } from '../data/mockData';
 import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import confetti from 'canvas-confetti';
@@ -17,6 +17,7 @@ interface GarrafaViewProps {
   onAddScore: (pts: number) => void;
   onGoToSetup?: () => void;
   onAdvanceRound?: () => void;
+  isVip?: boolean;
 }
 
 export const GarrafaView: React.FC<GarrafaViewProps> = ({
@@ -26,7 +27,8 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   hideLgbt = false,
   onAddScore,
   onGoToSetup,
-  onAdvanceRound
+  onAdvanceRound,
+  isVip = false
 }) => {
   // Lista de participantes ordenada fisicamente na roda
   const [wheelParticipants, setWheelParticipants] = useState<Participant[]>(initialParticipants);
@@ -41,6 +43,26 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const [bottleStats, setBottleStats] = useState<Record<string, { done: number; drinks: number }>>({});
   const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinTimerRef = useRef<number | null>(null);
+  const [deckRemaining, setDeckRemaining] = useState<number | null>(null);
+  const actionLockRef = useRef(0);
+  const lockAction = () => {
+    const now = Date.now();
+    if (now - actionLockRef.current < 800) return false;
+    actionLockRef.current = now;
+    return true;
+  };
+  // Pool da garrafa: roda presencial, sem solo/distância (B2) e com
+  // teto de nível igual ao V ou D (amigos/grátis até N2, VIP N3 — B3).
+  const levelCap = gameMode === 'amigos' || !isVip ? 2 : 3;
+  const bottlePool = challenges.filter(
+    (c) =>
+      c.mode === gameMode &&
+      (c.type === 'garrafa' || c.type === 'desafio') &&
+      c.formationTag !== 'solo' &&
+      c.formationTag !== 'distancia' &&
+      c.level <= levelCap &&
+      !(hideLgbt && c.isLiberalOrLgbt)
+  );
 
   // Limpeza de timeout em caso de desmontagem rápida do componente
   useEffect(() => {
@@ -139,19 +161,15 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
       setActiveTarget(target);
       setActiveAuthor(author);
 
-      // Pega desafios do tipo garrafa ou desafio correspondente ao modo
-      const bottleChallenges = challenges.filter(
-        (c) => c.mode === gameMode &&
-          (c.type === 'garrafa' || c.type === 'desafio') &&
-          !(hideLgbt && c.isLiberalOrLgbt)
-      );
+      const bottleChallenges = bottlePool;
       const chosenId = drawFromBag(
         `garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`,
         bottleChallenges.map((c) => c.id),
         { avoidId: chosenChallenge?.id }
       );
       const chosen =
-        bottleChallenges.find((c) => c.id === chosenId) || challenges[0];
+        bottleChallenges.find((c) => c.id === chosenId) || bottleChallenges[0];
+      setDeckRemaining(bagRemaining(`garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, bottleChallenges.map((c) => c.id)));
       setChosenChallenge(chosen);
       audioPlayer.playCardReveal();
 
@@ -171,7 +189,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   return (
     <div className="space-y-4"> {/* Barra de Topo do Jogo da Garrafa */}
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel"> <div className="flex items-center gap-1.5">  <span className="text-[#F3D9A0] font-bold"> RODA DA GARRAFA ({gameMode.toUpperCase()})
-          </span> </div> <button
+          </span> <span className="text-[11px] text-[#E9C987]/80 bg-[#130308] px-2 py-1 rounded-full border border-[#E9C987]/20 whitespace-nowrap">{deckRemaining !== null ? `${deckRemaining} de ${bottlePool.length}` : `${bottlePool.length}`} no baralho</span> </div> <button
           onClick={() => setIsOrganizingWheel(!isOrganizingWheel)}
           className="flex items-center gap-1 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow border border-[#E9C987]/40" > <Users className="w-3 h-3" /> {isOrganizingWheel ? 'Fechar Roda' : ' Fazer / Organizar Roda'}
         </button> </div> <ComoJogarBox
@@ -296,9 +314,10 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                 </strong> </div> <div className="bg-yellow-200/80 p-2 rounded-lg border border-yellow-400/50"> <span className="text-[10px] font-bold text-amber-800 block font-cinzel"> GARGALO (QUEM RECEBE):
                 </span> <strong className="text-[#38101C] font-cinzel text-sm"> {activeTarget.name}
                 </strong> </div> </div> <div className="bg-[#FBF4E4] p-3 rounded-lg border border-[#E9C987]/40"> <span className="text-[10px] uppercase font-cinzel font-bold text-[#6D1629] block mb-1"> DESAFIO DA GARRAFA:
-              </span> <p className="font-serif text-sm text-[#38101C] leading-relaxed italic font-medium"> {injectNames(chosenChallenge.text, activeTarget, activeAuthor)}
+              </span> <p className="font-serif text-sm text-[#38101C] leading-relaxed italic font-medium"> {injectNames(chosenChallenge.text, activeAuthor, activeTarget)}
               </p> </div> <div className="grid grid-cols-3 gap-2 pt-1"> <button
                 onClick={() => {
+                  if (!lockAction()) return;
                   if (activeTarget) {
                     setBottleStats((prev) => ({
                       ...prev,
