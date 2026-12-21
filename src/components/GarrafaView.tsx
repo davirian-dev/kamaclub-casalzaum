@@ -8,6 +8,7 @@ import { drawFromBag, banId, bagRemaining } from '../utils/deck';
 import { INITIAL_PRENDAS } from '../data/mockData';
 import { EXTRA6_PRENDAS } from '../data/extraContent6';
 import confetti from 'canvas-confetti';
+import { claimScored, hasScored } from '../utils/scoredOnce';
 
 interface GarrafaViewProps {
   participants: Participant[];
@@ -18,6 +19,7 @@ interface GarrafaViewProps {
   onGoToSetup?: () => void;
   onAdvanceRound?: () => void;
   isVip?: boolean;
+  onOpenVipModal?: () => void;
 }
 
 export const GarrafaView: React.FC<GarrafaViewProps> = ({
@@ -28,7 +30,8 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   onAddScore,
   onGoToSetup,
   onAdvanceRound,
-  isVip = false
+  isVip = false,
+  onOpenVipModal
 }) => {
   // Lista de participantes ordenada fisicamente na roda
   const [wheelParticipants, setWheelParticipants] = useState<Participant[]>(initialParticipants);
@@ -40,7 +43,21 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
   const [activeAuthor, setActiveAuthor] = useState<Participant | null>(null);
   const [activeTarget, setActiveTarget] = useState<Participant | null>(null);
   const [chosenChallenge, setChosenChallenge] = useState<Challenge | null>(null);
-  const [bottleStats, setBottleStats] = useState<Record<string, { done: number; drinks: number }>>({});
+  const [bottleStats, setBottleStats] = useState<Record<string, { done: number; drinks: number }>>(() => {
+    try { return JSON.parse(localStorage.getItem('kama_garrafa_stats') || '{}'); } catch { return {}; }
+  });
+  // Duelo a Dois (21/12/2026): com 2 pessoas a garrafa alternava papel
+  // deterministicamente e virava V ou D com animação. Agora tem meta,
+  // sequência que sobe o nível e revanche pra quem bebeu.
+  const aDois = initialParticipants.length === 2;
+  const [streak, setStreak] = useState(0);
+  const [duelWins, setDuelWins] = useState(0);
+  const [revengeId, setRevengeId] = useState<string | null>(null);
+  const [duelWon, setDuelWon] = useState(false);
+  const saveStats = (next: Record<string, { done: number; drinks: number }>) => {
+    setBottleStats(next);
+    try { localStorage.setItem('kama_garrafa_stats', JSON.stringify(next)); } catch { /* anônima */ }
+  };
   const [activePrenda, setActivePrenda] = useState<string | null>(null);
   const spinTimerRef = useRef<number | null>(null);
   const [deckRemaining, setDeckRemaining] = useState<number | null>(null);
@@ -143,7 +160,12 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
       `garrafa-autor-${target.id}-${fallbackPool.map((p) => p.id).join('-')}`,
       fallbackPool.map((p) => p.id)
     );
-    const author = fallbackPool.find((p) => p.id === authorId) || target;
+    let author = fallbackPool.find((p) => p.id === authorId) || target;
+    // Revanche: quem bebeu na rodada passada comanda esta, à força.
+    if (aDois && revengeId) {
+      const rev = wheelParticipants.find((p) => p.id === revengeId);
+      if (rev && rev.id !== target.id) author = rev;
+    }
 
     // Ângulo onde o gargalo da garrafa aponta para o participante alvo
     const targetAngle = targetIndex * angleStep;
@@ -161,7 +183,15 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
       setActiveTarget(target);
       setActiveAuthor(author);
 
-      const bottleChallenges = bottlePool;
+      // Duelo a dois: sequência cumprida sobe o clima (teto do modo/VIP
+      // sempre respeitado); revanche mantém o nível e inverte o comando.
+      const effectiveLevel = aDois
+        ? Math.min(levelCap, 1 + Math.floor(streak / 2))
+        : levelCap;
+      const leveled = aDois
+        ? bottlePool.filter((c) => c.level <= effectiveLevel)
+        : bottlePool;
+      const bottleChallenges = leveled.length > 0 ? leveled : bottlePool;
       const chosenId = drawFromBag(
         `garrafa-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`,
         bottleChallenges.map((c) => c.id),
@@ -197,7 +227,44 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
           'Toque em "Girar Garrafa" para sortear quem recebe e quem faz o desafio.',
           'Se cumprir, toque em "Cumpriram" para somar pontos no placar.',
           'Não quer cumprir? Sem pressão: escolha "Beber" (1 gole) ou "Pular".' ]}
-      /> {/* Painel Expansível de Organização da Roda de Jogadores */}
+      />
+      {aDois && (
+        <div className="bg-[#2C0812]/95 border border-[#E9C987]/40 rounded-xl px-3 py-2.5 text-xs text-[#F3D9A0] font-serif space-y-1">
+          <p className="font-cinzel font-bold text-[11px] tracking-wide">
+            DUELO A DOIS — {duelWins}/3 cumpridos • sequência {streak} • clima até N{Math.min(levelCap, 1 + Math.floor(streak / 2))}
+          </p>
+          <p className="text-[#FDF1EC]/80">
+            Cumpram 3 desafios pra fechar o duelo (+30 de bônus, 1x por dia). A sequência sobe o nível;
+            quem bebe ganha revanche: comanda o próximo giro.
+            {!isVip && levelCap < 3 && (
+              <> O nível 3 é VIP.{' '}
+                <button type="button" onClick={() => onOpenVipModal?.()} className="underline font-bold text-[#F3D9A0]">
+                  Desbloquear
+                </button>
+              </>
+            )}
+          </p>
+          {revengeId && (
+            <p className="font-bold">
+              Revanche de {wheelParticipants.find((p) => p.id === revengeId)?.name}: comanda o próximo giro.
+            </p>
+          )}
+          {activePrenda && <p>Prenda de quem bebeu: {activePrenda}</p>}
+          {duelWon && (
+            <div className="pt-1 space-y-2">
+              <p className="font-cinzel font-bold">DUELO FECHADO! Vocês cumpriram os 3.</p>
+              <button
+                type="button"
+                onClick={() => { setDuelWins(0); setStreak(0); setDuelWon(false); setActivePrenda(null); }}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-gradient-to-r from-[#C99B4E] to-[#F3D9A0] text-black font-cinzel font-bold text-[11px]"
+              >
+                Novo duelo
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {/* Painel Expansível de Organização da Roda de Jogadores */}
       {isOrganizingWheel && (
         <div className="card-pergaminho p-4 border-2 border-[#E9C987] rounded-xl space-y-3 shadow-xl animate-fadeIn"> <div className="flex items-center justify-between border-b border-[#E9C987]/40 pb-2"> <div> <h4 className="font-cinzel text-xs font-bold text-[#38101C] flex items-center gap-1"> <Users className="w-3.5 h-3.5 text-[#6D1629]" /> LUGARES NA RODA
               </h4> <p className="text-[10px] text-[#6D3542]"> Defina a ordem em que os jogadores estão sentados em círculo.
@@ -319,15 +386,33 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                 onClick={() => {
                   if (!lockAction()) return;
                   if (activeTarget) {
-                    setBottleStats((prev) => ({
-                      ...prev,
+                    saveStats({
+                      ...bottleStats,
                       [activeTarget.id]: {
-                        done: (prev[activeTarget.id]?.done || 0) + 1,
-                        drinks: prev[activeTarget.id]?.drinks || 0
+                        done: (bottleStats[activeTarget.id]?.done || 0) + 1,
+                        drinks: bottleStats[activeTarget.id]?.drinks || 0
                       }
-                    }));
+                    });
                   }
-                  onAddScore(chosenChallenge.points);
+                  if (claimScored(`garrafa:${chosenChallenge.id}`)) onAddScore(chosenChallenge.points);
+                  if (aDois) {
+                    const nextStreak = streak + 1;
+                    const nextWins = duelWins + 1;
+                    setStreak(nextStreak);
+                    setDuelWins(nextWins);
+                    setRevengeId(null);
+                    if (nextWins >= 3) {
+                      setDuelWon(true);
+                      // Bônus de fechar o duelo: 1x por dia, sem farm.
+                      const today = new Date().toISOString().slice(0, 10);
+                      try {
+                        if (localStorage.getItem('kama_garrafa_duelo_bonus') !== today) {
+                          localStorage.setItem('kama_garrafa_duelo_bonus', today);
+                          onAddScore(30);
+                        }
+                      } catch { /* anônima: sem bônus persistido */ }
+                    }
+                  }
                   onAdvanceRound?.();
                   audioPlayer.playSuccessChime();
                   setActiveTarget(null);
@@ -335,17 +420,26 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
                   setChosenChallenge(null);
                   confetti({ particleCount: 40, spread: 50, origin: { y: 0.7 } });
                 }}
-                className="py-2.5 px-2 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-[11px] rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1" > <CheckCircle className="w-3.5 h-3.5 shrink-0" /> <span>Cumpriram (+{chosenChallenge.points})</span> </button> <button
+                className="py-2.5 px-2 bg-gradient-to-r from-[#E9C987] to-[#B98A3E] text-[#1D050B] font-cinzel font-bold text-[11px] rounded-xl shadow transition hover:brightness-110 flex items-center justify-center gap-1" > <CheckCircle className="w-3.5 h-3.5 shrink-0" /> <span>Cumpriram {hasScored(`garrafa:${chosenChallenge.id}`) ? '(já pontuou)' : `(+${chosenChallenge.points})`}</span> </button> <button
                 onClick={() => {
+                  if (!lockAction()) return;
                   audioPlayer.playDrinkAlert();
                   if (activeTarget) {
-                    setBottleStats((prev) => ({
-                      ...prev,
+                    saveStats({
+                      ...bottleStats,
                       [activeTarget.id]: {
-                        done: prev[activeTarget.id]?.done || 0,
-                        drinks: (prev[activeTarget.id]?.drinks || 0) + 1
+                        done: bottleStats[activeTarget.id]?.done || 0,
+                        drinks: (bottleStats[activeTarget.id]?.drinks || 0) + 1
                       }
-                    }));
+                    });
+                    if (aDois) {
+                      setStreak(0);
+                      setRevengeId(activeTarget.id);
+                      const prendas = [...(INITIAL_PRENDAS[gameMode] || []), ...(EXTRA6_PRENDAS[gameMode] || []).map((x) => x.text)];
+                      if (prendas.length > 0) {
+                        setActivePrenda(prendas[Math.floor(Math.random() * prendas.length)]);
+                      }
+                    }
                   }
                   setActiveTarget(null);
                   setActiveAuthor(null);
@@ -355,6 +449,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
               > <span> Beber</span> </button> <button
                 onClick={() => {
                   audioPlayer.playClick();
+                  if (aDois) setStreak(0);
                   setActiveTarget(null);
                   setActiveAuthor(null);
                   setChosenChallenge(null);

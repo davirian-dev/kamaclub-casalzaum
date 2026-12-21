@@ -108,6 +108,6 @@ export const AgeGate: React.FC<{ onConfirm: () => void }> = ({ onConfirm }) => {
             </button> </div> )}
 
         <p style={{ opacity: 0.65, fontSize: 12.5, lineHeight: 1.5, margin: '20px 0 0' }}> Seus dados do casal ficam só neste celular. A confirmação vale por 30 dias neste
-          aparelho.
+          aparelho — na navegação anônima/privada, tudo some ao fechar a janela (progresso e VIP).
         </p> </div> </div> );
 };

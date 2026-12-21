@@ -481,6 +481,7 @@ export const GameView: React.FC<GameViewProps> = ({
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           isVip={isVip}
+          onOpenVipModal={onOpenVipModal}
           onAddScore={onAddScore}
           onGoToSetup={onGoToSetup}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
@@ -491,6 +492,7 @@ export const GameView: React.FC<GameViewProps> = ({
         <Suspense fallback={<SubGameLoading />}><EuNuncaView
           challenges={formationPool ? challenges.filter((c) => c.formationTag === formationPool) : challenges.filter((c) => c.formationTag !== 'solo' && c.formationTag !== 'distancia')}
           formationPool={formationPool}
+          participants={participants}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
           isVip={isVip}
@@ -504,6 +506,7 @@ export const GameView: React.FC<GameViewProps> = ({
           cards={maisCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
+          isVip={isVip}
           participants={participants}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
@@ -515,6 +518,8 @@ export const GameView: React.FC<GameViewProps> = ({
           cards={prefereCards}
           gameMode={gameMode}
           hideLgbt={hideLgbt}
+          participants={participants}
+          isVip={isVip}
           onAddScore={onAddScore}
           onAdvanceRound={() => setRoundNumber((r) => r + 1)}
         /></Suspense> )}

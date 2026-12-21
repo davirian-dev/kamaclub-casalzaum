@@ -151,7 +151,8 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
 
     <p className="text-[12px] text-[#6D3542] font-serif leading-relaxed">
       Um empurrãozinho discreto pra carta do dia não passar batida. Sem conta,
-      sem servidor: a preferência fica só neste celular.
+      sem servidor: a preferência fica só neste celular. Na navegação
+      anônima/privada o lembrete morre ao fechar a janela — o do calendário continua.
     </p>
 
     {enabled && (

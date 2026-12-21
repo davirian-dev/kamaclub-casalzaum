@@ -649,7 +649,9 @@ export const App: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `kamaclub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      // Nome discreto: download NÃO some na anônima e fica na lista de
+      // downloads do aparelho — nada de nome do app no arquivo.
+      a.download = `backup-casal-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1328,7 +1330,7 @@ export const App: React.FC = () => {
               </div> )}
               {/* Backup Local (JSON) */}
               <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-2.5 text-left"> <div className="flex items-center gap-2"> <ShieldCheck className="w-4 h-4 text-[#6D1629] shrink-0" /> <h3 className="font-cinzel text-xs font-bold text-[#38101C]"> BACKUP DOS SEUS DADOS (JSON)
-                  </h3> </div> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador.
+                  </h3> </div> <p className="text-[11px] text-[#6D3542] font-serif leading-relaxed"> Salve suas cartas personalizadas, posições feitas, lugares marcados e jogadores para não perder nada ao trocar de celular ou limpar o navegador. Na navegação anônima/privada, exporte antes de fechar: o progresso some, mas o arquivo baixado fica no aparelho — guarde ele em lugar privado.
                 </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
                     type="button" onClick={handleExportBackup}
                     className="py-2 px-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5 transition shadow" > <Download className="w-3.5 h-3.5" /> Exportar

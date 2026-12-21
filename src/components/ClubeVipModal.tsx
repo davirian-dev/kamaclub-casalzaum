@@ -173,7 +173,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
                 disabled={isLoadingCheckout}
                 className="w-full min-h-[48px] py-3 bg-gradient-to-r from-[#6D1629] via-[#B2334D] to-[#6D1629] text-[#F3D9A0] font-cinzel font-bold text-xs rounded-xl shadow-lg hover:brightness-110 disabled:opacity-60 transition flex items-center justify-center gap-1.5 border border-[#E9C987]/50" > <CreditCard className="w-4 h-4" /> {isLoadingCheckout
                   ? 'ABRINDO MERCADO PAGO...' : 'LIBERAR VIP PELO MERCADO PAGO'}
-              </button> <p className="text-[11px] text-[#6D3542] font-serif leading-snug"> Pagamento 100% verificado pelo Mercado Pago. Assim que aprovar, você retorna ao app com o VIP liberado automaticamente — e recebe um código de restauração para não perder o VIP ao trocar de aparelho.
+              </button> <p className="text-[11px] text-[#6D3542] font-serif leading-snug"> Pagamento 100% verificado pelo Mercado Pago. Assim que aprovar, você retorna ao app com o VIP liberado automaticamente — e recebe um código de restauração para não perder o VIP ao trocar de aparelho. Atenção: na navegação anônima/privada, o VIP some ao fechar a janela — guarde o código de restauração ou compre fora da anônima.
               </p> </div> )}
         </div>
 
@@ -271,7 +271,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
             <Smartphone className="w-4 h-4 text-[#6D1629]" /> JÁ COMPREI / TROCAR DE APARELHO
           </h3>
           <p className="text-[11px] text-[#6D3542] font-serif leading-snug">
-            Cole seu código de restauração para liberar o VIP neste aparelho, sem pagar de novo.
+            Cole seu código de restauração para liberar o VIP neste aparelho, sem pagar de novo. Na navegação anônima/privada ele vale só até fechar a janela.
           </p>
           <label className="sr-only" htmlFor="kama-restore-code">Código de restauração VIP</label>
           <input

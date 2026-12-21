@@ -49,7 +49,7 @@ const STATUS_OPTIONS: Array<{
 
 type Mark = 'quero' | 'curiosidade' | 'passo';
 type Marks = Record<string, Mark>;
-type Phase = 'p1' | 'pass' | 'p2' | 'result' | 'saved';
+type Phase = 'p1' | 'pass' | 'p2' | 'result' | 'saved' | 'carta';
 
 interface SavedMatch {
   id: string;
@@ -59,6 +59,8 @@ interface SavedMatch {
   intensity: FetishItem['intensity'];
   perfect: boolean;
   date: string; // ISO yyyy-mm-dd da revelação
+  doneCount?: number; // vezes que o match virou carta e foi feito
+  lastDone?: string; // ISO yyyy-mm-dd da última vez
 }
 
 const MATCHES_KEY = 'kama_fetish_matches';
@@ -146,6 +148,12 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
   const [hasRevealed, setHasRevealed] = useState(false);
   const [newMatchCount, setNewMatchCount] = useState(0);
   const [savedMatches, setSavedMatches] = useState<SavedMatch[]>(() => loadSavedMatches());
+  // Match vira carta jogável (21/12/2026): antes a marcação terminava
+  // numa lista morta. Agora sorteia, conduz/troca papel e marca feito.
+  const [cardMatch, setCardMatch] = useState<SavedMatch | null>(null);
+  const [conductor, setConductor] = useState<1 | 2>(1);
+  const [cardSwaps, setCardSwaps] = useState(0);
+  const [roundItemIds, setRoundItemIds] = useState<string[] | null>(null);
 
   const visibleFetishes = useMemo(
     () =>
@@ -173,10 +181,13 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
     return true;
   });
 
+  const roundPool = roundItemIds
+    ? visibleFetishes.filter((f) => roundItemIds.includes(f.id))
+    : visibleFetishes;
   const filteredFetishes: FetishItem[] =
     selectedCategory === 'Todas'
-      ? visibleFetishes
-      : visibleFetishes.filter((f) => f.category === selectedCategory);
+      ? roundPool
+      : roundPool.filter((f) => f.category === selectedCategory);
 
   const activeMarks = phase === 'p2' ? marks2 : marks1;
   const setActiveMarks = phase === 'p2' ? setMarks2 : setMarks1;
@@ -198,7 +209,72 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
     setHasRevealed(false);
     setNewMatchCount(0);
     setSelectedCategory('Todas');
+    setRoundItemIds(null);
+    setCardMatch(null);
     setPhase('p1');
+  };
+
+  // Rodada curta: 12 itens ainda sem match, pra descobrir sem remarcar
+  // a lista inteira. Completa com já vistos se sobrar pouco.
+  const startShortRound = () => {
+    const known = new Set(savedMatches.map((m) => m.id));
+    const fresh = visibleFetishes.filter((f) => !known.has(f.id) && (isVip || !isVipCategory(f.category)));
+    const rest = visibleFetishes.filter((f) => known.has(f.id) && (isVip || !isVipCategory(f.category)));
+    const shuffle = (arr: FetishItem[]) => [...arr].sort(() => Math.random() - 0.5);
+    const picked = [...shuffle(fresh), ...shuffle(rest)].slice(0, 12);
+    setRoundItemIds(picked.map((f) => f.id));
+    setMarks1({});
+    setMarks2({});
+    setRevealed([]);
+    setHasRevealed(false);
+    setSelectedCategory('Todas');
+    setPhase('p1');
+  };
+
+  const openCard = (match: SavedMatch) => {
+    if (!isVip) { onOpenVipModal?.(); return; }
+    setCardMatch(match);
+    setConductor(Math.random() < 0.5 ? 1 : 2);
+    setCardSwaps(0);
+    setPhase('carta');
+  };
+
+  const drawCardOfDay = () => {
+    if (!isVip) { onOpenVipModal?.(); return; }
+    if (savedMatches.length === 0) return;
+    // Peso maior pra match perfeito e pra quem ainda não foi feito.
+    const weighted = savedMatches.flatMap((m) => {
+      const w = (m.perfect ? 2 : 1) + ((m.doneCount || 0) === 0 ? 2 : 0);
+      return Array.from({ length: w }, () => m);
+    });
+    openCard(weighted[Math.floor(Math.random() * weighted.length)]);
+  };
+
+  const swapCard = () => {
+    if (cardSwaps >= 2 || savedMatches.length < 2) return;
+    const others = savedMatches.filter((m) => m.id !== cardMatch?.id);
+    setCardSwaps((n) => n + 1);
+    setCardMatch(others[Math.floor(Math.random() * others.length)]);
+  };
+
+  const markCardDone = () => {
+    if (!cardMatch) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const firstTime = (cardMatch.doneCount || 0) === 0;
+    const next = savedMatches.map((m) =>
+      m.id === cardMatch.id
+        ? { ...m, doneCount: (m.doneCount || 0) + 1, lastDone: today }
+        : m
+    );
+    try { localStorage.setItem(MATCHES_KEY, JSON.stringify(next)); } catch { /* anônima */ }
+    setSavedMatches(next);
+    setRevealed((prev) => prev.map((m) => next.find((n) => n.id === m.id) || m));
+    // +15 só na primeira vez que cada match é feito — repetir é pelo
+    // prazer, não pelo placar (mesma regra dos 10/match novo).
+    if (firstTime) onAddScore?.(15);
+    confetti({ particleCount: 45, spread: 65, origin: { y: 0.7 }, colors: ['#F3D9A0', '#E9C987', '#6D1629'] });
+    setCardMatch(null);
+    setPhase('saved');
   };
 
   // Revela SÓ o que os dois marcaram quero/curiosidade. O que um marcou
@@ -221,7 +297,10 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
     const fresh = matches.filter((m) => !knownIds.has(m.id));
     // Atualiza perfect/data dos que já existiam, sem duplicar.
     const merged = [
-      ...matches,
+      ...matches.map((m) => {
+        const old = savedMatches.find((o) => o.id === m.id);
+        return old ? { ...m, doneCount: old.doneCount, lastDone: old.lastDone } : m;
+      }),
       ...savedMatches.filter((m) => !matches.some((n) => n.id === m.id))
     ];
     try {
@@ -265,7 +344,9 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
           ? `Passo 3 de 3 — ${name2} marca em segredo`
           : phase === 'saved'
             ? 'Matches salvos neste aparelho'
-            : 'Resultado — só o que os dois querem';
+            : phase === 'carta'
+              ? 'Carta do match — pra fazer agora'
+              : 'Resultado — só o que os dois querem';
 
   const renderMatchCard = (match: SavedMatch) => (
     <div key={match.id} className="card-pergaminho p-4 border-gold-ornament space-y-2">
@@ -291,7 +372,16 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
       </div>
       <div className="text-[10px] text-[#7A3B47]/80">
         {match.category} • Intensidade {match.intensity}
+        {(match.doneCount || 0) > 0 &&
+          ` • feito ${match.doneCount}×${match.lastDone ? ` • última vez ${match.lastDone.split('-').reverse().join('/')}` : ''}`}
       </div>
+      <button
+        type="button"
+        onClick={() => openCard(match)}
+        className="w-full min-h-[44px] py-2 rounded-lg bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] text-[11px] font-cinzel font-bold transition"
+      >
+        Jogar esta carta
+      </button>
     </div>
   );
 
@@ -413,25 +503,111 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
                 {revealed.map(renderMatchCard)}
               </>
             )}
-            <button
-              onClick={resetRound}
-              className="w-full min-h-[48px] py-3 bg-[#1D050B] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-sm font-cinzel font-bold active:scale-[0.98] transition"
-            >
-              Nova rodada
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={startShortRound}
+                className="min-h-[48px] py-3 bg-[#6D1629] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-xs font-cinzel font-bold active:scale-[0.98] transition"
+              >
+                Rodada curta (12 novos)
+              </button>
+              <button
+                onClick={resetRound}
+                className="min-h-[48px] py-3 bg-[#1D050B] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-xs font-cinzel font-bold active:scale-[0.98] transition"
+              >
+                Rodada completa
+              </button>
+            </div>
           </div>
         ))}
 
-      {/* Matches salvos de rodadas anteriores */}
-      {phase === 'saved' && (
+      {/* Matches salvos — guarda VIP na renderização: se o VIP cair com
+          a lista aberta, ela não continua visível. */}
+      {phase === 'saved' &&
+        (!isVip ? (
+          <div className="card-pergaminho p-5 border-gold-ornament text-center space-y-3">
+            <Lock className="w-8 h-8 text-[#6D1629] mx-auto" />
+            <h3 className="font-cinzel font-bold text-sm text-[#38101C]">Matches são exclusivos VIP</h3>
+            <button
+              onClick={() => onOpenVipModal?.()}
+              className="w-full min-h-[48px] py-3 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] rounded-xl text-sm font-cinzel font-bold transition"
+            >
+              Desbloquear no VIP
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            <button
+              onClick={drawCardOfDay}
+              className="w-full min-h-[48px] py-3 bg-gradient-to-r from-[#C99B4E] to-[#F3D9A0] text-black rounded-xl text-sm font-cinzel font-bold shadow-md active:scale-[0.98] transition"
+            >
+              Sortear carta de hoje
+            </button>
+            {savedMatches.map(renderMatchCard)}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={startShortRound}
+                className="min-h-[48px] py-3 bg-[#6D1629] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-xs font-cinzel font-bold active:scale-[0.98] transition"
+              >
+                Rodada curta (12 novos)
+              </button>
+              <button
+                onClick={resetRound}
+                className="min-h-[48px] py-3 bg-[#1D050B] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-xs font-cinzel font-bold active:scale-[0.98] transition"
+              >
+                Rodada completa
+              </button>
+            </div>
+          </div>
+        ))}
+
+      {/* Carta jogável do match */}
+      {phase === 'carta' && cardMatch && isVip && (
         <div className="space-y-3">
-          {savedMatches.map(renderMatchCard)}
-          <button
-            onClick={resetRound}
-            className="w-full min-h-[48px] py-3 bg-[#1D050B] text-[#F3D9A0] border border-[#E9C987]/40 rounded-xl text-sm font-cinzel font-bold active:scale-[0.98] transition"
-          >
-            Nova rodada
-          </button>
+          <div className="card-pergaminho p-5 border-gold-ornament space-y-3">
+            <h3 className="font-cinzel font-bold text-base text-[#38101C] flex items-center gap-1.5">
+              {cardMatch.perfect ? <Flame className="w-4 h-4 text-[#6D1629]" /> : <Heart className="w-4 h-4 text-[#6D1629]" />}
+              {cardMatch.title}
+            </h3>
+            <p className="text-xs text-[#4A1220]">{cardMatch.description}</p>
+            <div className="bg-[#FFFAF0] border border-[#E9C987]/50 rounded-lg p-3 space-y-1">
+              <p className="text-[10px] font-cinzel font-bold text-[#6D1629] flex items-center gap-1">
+                <Sparkles className="w-3 h-3" /> CARTA DE HOJE
+              </p>
+              <p className="text-xs text-[#38101C] leading-relaxed">{suggestionFor(cardMatch)}</p>
+            </div>
+            <p className="text-sm text-[#38101C] font-serif text-center">
+              <strong>{conductor === 1 ? name1 : name2}</strong> conduz,{' '}
+              <strong>{conductor === 1 ? name2 : name1}</strong> recebe — e qualquer um pode parar.
+            </p>
+            <button
+              type="button"
+              onClick={() => setConductor((c) => (c === 1 ? 2 : 1))}
+              className="w-full min-h-[44px] py-2 rounded-lg border border-[#6D1629]/30 text-[#4A1220] text-xs font-cinzel font-bold"
+            >
+              Trocar papéis
+            </button>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              onClick={markCardDone}
+              className="min-h-[48px] py-2.5 rounded-xl bg-gradient-to-r from-[#C99B4E] to-[#F3D9A0] text-black text-xs font-cinzel font-bold shadow"
+            >
+              FIZEMOS {(cardMatch.doneCount || 0) === 0 ? '(+15)' : ''}
+            </button>
+            <button
+              onClick={swapCard}
+              disabled={cardSwaps >= 2 || savedMatches.length < 2}
+              className="min-h-[48px] py-2.5 rounded-xl bg-[#FFFAF0] text-[#38101C] text-xs font-cinzel font-bold border border-[#E9C987]/60 disabled:opacity-40"
+            >
+              Trocar carta ({2 - cardSwaps})
+            </button>
+            <button
+              onClick={() => { setCardMatch(null); setPhase('saved'); }}
+              className="min-h-[48px] py-2.5 rounded-xl bg-[#38101C] text-[#FDF1EC] text-xs font-cinzel font-bold border border-[#E9C987]/40"
+            >
+              Hoje não
+            </button>
+          </div>
         </div>
       )}
 
@@ -484,7 +660,9 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
                         {item.title}
                       </h4>
                       <p className="text-xs text-[#4A1220] leading-snug mt-0.5">
-                        {item.description}
+                        {isLockedItem
+                          ? 'Descrição exclusiva VIP — desbloqueie pra ver e marcar.'
+                          : item.description}
                       </p>
                     </div>
                     <span className="text-[10px] bg-[#EEDCAE] text-[#38101C] px-2 py-0.5 rounded-full font-semibold shrink-0">
@@ -527,10 +705,10 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
           <div className="sticky bottom-2 bg-[#1D050B]/95 backdrop-blur p-2.5 rounded-2xl border border-[#E9C987]/40 space-y-1.5">
             <p className="text-[11px] text-[#FDF1EC]/75 text-center">
               {markedCount} {markedCount === 1 ? 'item marcado' : 'itens marcados'} em segredo
-              {markedCount === 0 && ' — marque pelo menos um pra continuar'}
+              {markedCount < 3 && ' — marque pelo menos 3 pra continuar'}
             </p>
             <button
-              disabled={markedCount === 0}
+              disabled={markedCount < 3}
               onClick={() => (phase === 'p1' ? setPhase('pass') : handleFinishP2())}
               className="w-full min-h-[48px] py-3 bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-[#F3D9A0] rounded-xl text-sm font-cinzel font-bold shadow-md active:scale-[0.98] transition disabled:opacity-40 disabled:active:scale-100"
             >
