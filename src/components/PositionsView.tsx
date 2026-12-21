@@ -694,7 +694,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
               <div
                 key={pos.id}
                 onClick={() => setSelectedPosition(pos)}
-                className="card-pergaminho p-3 border border-[#E9C987]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]" > <div className="flex items-center gap-3"> <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#E9C987]/40 bg-[#2C0812] flex-shrink-0"> <img
+                className="kama-pos-card card-pergaminho p-3 border border-[#E9C987]/50 flex items-center justify-between cursor-pointer hover:brightness-105 transition active:scale-[0.99]" > <div className="flex items-center gap-3"> <div className="w-16 h-16 rounded-xl overflow-hidden border border-[#E9C987]/40 bg-[#2C0812] flex-shrink-0"> <img
                       src={pos.illustrationUrl}
                       alt={pos.title}
                       loading="lazy" decoding="async" className="w-full h-full object-contain" style={pos.illustrationCrop === 'left-half' ? { transform: 'scale(2.45) translateX(27%)' } : undefined} /> </div> <div> <h3 className="font-cinzel font-bold text-sm text-[#38101C] flex items-center gap-1.5"> {pos.title}

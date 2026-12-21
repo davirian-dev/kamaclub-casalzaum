@@ -17,7 +17,7 @@
 //   reconfirmação do pagamento aprovado no Mercado Pago na hora.
 // - O código é uma chave ao portador: quem tiver o código restaura o VIP.
 //   Por isso a interface manda guardar em segredo, como uma senha.
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford, sem I L O U
@@ -138,6 +138,10 @@ export function parseRestoreCode(rawCode, accessToken) {
   if (encodePaymentId(paymentId) !== payload) return null;
   const given = base32DecodeToBytes(sigText, SIG_BYTES);
   if (!given) return null;
+  // Assinatura canônica: 20 chars base32 = 100 bits pra 96 de assinatura;
+  // sem isto, variar os bits de padding do último char gerava códigos
+  // "diferentes" que validavam igual (maleabilidade).
+  if (base32EncodeBytes(given) !== sigText) return null;
   const expected = signatureFor(paymentId, accessToken);
   if (given.length !== expected.length) return null;
   return timingSafeEqual(given, expected) ? paymentId : null;
@@ -155,7 +159,14 @@ export async function fetchApprovedVipPayment(paymentId, accessToken) {
   const isValidAmount =
     data.currency_id === 'BRL' && Number(data.transaction_amount) >= 29.9;
   const approved = data.status === 'approved' && isValidReference && isValidAmount;
-  return { approved, status: data.status, payment_id: data.id };
+  return {
+    approved,
+    status: data.status,
+    payment_id: data.id,
+    // Só pro servidor decidir emissão de código; nunca ecoar na resposta.
+    external_reference: String(data.external_reference || ''),
+    payer_email: String(data.payer?.email || '')
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -266,4 +277,51 @@ export function rateLimited(req, bucketName, limit = 10, windowMs = 10 * 60 * 10
   }
   entry.count += 1;
   return entry.count > limit;
+}
+
+// ---------------------------------------------------------------------------
+// Nonce de checkout: prova de quem iniciou a compra.
+//
+// O payment_id sozinho NÃO pode emitir código de restauração: IDs do
+// Mercado Pago são sequenciais e quem compra uma vez conhece um ID válido
+// pra sondar vizinhos. O checkout gera um nonce aleatório (128 bits) que
+// viaja no external_reference do pagamento e fica guardado no aparelho
+// que iniciou a compra; só quem apresenta o nonce recebe o código no
+// retorno. Pagamentos antigos (referência com timestamp) não têm nonce:
+// o retorno libera o VIP local, e o código sai pelo caminho
+// payment_id + e-mail do pagador no modal.
+// ---------------------------------------------------------------------------
+
+export function newCheckoutNonce() {
+  return randomBytes(16).toString('hex');
+}
+
+export function checkoutReference(nonce) {
+  return `kamaclub-vip-${nonce}`;
+}
+
+/** true se o nonce apresentado confere com o do external_reference. */
+export function checkoutNonceMatches(externalReference, presentedNonce) {
+  const match = /^kamaclub-vip-([0-9a-f]{32})$/.exec(String(externalReference || ''));
+  if (!match || typeof presentedNonce !== 'string') return false;
+  const expected = Buffer.from(match[1]);
+  const given = Buffer.from(presentedNonce.trim().toLowerCase());
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+/**
+ * Prova do pagador pra emitir código a partir do payment_id: o e-mail
+ * usado no checkout precisa conferir com o payer do pagamento.
+ * Se o Mercado Pago não devolver e-mail utilizável (ausente/mascarado),
+ * retorna 'unavailable' e quem chama decide (hoje: aceita só com o
+ * lockout/rate-limit já existentes, resíduo documentado no relatório).
+ */
+export function payerEmailMatches(payerEmail, presentedEmail) {
+  const payer = String(payerEmail || '').trim().toLowerCase();
+  if (!payer || payer.includes('*') || !payer.includes('@')) return 'unavailable';
+  const presented = String(presentedEmail || '').trim().toLowerCase();
+  if (!presented) return false;
+  const a = Buffer.from(payer);
+  const b = Buffer.from(presented);
+  return a.length === b.length && timingSafeEqual(a, b);
 }

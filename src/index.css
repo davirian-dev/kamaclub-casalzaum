@@ -233,5 +233,16 @@ button:active{transform:scale(.97)}
 /* Fileira de modos grudada logo abaixo do header fixo, sem ficar cortada sob ele */
 html{scroll-padding-top:calc(env(safe-area-inset-top) + 124px);scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .kama-modes-sticky{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:30;
-  background:linear-gradient(180deg,rgba(29,5,11,.96),rgba(29,5,11,.88));backdrop-filter:blur(10px);
+  background:linear-gradient(180deg,rgba(29,5,11,.96),rgba(29,5,11,.88));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   padding-top:6px;padding-bottom:6px}
+
+/* Compatibilidade (21/12/2026): altura dinamica do Safari/Chrome movel.
+   100vh no iPhone conta a area atras da barra do Safari e empurra
+   gate/modal pra fora da tela visivel; dvh acompanha a barra.
+   Fallback vh primeiro pra navegador antigo (Chrome <108, Safari <15.4). */
+.min-h-screen{min-height:100vh;min-height:100dvh}
+.max-h-\[90vh\]{max-height:90vh;max-height:90dvh}
+.max-h-\[92vh\]{max-height:92vh;max-height:92dvh}
+/* Guia com 251 posicoes: fora da tela nao renderiza (celular fraco).
+   Navegador sem suporte ignora e renderiza tudo, como antes. */
+.kama-pos-card{content-visibility:auto;contain-intrinsic-size:auto 92px}

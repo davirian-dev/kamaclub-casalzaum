@@ -11,7 +11,6 @@
 // de 25 min depois do horário escolhido. Inscrição morta (404/410 do
 // serviço de push) é apagada na hora. Texto sempre discreto.
 
-import webpush from 'web-push';
 import {
   pushConfig,
   cronSecretOk,
@@ -42,6 +41,16 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Push não configurado neste servidor.' });
   }
 
+  // 'web-push' ainda não é dependência do projeto: import dinâmico
+  // depois de auth/config pra ausência da lib não derrubar o endpoint
+  // (nem vazar 500 antes do 401). Pra ligar push de verdade, adicionar
+  // web-push ao package.json no deploy coordenado.
+  let webpush;
+  try {
+    webpush = (await import('web-push')).default;
+  } catch {
+    return res.status(503).json({ error: 'Push não configurado neste servidor.' });
+  }
   webpush.setVapidDetails(config.subject, config.publicKey, config.privateKey);
 
   const now = new Date();

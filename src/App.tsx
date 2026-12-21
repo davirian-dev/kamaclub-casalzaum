@@ -11,6 +11,8 @@ import { ConquistasModal } from './components/ConquistasModal';
 import { CriarPersonalizadoModal } from './components/CriarPersonalizadoModal';
 import { audioPlayer } from './utils/audio';
 import { track } from './utils/analytics';
+import { sanitizeImportedExtraLocal, sanitizeImportedCustomPositions } from './utils/backupImport';
+import { hashPin, verifyPin, isHashedPin } from './utils/pin';
 import { ShareButtons } from './components/ShareButtons';
 import { Formation } from './utils/positionFilters';
 import { pickDailyId, nextDailySeen } from './utils/deck';
@@ -118,7 +120,28 @@ export const App: React.FC = () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+  // kama_pin guarda hash PBKDF2 (utils/pin.ts); valor puro é legado e
+  // migra no primeiro destrave/alteração bem-sucedido.
   const [currentPin, setCurrentPin] = useState(() => localStorage.getItem('kama_pin') || '');
+  const handleSavePin = async (pin: string) => {
+    if (!pin) {
+      setCurrentPin('');
+      localStorage.removeItem('kama_pin');
+      setIsPinLocked(false);
+      return;
+    }
+    const hashed = await hashPin(pin);
+    setCurrentPin(hashed);
+    try { localStorage.setItem('kama_pin', hashed); } catch { /* vale nesta visita */ }
+  };
+  const handleVerifyPin = async (entered: string): Promise<boolean> => {
+    const ok = await verifyPin(currentPin, entered);
+    if (ok && currentPin && !isHashedPin(currentPin)) {
+      // Migra legado em claro pra hash sem o usuário perceber.
+      void handleSavePin(entered);
+    }
+    return ok;
+  };
   const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem('kama_pin')));
   const [isVip, setIsVip] = useState(() => localStorage.getItem('kama_vip') === 'true');
   const [vipCode, setVipCode] = useState(() => localStorage.getItem('kama_vip_code') || '');
@@ -242,6 +265,7 @@ export const App: React.FC = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallBanner, setShowInstallBanner] = useState(false);
   const [showIosBanner, setShowIosBanner] = useState(false);
+  const [iosInstallHint, setIosInstallHint] = useState('');
 
   useEffect(() => {
     const handler = (e: any) => {
@@ -252,7 +276,15 @@ export const App: React.FC = () => {
     window.addEventListener('beforeinstallprompt', handler);
 
     const ua = window.navigator.userAgent || '';
-    const isIos = /iPhone|iPad|iPod/i.test(ua);
+    // iPad moderno se apresenta como Mac com toque (sem "iPad" no UA).
+    const isIos = /iPhone|iPad|iPod/i.test(ua)
+      || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    // Adicionar a Tela de Inicio (e push) no iOS so pelo Safari: Chrome/
+    // Firefox/Edge do iPhone nao instalam web app do mesmo jeito.
+    const isIosSafari = isIos && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    setIosInstallHint(isIosSafari
+      ? 'No iPhone/iPad: toque em Compartilhar (\u2191) e \u201cAdicionar \u00e0 Tela de In\u00edcio\u201d'
+      : 'No iPhone/iPad: abra esta p\u00e1gina no Safari, toque em Compartilhar (\u2191) e \u201cAdicionar \u00e0 Tela de In\u00edcio\u201d');
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
@@ -604,6 +636,9 @@ export const App: React.FC = () => {
     if (!file) return;
 
     try {
+      // Backup legítimo é pequeno (foto custom em data-URL é o maior item);
+      // teto evita travar o aparelho com arquivo gigante/forjado.
+      if (file.size > 8 * 1024 * 1024) throw new Error('Arquivo muito grande');
       const text = await file.text();
       const parsed = JSON.parse(text);
       const d = parsed?.data;
@@ -652,8 +687,9 @@ export const App: React.FC = () => {
         localStorage.setItem('kama_custom_challenges', JSON.stringify(d.customChallenges));
       }
       if (Array.isArray(d.customPositions)) {
-        setCustomPositions(d.customPositions);
-        localStorage.setItem('kama_custom_positions', JSON.stringify(d.customPositions));
+        const cleanPositions = sanitizeImportedCustomPositions(d.customPositions as Position[]);
+        setCustomPositions(cleanPositions);
+        localStorage.setItem('kama_custom_positions', JSON.stringify(cleanPositions));
       }
       if (Array.isArray(d.customMaisProvavel)) {
         setCustomMaisProvavel(d.customMaisProvavel);
@@ -693,10 +729,10 @@ export const App: React.FC = () => {
         localStorage.setItem('kama_reminder_time', d.reminderTime);
       }
 
-      if (d.extraLocal && typeof d.extraLocal === 'object') {
-        for (const [k, v] of Object.entries(d.extraLocal as Record<string, unknown>)) {
-          if (k.startsWith('kama_')) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } }
-        }
+      // Allowlist estrita: backup de terceiro nunca escreve kama_vip,
+      // kama_pin, kama_vip_code etc. (ver utils/backupImport.ts).
+      for (const [k, v] of sanitizeImportedExtraLocal(d.extraLocal)) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ }
       }
       showToast('Backup restaurado com sucesso!');
     } catch {
@@ -960,11 +996,21 @@ export const App: React.FC = () => {
   // Verificação automática de retorno do Checkout Mercado Pago OU Pix pendente salvo no navegador
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const vipStatus = params.get('vip_status');
-    const paymentId = params.get('payment_id') || params.get('collection_id');
+    // app.html move os parâmetros de retorno pra sessionStorage e limpa a
+    // URL antes do GTM carregar (payment_id não vai pra analytics).
+    let storedReturn: { vip_status?: string; payment_id?: string } = {};
+    try {
+      storedReturn = JSON.parse(sessionStorage.getItem('kama_mp_return') || '{}');
+      sessionStorage.removeItem('kama_mp_return');
+    } catch { /* segue só com a URL */ }
+    const vipStatus = params.get('vip_status') || storedReturn.vip_status || null;
+    const paymentId =
+      params.get('payment_id') || params.get('collection_id') || storedReturn.payment_id || null;
 
     const verifyAndUnlock = (idToVerify: string, showPendingToast: boolean) => {
-      fetch(`/api/mercadopago/verify-payment?payment_id=${encodeURIComponent(idToVerify)}`)
+      fetch(`/api/mercadopago/verify-payment?payment_id=${encodeURIComponent(idToVerify)}`, {
+        headers: { 'x-kama-checkout-nonce': localStorage.getItem('kama_checkout_nonce') || '' },
+      })
         .then((res) => res.json())
         .then((data) => {
           if (data?.approved) {
@@ -1007,16 +1053,9 @@ export const App: React.FC = () => {
           </button> </div> <PinModal
           isOpen={isPinModalOpen}
           onClose={() => setIsPinModalOpen(false)}
-          currentPin={currentPin}
-          onSavePin={(pin) => {
-            setCurrentPin(pin);
-            if (pin) {
-              localStorage.setItem('kama_pin', pin);
-            } else {
-              localStorage.removeItem('kama_pin');
-              setIsPinLocked(false);
-            }
-          }}
+          hasPin={Boolean(currentPin)}
+          onVerifyPin={handleVerifyPin}
+          onSavePin={handleSavePin}
           onUnlockSuccess={() => {
             setIsPinLocked(false);
             setIsPanicActive(false);
@@ -1028,7 +1067,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#130308] flex justify-center items-start sm:py-6"> {/* Contêiner Principal: No celular ocupa 100% da largura/altura sem travar rolagem; no PC centraliza com moldura */}
-      <div className="w-full sm:max-w-md min-h-screen bg-damasco text-[#FDF1EC] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#3A0C18]"> {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
+      <div className="w-full sm:max-w-md md:max-w-xl min-h-screen bg-damasco text-[#FDF1EC] flex flex-col relative shadow-[0_0_50px_rgba(0,0,0,0.9)] sm:rounded-[36px] sm:border-[5px] sm:border-[#3A0C18]"> {/* Banner de Instalação PWA no Celular (Android / Desktop) */}
         {showInstallBanner && (
           <div className="kama-gold-btn px-3 py-1.5 flex items-center justify-between text-xs font-bold z-50 shadow-md"> <div className="flex items-center gap-1.5"> <Download className="w-4 h-4" /> <span>Instalar Kama & Desafios no Celular?</span> </div> <div className="flex items-center gap-2"> <button
                 onClick={handleInstallClick}
@@ -1040,7 +1079,7 @@ export const App: React.FC = () => {
 
         {/* Dica de Instalação na Tela de Início para iPhone / iOS */}
         {!showInstallBanner && showIosBanner && (
-          <div className="kama-gold-btn px-3 py-1.5 pt-[max(6px,env(safe-area-inset-top))] flex items-center justify-between gap-2 text-[11px] font-bold z-50 shadow-md"> <div className="flex items-center gap-1.5 leading-tight"> <Download className="w-3.5 h-3.5 shrink-0" /> <span>No iPhone: toque em Compartilhar (↑) e &ldquo;Adicionar à Tela de Início&rdquo;</span> </div> <button
+          <div className="kama-gold-btn px-3 py-1.5 pt-[max(6px,env(safe-area-inset-top))] flex items-center justify-between gap-2 text-[11px] font-bold z-50 shadow-md"> <div className="flex items-center gap-1.5 leading-tight"> <Download className="w-3.5 h-3.5 shrink-0" /> <span>{iosInstallHint}</span> </div> <button
               onClick={() => {
                 localStorage.setItem('kama_ios_install_dismissed', 'true');
                 setShowIosBanner(false);
@@ -1285,16 +1324,9 @@ export const App: React.FC = () => {
           onClose={() => {
             if (!isPinLocked) setIsPinModalOpen(false);
           }}
-          currentPin={currentPin}
-          onSavePin={(pin) => {
-            setCurrentPin(pin);
-            if (pin) {
-              localStorage.setItem('kama_pin', pin);
-            } else {
-              localStorage.removeItem('kama_pin');
-              setIsPinLocked(false);
-            }
-          }}
+          hasPin={Boolean(currentPin)}
+          onVerifyPin={handleVerifyPin}
+          onSavePin={handleSavePin}
           onUnlockSuccess={() => {
             setIsPinLocked(false);
             setIsPanicActive(false);

@@ -82,6 +82,10 @@ class SexyLoungeAudioPlayer {
 
   public start() {
     this.isPlaying = true;
+    // iOS so libera audio a partir de gesto: criar/retomar o contexto
+    // aqui (toque no botao de musica) destrava tambem o fallback e os
+    // efeitos; sem isso o MP3 falha e o sintetizador nasce suspenso.
+    this.initContext();
     this.ensureAudioElement();
 
     // Tentativa 1: Reproduzir arquivo MP3 nativo

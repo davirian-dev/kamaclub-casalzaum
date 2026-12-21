@@ -290,7 +290,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn"> <div className="card-pergaminho w-full max-w-md p-5 border-2 border-[#E9C987] relative max-h-[92vh] overflow-y-auto space-y-4"> {/* Fechar */}
+    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn"> <div className="card-pergaminho w-full max-w-md md:max-w-lg p-5 border-2 border-[#E9C987] relative max-h-[92vh] overflow-y-auto space-y-4"> {/* Fechar */}
         <button
           onClick={onClose}
           className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center text-[#6D3542] hover:text-[#6D1629] rounded-full transition" aria-label="Fechar criar conteúdo" > <X className="w-5 h-5" /> </button> <div className="text-center border-b border-[#E9C987]/30 pb-3"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] text-white flex items-center justify-center shadow-md mb-2"> <PlusCircle className="w-6 h-6 text-[#F3D9A0]" /> </div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CRIAR MEU PRÓPRIO CONTEÚDO

@@ -8,11 +8,15 @@ import { copyShareLink, shareWithPartner } from '../utils/share';
  */
 export const ShareButtons: React.FC<{ compact?: boolean }> = ({ compact }) => {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const handleCopy = async () => {
     if (await copyShareLink()) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
+    } else {
+      setCopyFailed(true);
+      window.setTimeout(() => setCopyFailed(false), 4000);
     }
   };
 
@@ -32,7 +36,7 @@ export const ShareButtons: React.FC<{ compact?: boolean }> = ({ compact }) => {
         className="min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold flex items-center justify-center gap-1.5 transition"
       >
         {copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
-        {copied ? 'Copiado' : 'Link'}
+        {copied ? 'Copiado' : copyFailed ? 'kamaclub-casalzaum.vercel.app' : 'Link'}
       </button>
     </div>
   );

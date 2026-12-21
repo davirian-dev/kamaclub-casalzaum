@@ -245,7 +245,7 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn">
-      <div className="card-pergaminho w-full max-w-md p-5 border-2 border-[#E9C987] relative max-h-[90vh] overflow-y-auto space-y-4">
+      <div className="card-pergaminho w-full max-w-md md:max-w-lg p-5 border-2 border-[#E9C987] relative max-h-[90vh] overflow-y-auto space-y-4">
         {/* Botão Fechar */}
         <button
           onClick={onClose}

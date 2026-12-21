@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
+import { checkoutReference, newCheckoutNonce, rateLimited } from './_restore-lib.js';
 
 const ALLOWED_ORIGINS = [
   'https://kamaclub-casalzaum.vercel.app',
@@ -23,16 +24,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido. Utilize POST.' });
   }
 
+  if (rateLimited(req, 'create-pix')) {
+    return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' });
+  }
+
   const accessToken = process.env.MP_ACCESS_TOKEN;
   if (!accessToken) {
-    return res.status(500).json({
-      error: 'Checkout Pix em ativação (MP_ACCESS_TOKEN pendente na Vercel).'
-    });
+    return res.status(500).json({ error: 'Checkout Pix indisponível agora. Tente novamente em instantes.' });
   }
 
   const { payer_email } = req.body || {};
   const safeEmail =
-    typeof payer_email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer_email.trim())
+    typeof payer_email === 'string' && payer_email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer_email.trim())
       ? payer_email.trim()
       : `vip.${Date.now()}@kamaclub.com.br`;
 
@@ -45,12 +48,13 @@ export default async function handler(req, res) {
     const payment = new Payment(client);
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
+    const checkoutNonce = newCheckoutNonce();
     const response = await payment.create({
       body: {
         transaction_amount: 29.9,
         description: 'Clube do Casalzão VIP — Acesso Vitalício',
         payment_method_id: 'pix',
-        external_reference: `kamaclub-vip-${Date.now()}`,
+        external_reference: checkoutReference(checkoutNonce),
         date_of_expiration: expiresAt,
         payer: {
           email: safeEmail,
@@ -77,7 +81,8 @@ export default async function handler(req, res) {
       qr_code: txData.qr_code,
       qr_code_base64: txData.qr_code_base64 || null,
       ticket_url: txData.ticket_url || null,
-      expires_at: expiresAt
+      expires_at: expiresAt,
+      checkout_nonce: checkoutNonce
     });
   } catch (error) {
     console.error('Erro ao gerar Pix Mercado Pago:', error);

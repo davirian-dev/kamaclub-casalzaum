@@ -22,6 +22,13 @@ html, body {
     font-size: 16px !important;
   }
 }
+/* Tablet (iPad/Android) passa de 640px e o Safari tambem da zoom em
+   campo <16px: vale pra qualquer tela de toque, nao so celular. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+}
 
 * {
   -webkit-tap-highlight-color: transparent;

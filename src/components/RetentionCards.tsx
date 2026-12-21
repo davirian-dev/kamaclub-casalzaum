@@ -109,10 +109,6 @@ interface ReminderCardProps {
   enabled: boolean;
   time: string;
   notifPermission: NotificationPermission | 'unsupported';
-  /** Servidor de push ligado de verdade (GET /api/push/config). */
-  pushConfigured?: boolean;
-  /** iPhone fora da tela inicial não tem push: mostrar o caminho. */
-  pushNeedsInstall?: boolean;
   onToggle: (next: boolean) => void;
   onTimeChange: (time: string) => void;
   onRequestNotification: () => void;
@@ -123,8 +119,6 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
   enabled,
   time,
   notifPermission,
-  pushConfigured = false,
-  pushNeedsInstall = false,
   onToggle,
   onTimeChange,
   onRequestNotification,
@@ -156,10 +150,8 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
     </div>
 
     <p className="text-[12px] text-[#6D3542] font-serif leading-relaxed">
-      Um empurrãozinho discreto pra carta do dia não passar batida. Sem conta:
-      {pushConfigured
-        ? ' se você permitir a notificação, guardamos só um endereço anônimo do navegador, o horário e o fuso — nada sobre vocês ou o jogo.'
-        : ' a preferência fica só neste celular.'}
+      Um empurrãozinho discreto pra carta do dia não passar batida. Sem conta,
+      sem servidor: a preferência fica só neste celular.
     </p>
 
     {enabled && (
@@ -174,43 +166,33 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
             className="min-h-[44px] px-3 rounded-xl bg-[#FBF4E4] border border-[#E9C987] text-[#38101C] font-bold"
           />
         </label>
-        {pushConfigured ? (
-          <p className="text-[11px] text-[#6D3542]/90 font-serif leading-relaxed">
-            Com a notificação permitida, avisamos neste aparelho no horário
-            escolhido, <strong>mesmo com o app fechado</strong> — texto
-            discreto (“Nosso momento ♥”), sem nada explícito. Pra parar,
-            desligue aqui: apaga a inscrição no servidor.
-          </p>
-        ) : pushNeedsInstall ? (
-          <p className="text-[11px] text-[#6D3542]/90 font-serif leading-relaxed">
-            No iPhone, notificação só funciona com o app na tela inicial:
-            toque em Compartilhar → Adicionar à Tela de Início e abra pelo
-            ícone. Sem isso, vale o lembrete ao abrir + calendário abaixo.
-          </p>
-        ) : (
-          <p className="text-[11px] text-[#6D3542]/90 font-serif leading-relaxed">
-            Sendo honesto: o lembrete do app aparece <strong>ao abrir o app</strong>{' '}
-            depois desse horário, se a carta estiver pendente — não é push com o
-            app fechado. Pra ser avisado com o app fechado, adicione no
-            calendário do celular (o aviso vem do próprio aparelho).
-          </p>
-        )}
+        <p className="text-[11px] text-[#6D3542]/90 font-serif leading-relaxed">
+          Sendo honesto: o lembrete do app aparece <strong>ao abrir o app</strong>{' '}
+          depois desse horário, se a carta estiver pendente — não é push com o
+          app fechado. Pra ser avisado com o app fechado, adicione no
+          calendário do celular (o aviso vem do próprio aparelho).
+        </p>
         {notifPermission === 'default' && (
           <button
             type="button"
             onClick={onRequestNotification}
             className="w-full min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition"
           >
-            {pushConfigured
-              ? 'Permitir notificação neste aparelho'
-              : 'Permitir notificação ao abrir o app'}
+            Permitir notificação ao abrir o app
           </button>
         )}
         {notifPermission === 'granted' && (
           <p className="text-[11px] text-[#6D3542] font-serif">
-            {pushConfigured
-              ? 'Notificação permitida: o lembrete chega no horário escolhido, mesmo com o app fechado.'
-              : 'Notificação permitida: ao abrir o app depois do horário, avisamos também pela notificação do aparelho.'}
+            Notificação permitida: ao abrir o app depois do horário, avisamos
+            também pela notificação do aparelho.
+          </p>
+        )}
+        {notifPermission === 'unsupported' && (
+          <p className="text-[11px] text-[#6D3542] font-serif">
+            Neste navegador não há notificação do app (no iPhone/iPad ela só
+            existe com o app adicionado à Tela de Início pelo Safari, iOS
+            16.4+). O lembrete interno ao abrir o app e o do calendário
+            funcionam do mesmo jeito.
           </p>
         )}
         {notifPermission === 'denied' && (
@@ -233,6 +215,7 @@ export const ReminderCard: React.FC<ReminderCardProps> = ({
     <p className="text-[11px] text-[#6D3542]/80 font-serif">
       Baixa um arquivo .ics diário e discreto (“Nosso momento ♥”) pra importar
       no calendário — funciona no Android e no iPhone, mesmo com o app fechado.
+      No iPhone, abra o arquivo baixado e toque em “Adicionar” no Calendário.
       Pra parar, apague o evento no calendário.
     </p>
   </section>

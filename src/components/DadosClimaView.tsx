@@ -5,6 +5,7 @@ import { audioPlayer } from '../utils/audio';
 import { ComoJogarBox } from './ComoJogarBox';
 import { drawFromBag } from '../utils/deck';
 import { DADOS_FACES_EXTRA } from '../data/extraContent6';
+import { DADOS_FACES_EXTRA8 } from '../data/extraContent8';
 import { Dices, CheckCircle } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
@@ -74,7 +75,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Durante 1 minuto ininterrupto',
     'Parando a 1 cm antes de encostar',
     'Com um elogio entre cada toque',
-    'Sem usar as mãos',
+    'Com as mãos apoiadas nas costas de quem recebe',
     'Trocando de papel no meio' ];
 
   const LOCAIS_AMIGOS = [
@@ -101,13 +102,21 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
     'Perto da janela à meia-luz' ];
 
   type RollMode = 'clima' | 'ousado' | 'grupo';
-  const [rollMode, setRollMode] = useState<RollMode>(gameMode === 'amigos' ? 'grupo' : 'clima');
+  // Cada modo de jogo tem seu pool: amigos=grupo, esquenta=clima, kama=ousado.
+  // (Antes rollMode nascia do modo inicial e nunca sincronizava: trocar de
+  // modo mantinha o mesmo pool/bag, e o pool ousado era inalcançável.)
+  // Bag, histórico de combinações e contador já são chaveados por rollMode,
+  // então diferenciar não quebra progresso salvo.
+  const rollModeFor = (m: GameMode): RollMode => (m === 'amigos' ? 'grupo' : m === 'kama' ? 'ousado' : 'clima');
+  const [rollMode, setRollMode] = useState<RollMode>(() => rollModeFor(gameMode));
+  useEffect(() => { setRollMode(rollModeFor(gameMode)); }, [gameMode]);
   const [timerLeft, setTimerLeft] = useState<number | null>(null);
   const [comboCount, setComboCount] = useState(0);
   const extra = DADOS_FACES_EXTRA[rollMode];
-  const acoes = [...(rollMode === 'grupo' ? ACOES_AMIGOS : ACOES_INTIMAS), ...extra.acoes];
-  const ritmos = [...(rollMode === 'grupo' ? RITMOS_AMIGOS : RITMOS_INTIMOS), ...extra.ritmos];
-  const locais = [...(rollMode === 'grupo' ? LOCAIS_AMIGOS : LOCAIS_INTIMOS), ...extra.locais];
+  const extra8 = DADOS_FACES_EXTRA8[rollMode];
+  const acoes = [...(rollMode === 'grupo' ? ACOES_AMIGOS : ACOES_INTIMAS), ...extra.acoes, ...extra8.acoes];
+  const ritmos = [...(rollMode === 'grupo' ? RITMOS_AMIGOS : RITMOS_INTIMOS), ...extra.ritmos, ...extra8.ritmos];
+  const locais = [...(rollMode === 'grupo' ? LOCAIS_AMIGOS : LOCAIS_INTIMOS), ...extra.locais, ...extra8.locais];
 
   const [dadoAcao, setDadoAcao] = useState(acoes[0]);
   const [dadoRitmo, setDadoRitmo] = useState(ritmos[0]);

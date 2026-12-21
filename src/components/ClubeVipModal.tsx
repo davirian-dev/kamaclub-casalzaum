@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Crown, Check, ShieldAlert, Sparkles, CreditCard, Copy, KeyRound, Smartphone, X } from 'lucide-react';
 import { track } from '../utils/analytics';
 import { ShareButtons } from './ShareButtons';
+import { copyTextToClipboard } from '../utils/share';
 
 interface ClubeVipModalProps {
   isOpen: boolean;
@@ -34,6 +35,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [restoreMsg, setRestoreMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [paymentIdInput, setPaymentIdInput] = useState('');
+  const [payerEmailInput, setPayerEmailInput] = useState('');
   const [issueBusy, setIssueBusy] = useState(false);
   const [issueMsg, setIssueMsg] = useState<string | null>(null);
   const wasOpenRef = useRef(false);
@@ -60,6 +62,11 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
       if (!res.ok || !data?.init_point) {
         throw new Error(data?.error || 'Não foi possível iniciar o checkout do Mercado Pago.');
       }
+      // Nonce prova no retorno que este aparelho iniciou a compra;
+      // é o que autoriza emitir o código de restauração.
+      if (data?.checkout_nonce) {
+        try { localStorage.setItem('kama_checkout_nonce', data.checkout_nonce); } catch { /* segue */ }
+      }
       window.location.href = data.init_point;
     } catch (err: any) {
       setCheckoutError(err?.message || 'Erro ao conectar com o Mercado Pago.');
@@ -69,13 +76,12 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   };
 
   const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(vipCode);
+    // Fallback sem Clipboard API (WebView/Firefox antigo): textarea+copy.
+    if (await copyTextToClipboard(vipCode)) {
       setCopiedCode(true);
       window.setTimeout(() => setCopiedCode(false), 2500);
-    } catch {
-      /* clipboard indisponível: o código está visível para copiar na mão */
     }
+    /* se nem o fallback copiar, o código segue visível pra copiar na mão */
   };
 
   const handleRestore = async () => {
@@ -126,12 +132,13 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
       const res = await fetch('/api/mercadopago/restore-code', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'issue', payment_id: paymentId })
+        body: JSON.stringify({ action: 'issue', payment_id: paymentId, payer_email: payerEmailInput.trim() })
       });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.ok && data?.restore_code) {
         onRestoreCodeSaved(data.restore_code);
         setPaymentIdInput('');
+        setPayerEmailInput('');
       } else {
         setIssueMsg(data?.error || 'Não foi possível confirmar esse pagamento.');
       }
@@ -143,7 +150,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm md:max-w-md w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
         <button type="button" onClick={onClose} aria-label="Fechar"
           className="sticky top-0 float-right -mr-2 -mt-2 z-10 w-10 h-10 rounded-full bg-[#38101C] text-[#F3D9A0] grid place-items-center shadow-lg border border-[#E9C987]/50">
           <X className="w-5 h-5" />
@@ -217,12 +224,22 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
             <p className="text-[11px] text-[#6D3542] font-serif leading-snug">
               O código nasce na compra. Como o seu VIP foi ativado antes dele existir (ou o
               código não ficou guardado aqui), gere o seu agora com o ID do pagamento que
-              está no comprovante do Mercado Pago. Sem o ID, fale com o suporte do Club
-              Casalzaum com o comprovante.
+              está no comprovante do Mercado Pago e o e-mail usado na compra. Sem o ID,
+              fale com o suporte do Club Casalzaum com o comprovante.
             </p>
             <label className="block text-[11px] font-bold text-[#6D3542]" htmlFor="kama-payment-id">
               Tenho o ID do pagamento
             </label>
+            <input
+              id="kama-payer-email"
+              type="email"
+              autoComplete="email"
+              value={payerEmailInput}
+              onChange={(e) => setPayerEmailInput(e.target.value)}
+              placeholder="E-mail usado na compra"
+              aria-label="E-mail usado na compra"
+              className="w-full min-h-[48px] bg-white/80 border border-[#E9C987] rounded-xl px-3 text-sm text-[#38101C] placeholder:text-[#7A3B47]/60"
+            />
             <div className="flex gap-2">
               <input
                 id="kama-payment-id"
@@ -236,7 +253,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
               <button
                 type="button"
                 onClick={() => void handleIssueFromPaymentId()}
-                disabled={issueBusy || !paymentIdInput.trim()}
+                disabled={issueBusy || !paymentIdInput.trim() || !payerEmailInput.trim()}
                 className="min-h-[48px] px-3.5 bg-[#6D1629] hover:bg-[#9C2740] disabled:opacity-50 text-[#F3D9A0] rounded-xl text-xs font-cinzel font-bold transition shadow"
               >
                 {issueBusy ? 'Gerando…' : 'Gerar código'}

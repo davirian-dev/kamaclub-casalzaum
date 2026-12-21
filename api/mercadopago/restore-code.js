@@ -16,6 +16,7 @@ import {
   isCourtesyCode,
   issueRestoreCode,
   parseRestoreCode,
+  payerEmailMatches,
   rateLimited,
   registerRestoreFailure,
   registerRestoreSuccess,
@@ -66,8 +67,11 @@ export default async function handler(req, res) {
         registerRestoreFailure(req);
         return res.status(400).json({ ok: false, error: GENERIC_ERROR });
       }
-      const { approved } = await fetchApprovedVipPayment(paymentId, accessToken);
-      if (!approved) {
+      const { approved, payer_email } = await fetchApprovedVipPayment(paymentId, accessToken);
+      // payment_id sozinho não emite código (ID sequencial sondável):
+      // exige o e-mail do pagador quando o MP o devolve utilizável.
+      const emailProof = payerEmailMatches(payer_email, body?.payer_email);
+      if (!approved || emailProof === false) {
         registerRestoreFailure(req);
         return res.status(400).json({ ok: false, error: GENERIC_ERROR });
       }

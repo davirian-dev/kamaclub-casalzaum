@@ -1,5 +1,6 @@
 import {
   applyCors,
+  checkoutNonceMatches,
   fetchApprovedVipPayment,
   issueRestoreCode,
   rateLimited
@@ -32,23 +33,26 @@ export default async function handler(req, res) {
   if (!accessToken) {
     return res.status(500).json({
       approved: false,
-      error: 'MP_ACCESS_TOKEN não configurado nas variáveis de ambiente da Vercel.'
+      error: 'Não foi possível confirmar o pagamento agora.'
     });
   }
 
   try {
-    const { approved, status, payment_id } = await fetchApprovedVipPayment(
-      rawPaymentId,
-      accessToken
-    );
+    const { approved, status, payment_id, external_reference } =
+      await fetchApprovedVipPayment(rawPaymentId, accessToken);
+
+    // O código de restauração é uma chave ao portador: só sai pra quem
+    // prova que iniciou este checkout (nonce guardado no aparelho).
+    // Sem nonce, o retorno ainda libera o VIP local e o código pode ser
+    // emitido depois com payment_id + e-mail do pagador (modal VIP).
+    const nonce = req.headers['x-kama-checkout-nonce'];
+    const ownsCheckout = approved && checkoutNonceMatches(external_reference, nonce);
 
     return res.status(200).json({
       approved,
       status,
       payment_id,
-      // Código de restauração nasce junto com a ativação: trocar de
-      // aparelho depois não perde o VIP (guardar em segredo, é uma chave).
-      ...(approved
+      ...(ownsCheckout
         ? { restore_code: issueRestoreCode(rawPaymentId, accessToken) }
         : {})
     });

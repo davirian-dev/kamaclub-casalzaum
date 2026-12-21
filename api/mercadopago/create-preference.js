@@ -1,4 +1,5 @@
 import { MercadoPagoConfig, Preference } from 'mercadopago';
+import { checkoutReference, newCheckoutNonce, rateLimited } from './_restore-lib.js';
 
 const ALLOWED_ORIGINS = [
   'https://kamaclub-casalzaum.vercel.app',
@@ -22,11 +23,15 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método não permitido. Utilize POST.' });
   }
 
+  // Sem rate-limit, qualquer um criava preferências em massa na conta
+  // do Mercado Pago (ruído/quota) e com e-mail de terceiro.
+  if (rateLimited(req, 'create-preference')) {
+    return res.status(429).json({ error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' });
+  }
+
   const accessToken = process.env.MP_ACCESS_TOKEN;
   if (!accessToken) {
-    return res.status(500).json({
-      error: 'MP_ACCESS_TOKEN não configurado nas variáveis de ambiente da Vercel.'
-    });
+    return res.status(500).json({ error: 'Checkout indisponível agora. Tente novamente em instantes.' });
   }
 
   const { payer_email } = req.body || {};
@@ -43,10 +48,11 @@ export default async function handler(req, res) {
         ? origin
         : 'https://kamaclub-casalzaum.vercel.app';
     const safeEmail =
-      typeof payer_email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer_email.trim())
+      typeof payer_email === 'string' && payer_email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payer_email.trim())
         ? payer_email.trim()
         : 'membro@kamaclub.com.br';
 
+    const checkoutNonce = newCheckoutNonce();
     const preferenceData = {
       items: [
         {
@@ -62,7 +68,7 @@ export default async function handler(req, res) {
       payer: {
         email: safeEmail
       },
-      external_reference: `kamaclub-vip-${Date.now()}`,
+      external_reference: checkoutReference(checkoutNonce),
       back_urls: {
         success: `${baseUrl}/app?vip_status=success`,
         failure: `${baseUrl}/app?vip_status=failure`,
@@ -78,7 +84,10 @@ export default async function handler(req, res) {
       success: true,
       preference_id: response.id,
       init_point: response.init_point,
-      sandbox_init_point: response.sandbox_init_point
+      sandbox_init_point: response.sandbox_init_point,
+      // Guardado no aparelho que iniciou a compra; prova no retorno
+      // pra emissão do código de restauração (ver _restore-lib.js).
+      checkout_nonce: checkoutNonce
     });
   } catch (error) {
     console.error('Erro ao gerar preferência Mercado Pago:', error);

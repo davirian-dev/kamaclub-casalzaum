@@ -67,9 +67,30 @@ export function buildReminderIcs(time: string, now = new Date()): string {
 }
 
 export function downloadReminderIcs(time: string): void {
-  const blob = new Blob([buildReminderIcs(time)], {
-    type: 'text/calendar;charset=utf-8',
-  });
+  const ics = buildReminderIcs(time);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const ua = navigator.userAgent || '';
+  const isIosLike = /iPhone|iPad|iPod/.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)').matches === true
+    || (navigator as { standalone?: boolean }).standalone === true;
+  // iPhone com app instalado: download de blob costuma nao sair do app.
+  // Compartilhar o arquivo abre a folha do iOS (Calendario/Arquivos).
+  if (isIosLike && isStandalone && typeof File !== 'undefined') {
+    const file = new File([ics], 'nosso-momento.ics', { type: 'text/calendar' });
+    const nav = navigator as Navigator & {
+      canShare?: (data: { files: File[] }) => boolean;
+      share?: (data: { files: File[] }) => Promise<void>;
+    };
+    if (nav.canShare?.({ files: [file] }) && nav.share) {
+      nav.share({ files: [file] }).catch(() => downloadBlob(blob));
+      return;
+    }
+  }
+  downloadBlob(blob);
+}
+
+function downloadBlob(blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -77,5 +98,6 @@ export function downloadReminderIcs(time: string): void {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  // Safari precisa do URL vivo ate terminar de baixar/abrir o arquivo.
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }

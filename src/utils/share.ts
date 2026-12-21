@@ -12,8 +12,42 @@ export function whatsappShareUrl(): string {
 }
 
 /**
+ * Copia texto com fallback: Clipboard API (exige contexto seguro e nem
+ * todo navegador tem — Firefox antigo, WebView, Samsung Internet velho)
+ * e, se ela faltar/falhar, textarea temporário + execCommand('copy'),
+ * que ainda funciona nesses navegadores a partir do toque do usuário.
+ */
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* cai pro fallback abaixo */
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Web Share API quando existe; senão abre o WhatsApp com o texto pronto.
- * Retorna false se a pessoa cancelou o compartilhamento nativo.
+ * Retorna false só se a pessoa cancelou o compartilhamento nativo
+ * (AbortError) — erro de verdade (navegador sem suporte completo,
+ * permissão) cai pro WhatsApp em vez de não fazer nada.
  */
 export async function shareWithPartner(): Promise<boolean> {
   track('share_click');
@@ -24,8 +58,9 @@ export async function shareWithPartner(): Promise<boolean> {
     try {
       await nav.share({ title: 'KamaClub', text: SHARE_TEXT, url: SHARE_URL });
       return true;
-    } catch {
-      return false; // cancelou — não força o WhatsApp
+    } catch (err) {
+      if ((err as { name?: string })?.name === 'AbortError') return false;
+      /* segue pro fallback */
     }
   }
   window.open(whatsappShareUrl(), '_blank', 'noopener,noreferrer');
@@ -34,10 +69,5 @@ export async function shareWithPartner(): Promise<boolean> {
 
 export async function copyShareLink(): Promise<boolean> {
   track('share_click');
-  try {
-    await navigator.clipboard.writeText(SHARE_URL);
-    return true;
-  } catch {
-    return false;
-  }
+  return copyTextToClipboard(SHARE_URL);
 }

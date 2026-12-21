@@ -21,7 +21,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onChangeTab })
   return (
     <nav
       aria-label="Navegação principal"
-      className="kama-glass fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md z-40 rounded-[28px] bg-[#2C0812]/95 px-1.5 py-1.5 flex justify-around items-stretch"
+      className="kama-glass fixed bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-md md:max-w-xl z-40 rounded-[28px] bg-[#2C0812]/95 px-1.5 py-1.5 flex justify-around items-stretch"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;

@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { INITIAL_POSITIONS, INITIAL_CHALLENGES, INITIAL_IDEAS } from '../src/data/mockData';
 import { drawFromBag, pickDailyId, nextDailySeen } from '../src/utils/deck';
 import { injectNames } from '../src/utils/pronouns';
+import { DADOS_FACES_EXTRA } from '../src/data/extraContent6';
+import { DADOS_FACES_EXTRA8 } from '../src/data/extraContent8';
 
 // shim localStorage
 const store = new Map<string, string>();
@@ -23,7 +25,7 @@ const ok = (cond: boolean, label: string, extra = '') => {
 ok(INITIAL_POSITIONS.length === 251, '251 posições', String(INITIAL_POSITIONS.length));
 ok(INITIAL_POSITIONS.filter((p) => !p.isVip).length === 62, '62 grátis');
 ok(INITIAL_POSITIONS.filter((p) => p.isVip).length === 189, '189 VIP');
-ok(INITIAL_CHALLENGES.length === 381, '381 desafios (357+24 amigos)', String(INITIAL_CHALLENGES.length));
+ok(INITIAL_CHALLENGES.length === 412, '412 desafios (381+31 esquenta)', String(INITIAL_CHALLENGES.length));
 ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'solo').length === 42, 'solo 42');
 ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'distancia').length === 42, 'distância 42');
 
@@ -31,6 +33,42 @@ ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'distancia').length === 4
 for (const type of ['verdade', 'desafio'] as const) {
   const n = INITIAL_CHALLENGES.filter((c) => c.mode === 'amigos' && c.type === type && !c.formationTag && c.level <= 2).length;
   ok(n === 23, `amigos ${type} até N2 = 23`, String(n));
+}
+
+// Pools finos engordados (tarefa B 21/12): esquenta VouD 35/35, teto grátis N2 26/26
+for (const type of ['verdade', 'desafio'] as const) {
+  const all = INITIAL_CHALLENGES.filter((c) => c.mode === 'esquenta' && c.type === type && !c.formationTag);
+  ok(all.length >= 35, `esquenta ${type} >= 35 (${all.length})`);
+  const free = all.filter((c) => c.level <= 2).length;
+  ok(free >= 26, `esquenta ${type} até N2 >= 26 (${free})`);
+  const ids = all.map((c) => c.id);
+  ok(new Set(ids).size === ids.length, `esquenta ${type} sem id duplicado`);
+}
+
+// Dados: 40 faces por tipo em cada modo (base do componente + extra6 + extra8),
+// sem duplicidade exata dentro de cada pool; modo de jogo mapeia pro pool certo.
+{
+  const comp = readFileSync('src/components/DadosClimaView.tsx', 'utf8');
+  const baseCount = (name: string) => {
+    const m = comp.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`));
+    return m ? (m[1].match(/'/g) || []).length / 2 : -1;
+  };
+  const bases: Record<string, Record<string, number>> = {
+    clima: { acoes: baseCount('ACOES_INTIMAS'), ritmos: baseCount('RITMOS_INTIMOS'), locais: baseCount('LOCAIS_INTIMOS') },
+    ousado: { acoes: baseCount('ACOES_INTIMAS'), ritmos: baseCount('RITMOS_INTIMOS'), locais: baseCount('LOCAIS_INTIMOS') },
+    grupo: { acoes: baseCount('ACOES_AMIGOS'), ritmos: baseCount('RITMOS_AMIGOS'), locais: baseCount('LOCAIS_AMIGOS') },
+  };
+  for (const mode of ['clima', 'ousado', 'grupo'] as const) {
+    for (const face of ['acoes', 'ritmos', 'locais'] as const) {
+      const extra = [...DADOS_FACES_EXTRA[mode][face], ...DADOS_FACES_EXTRA8[mode][face]];
+      const total = bases[mode][face] + extra.length;
+      ok(total >= 40, `dados ${mode} ${face} >= 40 (${total})`);
+      const norm = extra.map((t) => t.trim().toLowerCase());
+      ok(new Set(norm).size === norm.length, `dados ${mode} ${face} sem duplicidade nos extras`);
+    }
+  }
+  ok(comp.includes("m === 'amigos' ? 'grupo' : m === 'kama' ? 'ousado' : 'clima'"), 'dados: modo de jogo sincroniza pool (amigos/esquenta/kama)');
+  ok(comp.includes('setRollMode(rollModeFor(gameMode))'), 'dados: troca de modo troca o pool');
 }
 
 // N1: toda categoria com amostra grátis
@@ -121,9 +159,9 @@ ok(sw.includes('precacheShellAndAssets') && sw.includes('Promise.allSettled'), '
 ok(sw.includes("startsWith('/media/')") && sw.includes("startsWith('/audio/')"), 'SW /media e /audio cacheiam');
 ok(sw.includes('shellKey') && !sw.includes("cache.put('/app', copy)"), 'SW navegação não sobrescreve shell');
 const landing = readFileSync('index.html', 'utf8');
-ok(landing.includes('381 desafios'), 'landing 381 desafios');
+ok(landing.includes('412 desafios'), 'landing 412 desafios');
 ok(landing.includes('abre sem internet') && !landing.includes('não prometemos uso totalmente offline'), 'FAQ offline atualizado');
-ok(!landing.includes('357 desafios'), 'landing sem contagem velha 357');
+ok(!landing.includes('357 desafios') && !landing.includes('381 desafios'), 'landing sem contagem velha 357/381');
 
 console.log(`\nRESUMO regressão: pass=${pass} fail=${fail}`);
 if (fail > 0) process.exitCode = 1;
