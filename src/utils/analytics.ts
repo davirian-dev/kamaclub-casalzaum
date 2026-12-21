@@ -10,6 +10,8 @@ export type FunnelEvent =
   | 'vip_restore_success'
   | 'vip_restore_fail'
   | 'vip_activated'
+  // Cortesia do dono: evento próprio, fora de vip_activated/venda.
+  | 'vip_courtesy_activated'
   | 'continue_click'
   | 'reminder_optin'
   | 'reminder_shown'

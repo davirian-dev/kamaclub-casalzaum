@@ -125,6 +125,8 @@ export const App: React.FC = () => {
   const [isPinLocked, setIsPinLocked] = useState(() => Boolean(localStorage.getItem('kama_pin')));
   const [isVip, setIsVip] = useState(() => localStorage.getItem('kama_vip') === 'true');
   const [vipCode, setVipCode] = useState(() => localStorage.getItem('kama_vip_code') || '');
+  // Origem do VIP neste aparelho: 'pago' | 'cortesia' | '' (legado/sem marca).
+  const [vipSource, setVipSource] = useState(() => localStorage.getItem('kama_vip_source') || '');
   const [score, setScore] = useState(() => safeParseNumber('kama_score', 120));
   const [coringas, setCoringas] = useState(() => safeParseNumber('kama_coringas', 3));
   const [roundNumber, setRoundNumber] = useState(() => safeParseNumber('kama_round_number', 1));
@@ -918,11 +920,15 @@ export const App: React.FC = () => {
     try { localStorage.setItem('kama_vip_code', code); } catch { /* vale nesta visita */ }
   };
 
-  // Restauração confirmada pelo servidor (assinatura + pagamento aprovado).
-  const handleVipRestored = (code: string) => {
+  // Restauração confirmada pelo servidor (assinatura + pagamento aprovado,
+  // ou código de cortesia do dono — nesse caso nenhum código fica guardado
+  // no aparelho, só a marca de origem).
+  const handleVipRestored = (code: string, source: 'pago' | 'cortesia' = 'pago') => {
     setIsVip(true);
     localStorage.setItem('kama_vip', 'true');
-    handleRestoreCodeSaved(code);
+    setVipSource(source);
+    try { localStorage.setItem('kama_vip_source', source); } catch { /* segue */ }
+    if (code) handleRestoreCodeSaved(code);
     showToast('VIP restaurado neste aparelho. Bem-vindos de volta!');
   };
 
@@ -940,6 +946,8 @@ export const App: React.FC = () => {
             localStorage.removeItem('kama_pending_pix');
             setIsVip(true);
             localStorage.setItem('kama_vip', 'true');
+            setVipSource('pago');
+            try { localStorage.setItem('kama_vip_source', 'pago'); } catch { /* segue */ }
             if (data?.restore_code) {
               setVipCode(data.restore_code);
               try { localStorage.setItem('kama_vip_code', data.restore_code); } catch { /* segue */ }
@@ -1196,6 +1204,7 @@ export const App: React.FC = () => {
           onClose={() => setIsVipModalOpen(false)}
           isVip={isVip}
           vipCode={vipCode}
+          vipSource={vipSource}
           onVipRestored={handleVipRestored}
           onRestoreCodeSaved={handleRestoreCodeSaved}
         /> <PinModal

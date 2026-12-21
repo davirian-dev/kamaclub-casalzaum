@@ -17,7 +17,7 @@
 //   reconfirmação do pagamento aprovado no Mercado Pago na hora.
 // - O código é uma chave ao portador: quem tiver o código restaura o VIP.
 //   Por isso a interface manda guardar em segredo, como uma senha.
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'; // Crockford, sem I L O U
@@ -125,11 +125,7 @@ export function issueRestoreCode(paymentId, accessToken) {
 // Não confirma pagamento: quem chama reconfirma no Mercado Pago.
 export function parseRestoreCode(rawCode, accessToken) {
   if (typeof rawCode !== 'string') return null;
-  const normalized = rawCode
-    .toUpperCase()
-    .replace(/[\s-]/g, '')
-    .replace(/O/g, '0')
-    .replace(/[IL]/g, '1');
+  const normalized = normalizeCode(rawCode);
   if (!normalized.startsWith('KAMA')) return null;
   const body = normalized.slice(4);
   const sigChars = Math.ceil((SIG_BYTES * 8) / 5); // 20
@@ -160,6 +156,96 @@ export async function fetchApprovedVipPayment(paymentId, accessToken) {
     data.currency_id === 'BRL' && Number(data.transaction_amount) >= 29.9;
   const approved = data.status === 'approved' && isValidReference && isValidAmount;
   return { approved, status: data.status, payment_id: data.id };
+}
+
+// ---------------------------------------------------------------------------
+// Código de cortesia do dono (VIP sem pagamento, ex.: aparelho do Davi).
+//
+// - Formato: KAMA-DONO-<128 bits aleatórios em base32 Crockford, 26 chars>.
+// - O servidor guarda SÓ o SHA-256 (hex) da forma normalizada, na variável
+//   sensível OWNER_COURTESY_CODE_HASH da Vercel. O código em claro nunca
+//   entra em repo, log ou resposta — quem tem o código é o dono, fora daqui.
+// - Validação: normaliza igual ao código pago (maiúsculas, sem hífen/espaço,
+//   O->0, I/L->1), hasheia e compara em tempo constante. O hash é calculado
+//   para QUALQUER código tentado, então o tempo de resposta não revela se
+//   existe código de cortesia configurado; erro é sempre o genérico.
+// - Sem a env configurada, cortesia simplesmente não existe (sempre falso).
+// - Rotação: gerar código novo, trocar o hash na Vercel e redeployar; o
+//   código antigo morre na hora (aparelhos já liberados seguem VIP local).
+// ---------------------------------------------------------------------------
+
+export function normalizeCode(rawCode) {
+  if (typeof rawCode !== 'string') return '';
+  return rawCode
+    .toUpperCase()
+    .replace(/[\s-]/g, '')
+    .replace(/O/g, '0')
+    .replace(/[IL]/g, '1');
+}
+
+export function isCourtesyCode(rawCode, hashHex = process.env.OWNER_COURTESY_CODE_HASH) {
+  const stripped =
+    typeof rawCode === 'string' ? rawCode.toUpperCase().replace(/[\s-]/g, '') : '';
+  const normalized = normalizeCode(rawCode);
+  // Hash sempre calculado (mesmo sem env / formato estranho): sem oráculo
+  // de tempo sobre existência ou formato do código de cortesia. O hash é
+  // da forma normalizada (O->0 etc., inclusive no prefixo DONO).
+  const given = createHash('sha256').update(normalized).digest();
+  if (!hashHex || !/^[0-9a-fA-F]{64}$/.test(String(hashHex).trim())) return false;
+  if (!stripped.startsWith('KAMADONO') || stripped.length !== 8 + 26) return false;
+  const expected = Buffer.from(String(hashHex).trim(), 'hex');
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+// Lockout progressivo por IP nas FALHAS de restauração (protege cortesia e
+// código pago igual, sem distinguir os dois na resposta).
+// Limite honesto: estado em memória da instância serverless (best-effort,
+// como o rateLimited abaixo) — instâncias paralelas têm contadores próprios
+// e um restart zera. O push-store da VPS é só de inscrições de push (API
+// /subs), não um KV genérico, então não serve de store aqui sem mudar o
+// serviço. A barreira real é a entropia: 128 bits não se força nem sem
+// lockout; o lockout só corta abuso/ruído e protege o endpoint do MP.
+const LOCKOUT_THRESHOLD = 5; // falhas seguidas até travar
+const LOCKOUT_DURATIONS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000];
+const restoreFailures = new Map();
+
+function clientIp(req) {
+  return (
+    String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  );
+}
+
+/** true se o IP está em lockout agora (responder 429 genérico). */
+export function restoreLocked(req, now = Date.now()) {
+  const entry = restoreFailures.get(clientIp(req));
+  return Boolean(entry && entry.lockUntil > now);
+}
+
+/** Registra uma falha; ao atingir o limite, trava com duração crescente. */
+export function registerRestoreFailure(req, now = Date.now()) {
+  const ip = clientIp(req);
+  let entry = restoreFailures.get(ip);
+  if (!entry) {
+    entry = { failures: 0, level: 0, lockUntil: 0, lastAt: now };
+    restoreFailures.set(ip, entry);
+    if (restoreFailures.size > 5000) restoreFailures.clear();
+  }
+  entry.lastAt = now;
+  entry.failures += 1;
+  if (entry.failures >= LOCKOUT_THRESHOLD) {
+    const idx = Math.min(entry.level, LOCKOUT_DURATIONS_MS.length - 1);
+    entry.lockUntil = now + LOCKOUT_DURATIONS_MS[idx];
+    entry.level += 1;
+    entry.failures = 0;
+  }
+  return entry.lockUntil > now;
+}
+
+/** Sucesso limpa o histórico do IP (dono não fica punido por erro de digitação). */
+export function registerRestoreSuccess(req) {
+  restoreFailures.delete(clientIp(req));
 }
 
 // Rate-limit simples em memória por IP (instância serverless; best-effort,

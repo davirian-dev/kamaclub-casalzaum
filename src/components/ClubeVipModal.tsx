@@ -9,8 +9,11 @@ interface ClubeVipModalProps {
   isVip: boolean;
   /** Código de restauração guardado neste aparelho (kama_vip_code). */
   vipCode: string;
-  /** Restauração confirmada pelo servidor: ativa VIP + guarda o código. */
-  onVipRestored: (code: string) => void;
+  /** Origem do VIP neste aparelho: 'pago' | 'cortesia' | '' (legado). */
+  vipSource?: string;
+  /** Restauração confirmada pelo servidor: ativa VIP + guarda o código
+   *  (cortesia não guarda código nenhum, só a marca de origem). */
+  onVipRestored: (code: string, source?: 'pago' | 'cortesia') => void;
   /** Código emitido a partir do ID do pagamento: só guardar/mostrar. */
   onRestoreCodeSaved: (code: string) => void;
 }
@@ -20,6 +23,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   onClose,
   isVip,
   vipCode,
+  vipSource = '',
   onVipRestored,
   onRestoreCodeSaved
 }) => {
@@ -86,10 +90,16 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
         body: JSON.stringify({ action: 'restore', code })
       });
       const data = await res.json().catch(() => null);
-      if (res.ok && data?.ok && data?.restore_code) {
+      if (res.ok && data?.ok && data?.vip_source === 'cortesia') {
+        // Cortesia do dono: libera igual, mas NÃO conta como venda no funil.
+        track('vip_courtesy_activated');
+        onVipRestored('', 'cortesia');
+        setRestoreInput('');
+        setRestoreMsg({ ok: true, text: 'VIP liberado neste aparelho. Bem-vindos de volta!' });
+      } else if (res.ok && data?.ok && data?.restore_code) {
         track('vip_restore_success');
         track('vip_activated');
-        onVipRestored(data.restore_code);
+        onVipRestored(data.restore_code, 'pago');
         setRestoreInput('');
         setRestoreMsg({ ok: true, text: 'VIP restaurado neste aparelho. Bem-vindos de volta!' });
       } else {
@@ -185,8 +195,21 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
           </div>
         )}
 
+        {/* VIP de cortesia: sem código guardado no aparelho, por desenho */}
+        {isVip && !vipCode && vipSource === 'cortesia' && (
+          <div className="bg-[#FFFAF0] p-3.5 rounded-xl border border-[#E9C987]/60 text-left space-y-2">
+            <h3 className="font-cinzel text-xs font-bold text-[#38101C] flex items-center gap-1.5">
+              <KeyRound className="w-4 h-4 text-[#6D1629]" /> VIP DE CORTESIA ATIVO
+            </h3>
+            <p className="text-[11px] text-[#6D3542] font-serif leading-snug">
+              Acesso completo liberado neste aparelho. Para liberar em outro, use o
+              mesmo código de cortesia no campo abaixo — ele não fica guardado aqui.
+            </p>
+          </div>
+        )}
+
         {/* VIP antigo, sem código guardado neste aparelho */}
-        {isVip && !vipCode && (
+        {isVip && !vipCode && vipSource !== 'cortesia' && (
           <div className="bg-[#FFFAF0] p-3.5 rounded-xl border border-[#E9C987]/60 text-left space-y-2">
             <h3 className="font-cinzel text-xs font-bold text-[#38101C] flex items-center gap-1.5">
               <KeyRound className="w-4 h-4 text-[#6D1629]" /> CÓDIGO DE RESTAURAÇÃO
