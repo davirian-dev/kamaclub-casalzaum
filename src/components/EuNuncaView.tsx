@@ -248,6 +248,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
         </div>
       </div>
       <ComoJogarBox
+        id="eu-nunca"
         title="Eu Nunca — Confessa e Cumpre"
         steps={[
           'Leiam a frase em voz alta.',

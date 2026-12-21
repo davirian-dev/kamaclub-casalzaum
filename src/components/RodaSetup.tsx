@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Participant, GameMode, GenderIdentity, SexualOrientation, IntimateRole } from '../types';
 import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock, Zap, Users } from 'lucide-react';
 import { Formation, FORMATION_LABELS, FORMATION_PEOPLE } from '../utils/positionFilters';
+import { ComoJogarBox } from './ComoJogarBox';
 
 // Mapeamento de rótulos elegantes para exibição dos badges
 const GENDER_LABELS: Record<string, string> = {
@@ -154,7 +155,17 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   };
 
   return (
-    <div className="space-y-4"> {/* Bloco 1: Seleção do Clima da Roda */}
+    <div className="space-y-4">
+      <ComoJogarBox
+        id="roda"
+        title="Roda — quem joga e o clima"
+        steps={[
+          'Presets na tela Jogar começam em 1 toque. Aqui você ajusta fino: nomes, clima e formação.',
+          'Clima: Amigos é leve e esconde posições; Esquenta é a dois; Kama +18 é sem tabus (VIP).',
+          'Formação diz pra quem é a noite e filtra cartas e posições. Grupo pede combinados antes.',
+        ]}
+      />
+      {/* Bloco 1: Seleção do Clima da Roda */}
       <div className="card-pergaminho p-4 border border-[#E9C987]/50"> <div className="flex items-center gap-2 mb-2"> <Sparkles className="w-5 h-5 text-[#6D1629]" /> <h2 className="font-cinzel font-bold text-base text-[#38101C]"> CLIMA & MODO DA PARTIDA
           </h2> </div> <p className="text-xs text-[#6D3542] mb-3 font-sans"> Escolha o nível de intensidade. No modo amigos, posições íntimas são ocultadas para evitar constrangimentos.
         </p> <div className="grid grid-cols-3 gap-2"> <button

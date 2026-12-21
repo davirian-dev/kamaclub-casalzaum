@@ -156,6 +156,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
         </div>
       </div>
       <ComoJogarBox
+        id="prefere"
         title="O Que Você Prefere?"
         steps={
           aDois

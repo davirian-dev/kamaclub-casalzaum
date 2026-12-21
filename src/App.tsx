@@ -49,6 +49,7 @@ import { Formation } from './utils/positionFilters';
 import { pickDailyId, nextDailySeen } from './utils/deck';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
 import { PacksView } from './components/PacksView';
+import { ComoJogarBox } from './components/ComoJogarBox';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
 import { hasValidAgeConfirmation } from './components/AgeGate';
 import {
@@ -1243,6 +1244,18 @@ export const App: React.FC = () => {
             </Suspense> )}
 
           {currentTab === 'clube' && (
+            <>
+            <div className="mb-3.5">
+              <ComoJogarBox
+                id="carta-do-dia"
+                title="Carta do Dia"
+                steps={[
+                  'Todo dia sai uma carta nova pra vocês, sem repetir as já vistas.',
+                  'Fizeram? Toquem em Fizemos hoje: +20 pts e a sequência de dias cresce.',
+                  'Favorita guarda a carta. Amanhã tem outra — o lembrete avisa no horário escolhido.',
+                ]}
+              />
+            </div>
             <section aria-label="Carta do dia" className="card-pergaminho p-5 mb-3.5 text-left space-y-2 relative overflow-hidden"> <div className="flex items-center justify-between gap-2"> <h2 className="font-cinzel text-xs font-bold tracking-[0.22em] text-[#B98A3E]">CARTA DO DIA</h2> <span className="text-[11px] font-bold text-[#6D1629]"> {streak} {streak === 1 ? 'dia' : 'dias'} de sequência
                 </span> </div> <p className="font-serif text-xl font-semibold text-[#38101C] leading-snug">{dailyIdea.title}</p> <p className="text-[15px] text-[#6D3542] font-serif leading-relaxed">{dailyIdea.description}</p> <p className="text-[11px] text-[#6D3542]/80"> Progresso do casal: {score.toLocaleString('pt-BR')} pts · {donePositionIds.length} posições feitas · {favoritePositionIds.length + favIdeaIds.length} favoritos · Rodada #{roundNumber}
               </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
@@ -1253,7 +1266,7 @@ export const App: React.FC = () => {
                   type="button" onClick={() => handleToggleFavIdea(dailyIdea.id)}
                   aria-pressed={favIdeaIds.includes(dailyIdea.id)}
                   className="min-h-[48px] py-2.5 px-3 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] border border-[#E9C987]/60 rounded-xl text-xs font-cinzel font-bold transition" > {favIdeaIds.includes(dailyIdea.id) ? '♥ Favoritada' : '♡ Favoritar carta'}
-                </button> </div> <p className="text-[11px] text-[#6D3542]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p> </section> )}
+                </button> </div> <p className="text-[11px] text-[#6D3542]/80">Nova carta amanhã, sem repetir as já vistas. Consentimento sempre: palavra de segurança respeitada na hora.</p> </section> </> )}
 
           {currentTab === 'clube' && (
             <ReminderCard

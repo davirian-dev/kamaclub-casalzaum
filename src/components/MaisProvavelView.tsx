@@ -187,6 +187,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
         </div>
       </div>
       <ComoJogarBox
+        id="mais-provavel"
         title="Quem é Mais Provável? — Acusação e Defesa"
         steps={
           aDois

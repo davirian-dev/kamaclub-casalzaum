@@ -4,6 +4,7 @@ import { THEMED_PACKS, FREE_CARDS_PER_PACK, ThemedPack } from '../data/themedPac
 import { useShuffleDeck } from '../utils/deck';
 import { track } from '../utils/analytics';
 import { neutralGender } from '../utils/pronouns';
+import { ComoJogarBox } from './ComoJogarBox';
 
 // Etapa 3: pacotes temáticos VIP (aniversário, viagem, reconciliação).
 // Prévia grátis honesta: 3 cartas por pacote; o resto é do VIP Vitalício
@@ -56,6 +57,15 @@ export const PacksView: React.FC<PacksViewProps> = ({ isVip, onOpenVipModal, onC
         </span>
       </div>
 
+      <ComoJogarBox
+        id="pacotes"
+        title="Pacotes Temáticos"
+        steps={[
+          'Escolha um pacote pela ocasião: aniversário, viagem ou reconciliação.',
+          'As cartas saem em ordem, da leve pra picante, sem repetir. Cumpriram? Marquem pra pontuar e avançar.',
+          'Grátis joga as 3 primeiras de cada pacote; o resto é do VIP Vitalício.',
+        ]}
+      />
       {!pack && (
         <>
           <p className="text-[13px] text-[#6D3542] font-serif leading-relaxed">

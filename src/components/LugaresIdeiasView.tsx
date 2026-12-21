@@ -12,6 +12,7 @@ import {
   Check
 } from 'lucide-react';
 import { FetichesView } from './FetichesView';
+import { ComoJogarBox } from './ComoJogarBox';
 import { drawFromBag, bagRemaining } from '../utils/deck';
 import { EXTRA6_IDEIAS, MISSAO_LUGAR_DESAFIOS } from '../data/extraContent6';
 
@@ -334,6 +335,15 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
       {/* 1. Módulo de Lugares — missão sorteada + progresso */}
       {activeSubTab === 'lugares' && (
         <div className="space-y-3">
+          <ComoJogarBox
+            id="lugares"
+            title="Lugares — Missão"
+            steps={[
+              'Toque em Sortear missão: sai um lugar que vocês ainda não fizeram + um desafio pra cumprir lá.',
+              'Fizeram? Marquem feito (vale ponto e grava a data). Não rolou? Outra missão, sem repetir.',
+              'A lista abaixo é o mapa completo: dá pra marcar direto, sem sorteio.',
+            ]}
+          />
           <div className="bg-[#1D050B] p-3.5 rounded-2xl border border-[#E9C987]/40 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-cinzel font-bold text-sm text-[#F3D9A0] flex items-center gap-1.5">
@@ -515,6 +525,15 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
       {/* 2. Módulo de Ideias — ocasião + categoria, sorteio sem repetir */}
       {activeSubTab === 'ideias' && (
         <div className="space-y-3">
+          <ComoJogarBox
+            id="ideias"
+            title="Ideias"
+            steps={[
+              'Filtre por ocasião e categoria, ou deixe em Todas.',
+              'Sorteie uma ideia pra fazer juntos — sem repetir até esgotar o filtro.',
+              'Fizeram? Marquem pra pontuar. Favorita guarda pra repetir outro dia.',
+            ]}
+          />
           <div className="bg-[#1D050B] p-2 rounded-xl border border-[#E9C987]/30 space-y-1.5">
             <div className="kama-chips flex gap-1 overflow-x-auto no-scrollbar">
               {(['Todas', 'Criativo', 'Escandalosos', 'Acessível', 'Rápido', 'Clássico'] as const).map(
@@ -671,6 +690,16 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
 
       {/* 3. Módulo de Criar Próprio Desafio */}
       {activeSubTab === 'criar' && (
+        <div className="space-y-3">
+        <ComoJogarBox
+          id="criar-ideia"
+          title="Criar"
+          steps={[
+            'Escreva título, categoria e como funciona — do jeito de vocês.',
+            'Salvou, entra na lista de Ideias deste aparelho e pode sair no sorteio.',
+            'Fica só neste celular: exporte o backup no Clube pra não perder.',
+          ]}
+        />
         <div className="card-pergaminho p-4 border border-[#E9C987]/50 space-y-3">
           <div className="flex items-center gap-2 border-b border-[#E9C987]/30 pb-2">
             <Plus className="w-4 h-4 text-[#6D1629]" />
@@ -722,6 +751,7 @@ export const LugaresIdeiasView: React.FC<LugaresIdeiasViewProps> = ({
               Salvar Desafio no Aplicativo
             </button>
           </div>
+        </div>
         </div>
       )}
     </div>

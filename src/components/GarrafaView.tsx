@@ -223,10 +223,12 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
           onClick={() => setIsOrganizingWheel(!isOrganizingWheel)}
           className="flex items-center gap-1 bg-[#6D1629] hover:bg-[#9C2740] text-[#F3D9A0] px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow border border-[#E9C987]/40" > <Users className="w-3 h-3" /> {isOrganizingWheel ? 'Fechar Roda' : ' Fazer / Organizar Roda'}
         </button> </div> <ComoJogarBox
+        id="garrafa"
         title="Roda da Garrafa" steps={[
           'Toque em "Girar Garrafa" para sortear quem recebe e quem faz o desafio.',
           'Se cumprir, toque em "Cumpriram" para somar pontos no placar.',
-          'Não quer cumprir? Sem pressão: escolha "Beber" (1 gole) ou "Pular".' ]}
+          'A dois é Duelo: quem cumprir 3 primeiro fecha e ganha bônus; sequência sobe o nível.',
+          'Não quer cumprir? Sem pressão: "Beber" vira revanche com prenda leve sorteada, ou "Pular".' ]}
       />
       {aDois && (
         <div className="bg-[#2C0812]/95 border border-[#E9C987]/40 rounded-xl px-3 py-2.5 text-xs text-[#F3D9A0] font-serif space-y-1">

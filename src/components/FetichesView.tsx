@@ -3,6 +3,7 @@ import { FetishCategory, FetishItem, FetishStatus, GameMode, Participant } from 
 import { INITIAL_FETISHES } from '../data/fetishes';
 import { Flame, Heart, Users, Lock, EyeOff, Smartphone, Sparkles, BookmarkCheck } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ComoJogarBox } from './ComoJogarBox';
 
 interface FetichesViewProps {
   onAddScore?: (pts: number) => void;
@@ -387,6 +388,15 @@ export const FetichesView: React.FC<FetichesViewProps> = ({
 
   return (
     <div className="space-y-4">
+      <ComoJogarBox
+        id="fetiches"
+        title="Fetiches — Match em Segredo"
+        steps={[
+          'Cada um marca em segredo o que quer, tem curiosidade ou passa — mínimo 3 marcados.',
+          'Passa o celular: o resultado mostra SÓ o que os dois querem. O que um só marcou nunca aparece.',
+          'Match vira carta jogável: sorteiem a de hoje, conduzam, troquem papéis e marquem feito.',
+        ]}
+      />
       {/* Cabeçalho do fluxo */}
       <div className="bg-[#1D050B] p-3 rounded-2xl border border-[#E9C987]/40 space-y-2">
         <div className="flex items-center justify-between gap-2">

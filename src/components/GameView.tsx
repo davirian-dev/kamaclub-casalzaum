@@ -527,10 +527,12 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 4: VERDADE OU DESAFIO */}
       {selectedSubGame === 'verdade_desafio' && (
         <> {!chosenType && <ComoJogarBox
+            id="verdade-ou-desafio"
             title="Verdade ou Desafio" steps={[
               'Gire os nomes para sortear quem pergunta e quem responde.',
               'A pessoa sorteada escolhe entre VERDADE ou DESAFIO antes de ver a carta.',
-              'Não quer responder a verdade ou cumprir o desafio? Sem problemas: toque em BEBER ou PRENDA!' ]}
+              'Não quer responder ou cumprir? Toque em BEBER ou PRENDA: a prenda é uma tarefa leve sorteada no lugar, sem punição.',
+              'Coringa pula a carta sem prenda. Consentimento manda: ninguém é obrigado a nada.' ]}
           />} {/* Vez da rodada em uma linha (prévia vinho aprovada) */}
           <div className="kama-glass rounded-full pl-4 pr-1.5 py-1.5 flex items-center justify-between gap-2 bg-[#2C0812]/60">
             <p className="text-[13px] min-w-0 flex-1">

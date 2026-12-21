@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Challenge, Position, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { PlusCircle, X, BookOpen, Flame, Lock, Camera, Trash2, Shuffle, Layers } from 'lucide-react';
 import { CRIAR_TEMPLATES } from '../data/extraContent6';
+import { ComoJogarBox } from './ComoJogarBox';
 import { INITIAL_CHALLENGES } from '../data/mockData';
 
 type CustomGameKind =
@@ -311,7 +312,17 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
           onClick={onClose}
           className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center text-[#6D3542] hover:text-[#6D1629] rounded-full transition" aria-label="Fechar criar conteúdo" > <X className="w-5 h-5" /> </button> <div className="text-center border-b border-[#E9C987]/30 pb-3"> <div className="w-12 h-12 mx-auto rounded-full bg-[#6D1629] text-white flex items-center justify-center shadow-md mb-2"> <PlusCircle className="w-6 h-6 text-[#F3D9A0]" /> </div> <h2 className="font-cinzel text-lg font-bold text-[#38101C]"> CRIAR MEU PRÓPRIO CONTEÚDO
           </h2> <p className="text-xs text-[#6D3542] font-serif"> Cadastre desafios, perguntas ou posições exclusivas para a sua partida
-          </p> </div> {/* Abas Alternar entre Desafio e Posição */}
+          </p> </div>
+        <ComoJogarBox
+          id="criar"
+          title="Criar meu conteúdo"
+          steps={[
+            'Toque num modelo e complete a lacuna, ou escreva do zero.',
+            'A carta entra no baralho do modo escolhido e pode sair já na próxima rodada.',
+            'Grátis cria 3 itens; VIP cria sem limite. Fica neste aparelho — backup no Clube.',
+          ]}
+        />
+        {/* Abas Alternar entre Desafio e Posição */}
         {reachedFreeLimit ? (
           <div className="bg-[#FBF4E4] border border-[#E9C987] rounded-2xl p-4 text-center space-y-3"> <div className="w-10 h-10 mx-auto rounded-full bg-[#6D1629] text-[#F3D9A0] flex items-center justify-center"> <Lock className="w-5 h-5" /> </div> <h3 className="font-cinzel font-bold text-sm text-[#38101C]"> LIMITE DE 3 CRIAÇÕES GRÁTIS ATINGIDO
             </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> No plano gratuito você já criou {customCount} itens personalizados. Assine o VIP Vitalício para criar desafios e posições ilimitadas!

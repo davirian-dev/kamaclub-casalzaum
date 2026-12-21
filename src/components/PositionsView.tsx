@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Position } from '../types';
 import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { drawFromBag, bagRemaining, pickDailyId, nextDailySeen } from '../utils/deck';
+import { ComoJogarBox } from './ComoJogarBox';
 import {
   postureFamily, positionGoal, desireScores,
   POSTURE_LABELS, GOAL_LABELS, PostureFamily, PositionGoal,
@@ -453,7 +454,17 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const progressPct = visibleCatalog.length > 0 ? Math.round((doneCount / visibleCatalog.length) * 100) : 0;
 
   return (
-    <div className="space-y-3.5"> {/* Barra de Progresso KamaClub (estilo iKamasutra) */}
+    <div className="space-y-3.5">
+      <ComoJogarBox
+        id="posicoes"
+        title="Guia de Posições"
+        steps={[
+          'Busque pelo nome ou filtre por postura, lugar, formação e desejo — ou toque em Aleatório.',
+          'Abra a posição pra ver desenho, passo a passo e dicas de conforto. Cadeado é VIP.',
+          'Marque Já Fizemos, Favorita ou Quero Fazer: fica salvo neste aparelho e conta no progresso.',
+        ]}
+      />
+      {/* Barra de Progresso KamaClub (estilo iKamasutra) */}
       <div className="bg-[#1D050B]/95 border border-[#E9C987]/40 rounded-2xl p-3 space-y-2 shadow-lg"> <div className="flex items-center justify-between text-xs"> <span className="font-cinzel font-bold text-[#F3D9A0] tracking-wide"> PROGRESSO NO CATÁLOGO
           </span> <span className="font-sans font-bold text-[#FDF1EC]"> {doneCount} / {visibleCatalog.length} ({progressPct}%)
           </span> </div> <div className="w-full h-2 bg-[#130308] rounded-full overflow-hidden border border-[#E9C987]/25"> <div

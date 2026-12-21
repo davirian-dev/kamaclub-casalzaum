@@ -238,6 +238,7 @@ export const DadosClimaView: React.FC<DadosClimaViewProps> = ({
           </h2> </div> <span className="text-[10px] bg-[#6D1629] text-white font-bold px-2 py-0.5 rounded-full font-cinzel"> Modo {gameMode}
         </span> </div> <p className="text-[11px] text-[#6D3542] font-cinzel font-bold">{comboCount} combinações já sorteadas neste aparelho · {acoes.length * ritmos.length * locais.length} possíveis, sem repetir a combinação</p> <p className="text-xs text-[#6D3542] font-serif leading-relaxed px-1"> Gire os 3 dados mágicos para combinar uma <strong>Ação</strong>, um <strong>Ritmo</strong> e um <strong>Ambiente</strong> imediato!
       </p> <ComoJogarBox
+        id="dados"
         title="Dados do Clima" steps={[
           'Toque em "Rolar Dados do Clima" para sortear o par + Ação, Ritmo e Ambiente.',
           'Realizem a combinação juntos e toquem em "Cumpri essa combinação" para ganhar +50 pts.' ]}

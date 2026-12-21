@@ -3,6 +3,7 @@ import {
   Trophy, Award, Flame, MapPin, Heart, X, CheckCircle, Wine, Crown, Map,
   Sparkles, Flower2, Zap, Gift, Eye, RefreshCw, Coins
 } from 'lucide-react';
+import { ComoJogarBox } from './ComoJogarBox';
 
 const CONQUISTA_ICONS: Record<string, typeof Trophy> = { Wine, Flame, Crown, Map, Trophy, MapPin, Heart, Sparkles, Flower2, Zap };
 
@@ -273,6 +274,15 @@ export const ConquistasModal: React.FC<ConquistasModalProps> = ({
           )}
         </div>
 
+        <ComoJogarBox
+          id="conquistas"
+          title="Conquistas e Coringas"
+          steps={[
+            'Jogando vocês ganham pontos e desbloqueiam selos automaticamente.',
+            'Selo desbloqueado rende recompensa real — resgate aqui, uma única vez cada.',
+            '100 pts viram 1 coringa: pula qualquer carta sem prenda nem punição.',
+          ]}
+        />
         {/* Barra de Evolução da Partida */}
         <div className="bg-[#1D050B] p-3.5 rounded-2xl border border-[#E9C987]/50 shadow-inner space-y-2 text-white">
           <div className="flex justify-between items-center text-xs font-cinzel">
