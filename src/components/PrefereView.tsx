@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef } from 'react';
+import { EmptyDeck } from './EmptyDeck';
 import { GameMode, Participant, PrefereCard } from '../types';
 import { RotateCcw, ChevronRight, Scale, Smartphone } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -50,7 +51,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
     [cards, gameMode, hideLgbt, isVip]
   );
   const deck = useShuffleDeck(`prefere-${gameMode}-${hideLgbt ? 'trad' : 'livre'}`, pool);
-  const currentItem = deck.current || pool[0];
+  const currentItem = deck.total === 0 ? undefined : deck.current || pool[0];
 
   const aDois = participants.length === 2;
   const grupo = participants.length >= 3;
@@ -137,6 +138,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
   const alreadyScored = currentItem ? hasScored(`prefere:${currentItem.id}`) : false;
   const [p1, p2] = participants;
 
+  if (deck.total === 0 || !currentItem) return <EmptyDeck />;
   return (
     <div className="space-y-4">
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel">
@@ -368,7 +370,7 @@ export const PrefereView: React.FC<PrefereViewProps> = ({
             <button
               onClick={ban}
               className="min-h-[44px] px-3 py-2.5 rounded-xl border border-[#6D1629]/30 text-[#4A1220] hover:bg-[#38101C]/10 text-xs font-bold transition"
-              title="Tirar este dilema do baralho (volta só ao Reiniciar)"
+              title="Tirar este dilema do baralho (não volta mais)"
             >
               Não curtimos
             </button>

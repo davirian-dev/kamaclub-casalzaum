@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { EmptyDeck } from './EmptyDeck';
 import { Challenge, GameMode, Participant } from '../types';
 import { RotateCcw, Beer, Check, Sparkles, EyeOff } from 'lucide-react';
 import confetti from 'canvas-confetti';
@@ -144,7 +145,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
   const deck = useShuffleDeck(`eununca-${formationPool ?? gameMode}-${hideLgbt ? 'trad' : 'livre'}`, rawList, {
     order: (c) => c.level,
   });
-  const currentItem = deck.current || rawList[0];
+  const currentItem = deck.total === 0 ? undefined : deck.current || rawList[0];
 
   const [phase, setPhase] = useState<Phase>('carta');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -234,6 +235,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
         : 'quem nunca fez';
   const alreadyScored = currentItem ? hasScored(`eununca:${currentItem.id}`) : false;
 
+  if (deck.total === 0 || !currentItem) return <EmptyDeck />;
   return (
     <div className="space-y-4">
       <div className="bg-[#1D050B] p-2.5 rounded-xl border border-[#E9C987]/40 flex items-center justify-between text-xs font-cinzel">
@@ -302,7 +304,7 @@ export const EuNuncaView: React.FC<EuNuncaViewProps> = ({
                 <button
                   onClick={() => { if (lock()) { audioPlayer.playClick(); setPhase('carta'); deck.banCurrent(); } }}
                   className="min-h-[44px] px-3 py-2 bg-[#FAF4E6] hover:bg-[#F5EAD0] border border-[#E9C987]/50 rounded-xl text-xs font-cinzel font-bold text-[#6D3542] transition"
-                  title="Tirar esta frase do baralho (volta só ao Reiniciar)"
+                  title="Tirar esta frase do baralho (não volta mais)"
                 >
                   Não curtimos
                 </button>

@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
   <head>
     <script>
@@ -10,7 +10,8 @@
           || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4
               && nav.deviceMemory && nav.deviceMemory <= 4)
           || (nav.connection && nav.connection.saveData);
-        if (fraco) {
+        var manual=false; try{manual=localStorage.getItem('kama_lite_manual')==='true';}catch(e){}
+        if (fraco || manual) {
           document.documentElement.classList.add('kama-lite');
           // Injetado em runtime: o minificador do build quebra
           // backdrop-filter em CSS estático.

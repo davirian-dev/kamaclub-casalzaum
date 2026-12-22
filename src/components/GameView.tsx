@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import { EmptyDeck } from './EmptyDeck';
 import { Challenge, Participant, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { Play, Pause, RotateCcw, Beer, Award, CheckCircle, RefreshCw, Flame, Wine, UserPlus, Trash2, SkipForward, ArrowDown, ShieldAlert, HeartHandshake, Dices, Lock, Heart, EyeOff, Hand, Scale, Layers, Sparkles, Users, Snowflake, X } from 'lucide-react';
 import { audioPlayer } from '../utils/audio';
@@ -172,7 +173,7 @@ export const GameView: React.FC<GameViewProps> = ({
     vdPool,
     { order: selectedLevel === 'todos' ? (c) => c.level : undefined }
   );
-  const currentChallenge = deck.current || availableChallenges[0] || challenges[0];
+  const currentChallenge = deck.total === 0 ? undefined : deck.current || availableChallenges[0] || challenges[0];
 
   const SURPRISES = [
     ' Carta Surpresa: cumpram olhando nos olhos o tempo todo!',
@@ -279,7 +280,7 @@ export const GameView: React.FC<GameViewProps> = ({
     // NÃO re-sortear aqui: quem foi sorteado no Girar é quem pergunta/
     // responde; re-sortear ao revelar invertia o turno (bug 9).
     if (currentChallenge?.timeSeconds) {
-      setTimerLeft(currentChallenge.timeSeconds);
+      setTimerLeft(currentChallenge?.timeSeconds);
     } else {
       setTimerLeft(null);
     }
@@ -316,7 +317,7 @@ export const GameView: React.FC<GameViewProps> = ({
       origin: { y: 0.7 },
       colors: ['#E9C987', '#6D1629', '#F3D9A0']
     });
-    onAddScore(currentChallenge.points * (surprise?.includes('dobro') ? 2 : 1));
+    onAddScore((currentChallenge?.points || 0) * (surprise?.includes('dobro') ? 2 : 1));
     audioPlayer.playSuccessChime();
     setChosenType(null);
     setIsRevealPending(false);
@@ -612,7 +613,8 @@ export const GameView: React.FC<GameViewProps> = ({
               className="w-full py-1.5 px-3 bg-[#1D050B] border border-[#E9C987]/40 rounded-xl text-[11px] text-[#F3D9A0] flex items-center justify-center gap-1.5 hover:bg-[#2C0812] transition" > <Lock className="w-3 h-3 text-[#E9C987]" /> <span>Rodada 10+ atingida! Desbloqueie o Nível 3 Picante no VIP</span> </button> )}
 
           {/* Card Pergaminho do Desafio / Verdade (só revela após escolher) */}
-          {chosenType && !isRevealPending && (
+          {chosenType && !isRevealPending && !currentChallenge && <EmptyDeck />}
+          {chosenType && !isRevealPending && currentChallenge && (
           <div className="card-pergaminho p-5 pt-6 text-center relative overflow-hidden" key={currentChallenge.id}> <span className="kama-corner tl" aria-hidden="true">K<br/>♥</span><span className="kama-corner br" aria-hidden="true">K<br/>♥</span> {/* Selo do Nível */}
             <div className="inline-block max-w-[calc(100%-72px)] bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white font-cinzel text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-sm mb-3"> {currentChallenge.type.replace('_', ' ')} • Carta nível {currentChallenge.level} de até N{effectiveLevel} ({gameMode}) • {deck.remaining} de {deck.total} no baralho
             </div> {/* Ilustração ou Ícone da Carta */}

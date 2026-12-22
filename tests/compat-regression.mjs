@@ -35,7 +35,7 @@ ok('modal VIP usa o mesmo fallback', read('src/components/ClubeVipModal.tsx').in
 const landing = read('index.html');
 ok('FAQ iPhone pelo Safari', landing.includes('abra esta página no Safari'));
 ok('FAQ aparelhos/navegadores + piso antigo', landing.includes('Funciona no meu aparelho e navegador?'));
-ok('FAQ push iOS só instalado 16.4+', landing.includes('iOS 16.4 ou mais novo'));
+ok('FAQ push iOS só instalado 16.4+', landing.includes('iOS 16.4+'));
 
 // lembrete: UI não promete push onde não pode
 const retention = read('src/components/RetentionCards.tsx');

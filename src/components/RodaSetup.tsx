@@ -3,6 +3,7 @@ import { Participant, GameMode, GenderIdentity, SexualOrientation, IntimateRole 
 import { UserPlus, Trash2, HeartHandshake, ShieldCheck, Sparkles, AlertCircle, RotateCcw, Play, Lock, Zap, Users } from 'lucide-react';
 import { Formation, FORMATION_LABELS, FORMATION_PEOPLE } from '../utils/positionFilters';
 import { ComoJogarBox } from './ComoJogarBox';
+import { AgreementsDialog, isSensitiveFormation } from './AgreementsDialog';
 
 // Mapeamento de rótulos elegantes para exibição dos badges
 const GENDER_LABELS: Record<string, string> = {
@@ -44,7 +45,7 @@ interface RodaSetupProps {
   onResetAll?: () => void;
   onStartGame?: () => void;
   formation?: Formation | null;
-  onChangeFormation?: (f: Formation | null) => void;
+  onChangeFormation?: (f: Formation | null, agreementsConfirmed?: boolean) => void;
 }
 
 export const RodaSetup: React.FC<RodaSetupProps> = ({
@@ -62,19 +63,9 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
   onChangeFormation
 }) => {
   const [pendingFormation, setPendingFormation] = useState<Formation | null>(null);
-  const [agreed, setAgreed] = useState<string[]>([]);
-  const AGREEMENTS = [
-    'Todo mundo tem 18+ e está aqui porque quer',
-    'Limites combinados antes: o que pode, o que não pode',
-    'Palavra de segurança vale na hora, sem discussão',
-    'Proteção e saúde combinadas entre todos',
-    'Discrição: nada sai daqui sem permissão de todos',
-    'Álcool só pra quem quer — prenda de beber tem alternativa sem álcool',
-  ];
   const chooseFormation = (f: Formation) => {
-    if (f === 'menage' || f === 'trisal' || f === 'troca' || f === 'grupo') {
+    if (isSensitiveFormation(f) && formation !== f) {
       setPendingFormation(f);
-      setAgreed([]);
     } else {
       onChangeFormation?.(formation === f ? null : f);
     }
@@ -209,33 +200,8 @@ export const RodaSetup: React.FC<RodaSetupProps> = ({
           ))}
         </div>
         {pendingFormation && (
-          <div className="bg-[#FAF3E3] border-2 border-[#E9C987] rounded-2xl p-3.5 space-y-2.5" role="dialog" aria-label="Combinados e consentimento">
-            <h3 className="font-cinzel font-bold text-sm text-[#38101C]">
-              Combinados antes de {FORMATION_LABELS[pendingFormation].toLowerCase()}
-            </h3>
-            <p className="text-xs text-[#6D3542] font-serif">
-              Marquem juntos, em voz alta. Sem todos os combinados, a formação não liga.
-            </p>
-            {AGREEMENTS.map((item) => (
-              <label key={item} className="flex items-start gap-2 text-xs text-[#38101C] cursor-pointer">
-                <input type="checkbox" checked={agreed.includes(item)}
-                  onChange={(e) => setAgreed((prev) => e.target.checked ? [...prev, item] : prev.filter((x) => x !== item))}
-                  className="accent-[#6D1629] w-4 h-4 mt-0.5 shrink-0" />
-                <span>{item}</span>
-              </label>
-            ))}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onClick={() => setPendingFormation(null)}
-                className="min-h-[44px] rounded-xl bg-[#EEDCAE] text-[#38101C] font-cinzel font-bold text-xs">
-                Agora não
-              </button>
-              <button type="button" disabled={agreed.length < AGREEMENTS.length}
-                onClick={() => { onChangeFormation(pendingFormation); setPendingFormation(null); }}
-                className="min-h-[44px] rounded-xl bg-[#6D1629] text-[#F3D9A0] font-cinzel font-bold text-xs disabled:opacity-40">
-                Combinado, ligar formação
-              </button>
-            </div>
-          </div>
+          <AgreementsDialog formation={pendingFormation} onCancel={() => setPendingFormation(null)}
+            onConfirm={() => { onChangeFormation(pendingFormation, true); setPendingFormation(null); }} />
         )}
       </div>
       )}

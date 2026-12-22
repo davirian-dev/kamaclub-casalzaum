@@ -3,6 +3,7 @@ import { Position } from '../types';
 import { Star, Check, Bookmark, ArrowLeft, Heart, Sparkles, SlidersHorizontal, Lock, Dices, Filter, Calendar, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { drawFromBag, bagRemaining, pickDailyId, nextDailySeen } from '../utils/deck';
 import { ComoJogarBox } from './ComoJogarBox';
+import { AgreementsDialog, isSensitiveFormation } from './AgreementsDialog';
 import {
   postureFamily, positionGoal, desireScores,
   POSTURE_LABELS, GOAL_LABELS, PostureFamily, PositionGoal,
@@ -67,6 +68,13 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
   const [selectedIntensity, setSelectedIntensity] = useState<string>('todas');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedFormation, setSelectedFormation] = useState<'todas' | Formation>(formation ?? 'todas');
+  const [pendingFormation, setPendingFormation] = useState<Formation | null>(null);
+  const chooseFormation = (f: Formation) => {
+    // Chip não contorna combinados: sensível pede o diálogo, salvo se já
+    // foi confirmado nesta sessão (formação ativa vinda da Roda).
+    if (isSensitiveFormation(f) && selectedFormation !== f && formation !== f) setPendingFormation(f);
+    else setSelectedFormation(f);
+  };
 
   // Sliders de preferência (Intimidade, Complexidade, Força)
   const [intimidade, setIntimidade] = useState(5);
@@ -524,13 +532,17 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             const count = visibleCatalog.filter((x) => positionFormations(x).includes(f)).length;
             if (count === 0) return null;
             return (
-              <button key={f} type="button" onClick={() => setSelectedFormation(f)} aria-pressed={selectedFormation === f}
+              <button key={f} type="button" onClick={() => chooseFormation(f)} aria-pressed={selectedFormation === f}
                 className={`px-2.5 py-1.5 rounded-full whitespace-nowrap border transition ${selectedFormation === f ? 'bg-[#E9C987] text-[#1D050B] border-[#F3D9A0] font-bold' : 'bg-[#1D050B] text-[#FDF1EC]/75 border-[#E9C987]/30'}`}>
                 {FORMATION_LABELS[f]} ({count})
               </button>
             );
           })}
         </div>
+        {pendingFormation && (
+          <div className="mt-2"><AgreementsDialog formation={pendingFormation} onCancel={() => setPendingFormation(null)}
+            onConfirm={() => { setSelectedFormation(pendingFormation); setPendingFormation(null); }} /></div>
+        )}
         {selectedFormation !== 'todas' && selectedFormation !== 'menage' && selectedFormation !== 'troca' && selectedFormation !== 'grupo' && (
           <p className="text-[11px] text-[#E6C2B8]/80 font-serif mt-0.5">
             Postura de casal vale pra qualquer casal: a condução é por papel (quem faz / quem recebe), adaptem aos corpos de vocês.

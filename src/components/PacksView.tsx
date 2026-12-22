@@ -149,7 +149,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card?.id]);
 
-  if (!card) return null;
+  if (!card) return <div className="bg-[#FBF4E4] border border-[#E9C987] rounded-2xl p-4 text-center text-sm text-[#6D3542] font-serif">Todas as cartas deste pacote foram tiradas e não voltam sozinhas. <button type="button" onClick={onBack} className="font-bold underline">Voltar aos pacotes</button></div>;
   const alreadyScored = scored.includes(card.id);
   const lockedCount = pack.cards.length - FREE_CARDS_PER_PACK;
 
@@ -208,7 +208,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
           </h4>
           <p className="text-[14px] text-[#6D3542] font-serif leading-relaxed">
             {isVip
-              ? `As ${pack.cards.length} cartas de ${pack.title} passaram sem repetir. Reiniciem o baralho pra jogar de novo (as banidas voltam).`
+              ? `As ${pack.cards.length} cartas de ${pack.title} passaram sem repetir. Reiniciem o baralho pra jogar de novo (as banidas continuam fora).`
               : `Vocês viram as ${FREE_CARDS_PER_PACK} cartas grátis de ${pack.title}. As outras ${lockedCount}, incluindo os níveis picante e bem picante, estão no VIP Vitalício (R$ 29,90, pagamento único, sem mensalidade).`}
           </p>
           {!isVip && (
@@ -270,7 +270,7 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
         </button>
         <button
           type="button"
-          onClick={() => { deck.reset(); setFinished(false); onNotify?.('Baralho do pacote reiniciado (cartas banidas voltam).'); }}
+          onClick={() => { deck.reset(); setFinished(false); onNotify?.('Baralho do pacote reiniciado (cartas banidas continuam fora).'); }}
           className="min-h-[44px] py-2 px-3 text-[#6D3542] rounded-xl text-[11px] font-cinzel font-bold flex items-center justify-center gap-1.5"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden /> Reiniciar baralho

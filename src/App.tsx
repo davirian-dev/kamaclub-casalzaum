@@ -46,6 +46,7 @@ import { sanitizeImportedExtraLocal, sanitizeImportedCustomPositions } from './u
 import { hashPin, verifyPin, isHashedPin } from './utils/pin';
 import { ShareButtons } from './components/ShareButtons';
 import { Formation } from './utils/positionFilters';
+import { isSensitiveFormation } from './components/AgreementsDialog';
 import { pickDailyId, nextDailySeen } from './utils/deck';
 import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './components/RetentionCards';
 import { PacksView } from './components/PacksView';
@@ -118,6 +119,18 @@ export const App: React.FC = () => {
   const [isVipModalOpen, setIsVipModalOpen] = useState(false);
   const [isConquistasModalOpen, setIsConquistasModalOpen] = useState(false);
   const [isCriarModalOpen, setIsCriarModalOpen] = useState(false);
+  const [liteManual, setLiteManual] = useState(() => { try { return localStorage.getItem('kama_lite_manual') === 'true'; } catch { return false; } });
+  const toggleLite = () => {
+    const next = !liteManual; setLiteManual(next);
+    try { localStorage.setItem('kama_lite_manual', String(next)); } catch { /* vale nesta visita */ }
+    document.documentElement.classList.toggle('kama-lite', next);
+    if (next && !document.getElementById('kama-lite-style')) {
+      const st = document.createElement('style'); st.id = 'kama-lite-style';
+      st.textContent = '.kama-lite *, .kama-lite *::before, .kama-lite *::after { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } .kama-lite .kama-glass { box-shadow:0 4px 14px rgba(0,0,0,.35); }';
+      document.head.appendChild(st);
+    }
+    showToast(next ? 'Modo leve ligado: menos efeito, mesmo jogo.' : 'Modo leve desligado.');
+  };
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
   // Voltar do Android fecha o modal aberto em vez de sair do app
   const anyModalOpen = isVipModalOpen || isConquistasModalOpen || isCriarModalOpen || isResetConfirmOpen;
@@ -366,12 +379,18 @@ export const App: React.FC = () => {
   const [formation, setFormation] = useState<Formation | null>(() => {
     const saved = localStorage.getItem('kama_formation');
     const valid: Formation[] = ['casal', 'dois-homens', 'duas-mulheres', 'trans-nb', 'menage', 'trisal', 'troca', 'grupo', 'solo', 'distancia'];
-    return valid.includes(saved as Formation) ? (saved as Formation) : null;
+    const f = valid.includes(saved as Formation) ? (saved as Formation) : null;
+    // Formação sensível nunca sobrevive ao fechamento: combinados são da sessão.
+    if (isSensitiveFormation(f)) { try { localStorage.removeItem('kama_formation'); } catch { /* ok */ } return null; }
+    return f;
   });
-  const handleChangeFormation = (f: Formation | null) => {
+  const handleChangeFormation = (f: Formation | null, agreementsConfirmed = false) => {
+    // Combinados não são contornáveis: formação sensível só liga com o
+    // diálogo confirmado nesta sessão e nunca é salva no aparelho.
+    if (isSensitiveFormation(f) && !agreementsConfirmed) return;
     setFormation(f);
     try {
-      if (f) localStorage.setItem('kama_formation', f);
+      if (f && !isSensitiveFormation(f)) localStorage.setItem('kama_formation', f);
       else localStorage.removeItem('kama_formation');
     } catch { /* vale nesta visita */ }
   };
@@ -684,7 +703,8 @@ export const App: React.FC = () => {
         setGameMode(d.gameMode === 'kama' && !isVip ? 'esquenta' : d.gameMode);
       }
       if (typeof d.hideLgbt === 'boolean') setHideLgbt(d.hideLgbt);
-      if (typeof d.formation === 'string') handleChangeFormation(d.formation as Formation);
+      // Backup não liga formação sensível: combinados são da sessão, não do arquivo.
+      if (typeof d.formation === 'string' && !isSensitiveFormation(d.formation as Formation)) handleChangeFormation(d.formation as Formation);
       if (typeof d.score === 'number' && Number.isFinite(d.score)) setScore(Math.max(0, d.score));
       if (typeof d.coringas === 'number' && Number.isFinite(d.coringas)) setCoringas(Math.max(0, d.coringas));
       if (typeof d.roundNumber === 'number' && Number.isFinite(d.roundNumber)) setRoundNumber(Math.max(1, d.roundNumber));
@@ -1154,6 +1174,17 @@ export const App: React.FC = () => {
                   className={`min-h-[48px] px-2 py-2 rounded-xl border font-cinzel font-bold text-[11px] active:scale-[0.98] transition ${selected ? 'kama-gold-btn border-[#F3D9A0]' : 'border-[#E9C987]/50 bg-[#1D050B] text-[#F3D9A0]'}`}>{selected ? '✓ ' : ''}{label}</button>
                 );
               })}
+            </div> )} {currentTab === 'jogar' && (
+            <div className="grid grid-cols-4 gap-2 mb-3" role="group" aria-label="Recursos do KamaClub">
+              {([
+                ['Criar carta', () => setIsCriarModalOpen(true)],
+                [`Coringa (${coringas})`, () => setIsConquistasModalOpen(true)],
+                ['Tela discreta', handlePanicMode],
+                [liteManual ? 'Leve: ligado' : 'Modo leve', toggleLite],
+              ] as [string, () => void][]).map(([label, fn]) => (
+                <button key={label} type="button" onClick={fn}
+                  className="min-h-[48px] px-1 py-2 rounded-xl border border-[#E9C987]/40 bg-[#1D050B] text-[#F3D9A0] text-[11px] font-bold active:scale-[0.98] transition">{label}</button>
+              ))}
             </div> )} {currentTab === 'jogar' && (
             <DailyStrip
               dailyIdea={dailyIdea}

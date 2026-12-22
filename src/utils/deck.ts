@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // Baralho embaralhado sem repetir (shuffle bag) persistido neste aparelho:
 // - não repete carta até esgotar o pool; ao reembaralhar, evita a última
 // - sobrevive a reload e troca de aba (fila salva no localStorage)
-// - "não curtimos" tira a carta do baralho até o próximo Reiniciar
+// - "não curtimos" tira a carta do baralho de vez (Reiniciar não ressuscita)
 // Tudo local, nada sai do celular.
 
 export function shuffle<T>(arr: T[]): T[] {
@@ -46,7 +46,8 @@ export function banId(key: string, id: string) {
 export function clearBag(key: string) {
   try {
     localStorage.removeItem(bagKey(key));
-    localStorage.removeItem(banKey(key));
+    // Banidas NÃO voltam no Reiniciar: "não curtimos" é decisão do casal,
+    // não estado de ciclo. Ressuscitar quebrava a confiança no botão.
     localStorage.removeItem(`${bagKey(key)}_seen`);
     localStorage.removeItem(`${bagKey(key)}_current`);
   } catch { /* ignore */ }
@@ -68,7 +69,7 @@ export function drawFromBag(
 ): string | undefined {
   const banned = new Set(getBanned(key));
   let pool = poolIds.filter((id) => !banned.has(id));
-  if (pool.length === 0) pool = poolIds; // baniu tudo: volta o pool inteiro
+  if (pool.length === 0) return undefined; // baniu tudo: baralho vazio, sem ressuscitar
   if (pool.length === 0) return undefined;
 
   let queue = readJson<string[]>(bagKey(key), []).filter((id) => pool.includes(id));
@@ -154,7 +155,7 @@ export interface ShuffleDeck<T extends { id: string }> {
   next: () => void;
   /** tira a carta atual do baralho ("não curtimos") e avança */
   banCurrent: () => void;
-  /** recomeça o baralho (volta inclusive as banidas) */
+  /** recomeça o ciclo (cartas banidas continuam fora) */
   reset: () => void;
   /** true logo após o baralho zerar e reembaralhar (aviso na tela) */
   cycleNotice: boolean;
@@ -267,7 +268,7 @@ export function useShuffleDeck<T extends { id: string }>(
     current: currentId ? itemsById.get(currentId) : undefined,
     remaining,
     // Contador fecha: banida sai do total (antes ciclo de 4 dizia "de 5")
-    total: totalSemBanidas > 0 ? Math.max(totalSemBanidas, remaining) : poolIds.length,
+    total: totalSemBanidas > 0 ? Math.max(totalSemBanidas, remaining) : 0,
     next,
     banCurrent,
     reset,
