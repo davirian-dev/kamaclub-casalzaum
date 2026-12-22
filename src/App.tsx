@@ -865,6 +865,36 @@ export const App: React.FC = () => {
     }
   };
 
+  // Nível nomeado do casal (local, sem servidor): pontos + sequência + rodada.
+  const coupleLevel = (() => {
+    const xp = Math.max(0, score) + streak * 40 + Math.max(0, roundNumber - 1) * 25;
+    const levels = [
+      { name: 'Faísca', min: 0 }, { name: 'Brasa', min: 400 }, { name: 'Chama', min: 1000 },
+      { name: 'Fogueira', min: 2000 }, { name: 'Incêndio Bom', min: 3500 }, { name: 'Vulcão', min: 5500 },
+    ];
+    let idx = 0;
+    levels.forEach((l, i) => { if (xp >= l.min) idx = i; });
+    const next = levels[idx + 1] ?? null;
+    const progress = next ? Math.min(100, Math.round(((xp - levels[idx].min) / (next.min - levels[idx].min)) * 100)) : 100;
+    return { name: levels[idx].name, xp, nextName: next?.name ?? null, missing: next ? next.min - xp : 0, progress };
+  })();
+  const [sessionPlan, setSessionPlan] = useState<string | null>(() => { try { return localStorage.getItem('kama_session_plan'); } catch { return null; } });
+  const applySession = (kind: 'rapida' | 'noite') => {
+    handleChangeFormation('casal');
+    setGameMode(kind === 'noite' && isVip ? 'kama' : 'esquenta');
+    if (participants.length < 2) {
+      setParticipants(['Pessoa 1', 'Pessoa 2'].map((name, i) => ({
+        id: `preset-${i}-${Date.now()}`, name, gender: 'outro' as const,
+        orientation: 'flexivel' as const, role: 'versatil' as const, interactsWithAll: true,
+      })));
+    }
+    const plan = kind === 'rapida' ? 'Sessão rápida: 5 cartas, ~10 minutos, sem pressa de ir além.' : 'Noite completa: carta do dia + baralho até onde vocês quiserem, com pausas.';
+    setSessionPlan(plan);
+    try { localStorage.setItem('kama_session_plan', plan); } catch { /* ok */ }
+    showToast(plan);
+    setCurrentTab('jogar');
+  };
+
   // Presets de 1 toque (Roda sem tela de configuração obrigatória)
   const applyPreset = (preset: 'casal' | 'grupo' | 'kama') => {
     if (preset === 'kama' && !isVip) { setIsVipModalOpen(true); return; }
@@ -1175,6 +1205,20 @@ export const App: React.FC = () => {
                 );
               })}
             </div> )} {currentTab === 'jogar' && (
+            <section aria-label="Nível do casal e sessão" className="mb-3 rounded-2xl border border-[#E9C987]/40 bg-[#1D050B] p-3 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-cinzel text-[11px] font-bold tracking-[0.18em] text-[#F3D9A0]">NÍVEL DO CASAL: {coupleLevel.name}</p>
+                <p className="text-[11px] text-[#F3D9A0]/80">{coupleLevel.xp} XP{coupleLevel.nextName ? ` · faltam ${coupleLevel.missing} pra ${coupleLevel.nextName}` : ' · nível máximo'}</p>
+              </div>
+              <div className="mt-2 h-2 rounded-full bg-[#3A1022]" role="progressbar" aria-valuenow={coupleLevel.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso do nível ${coupleLevel.name}`}>
+                <div className="h-2 rounded-full bg-[#E0AA5E]" style={{ width: `${coupleLevel.progress}%` }} />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => applySession('rapida')} className="min-h-[48px] rounded-xl border border-[#E9C987]/50 px-2 py-2 font-cinzel text-[11px] font-bold text-[#F3D9A0] active:scale-[0.98]">Sessão rápida · 10 min</button>
+                <button type="button" onClick={() => applySession('noite')} className="min-h-[48px] rounded-xl border border-[#E9C987]/50 px-2 py-2 font-cinzel text-[11px] font-bold text-[#F3D9A0] active:scale-[0.98]">Noite completa</button>
+              </div>
+              {sessionPlan && <p className="mt-2 text-[11px] text-[#F3D9A0]/80">{sessionPlan}</p>}
+            </section> )} {currentTab === 'jogar' && (
             <div className="grid grid-cols-4 gap-2 mb-3" role="group" aria-label="Recursos do KamaClub">
               {([
                 ['Criar carta', () => setIsCriarModalOpen(true)],

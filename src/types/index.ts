@@ -49,7 +49,7 @@ export interface Challenge {
   points: number;
   refusalOption?: string; // ex: Beber 1 gole ou pagar prenda
   isLiberalOrLgbt?: boolean;
-  formationTag?: 'solo' | 'distancia' | 'formacao';
+  formationTag?: 'solo' | 'distancia' | 'formacao' | 'casal' | 'menage' | 'troca' | 'grupo';
 }
 
 export interface PlaceCategory {
@@ -69,7 +69,7 @@ export interface IdeaCard {
   category: 'Criativo' | 'Escandalosos' | 'Acessível' | 'Rápido' | 'Clássico';
   description: string;
   status: 'todas' | 'novas' | 'feitas';
-  formationTag?: 'solo' | 'distancia' | 'formacao';
+  formationTag?: 'solo' | 'distancia' | 'formacao' | 'casal' | 'menage' | 'troca' | 'grupo';
 }
 
 export interface MostLikelyCard {
@@ -79,7 +79,7 @@ export interface MostLikelyCard {
   penalty?: string;
   points: number;
   isLiberalOrLgbt?: boolean;
-  formationTag?: 'solo' | 'distancia' | 'formacao';
+  formationTag?: 'solo' | 'distancia' | 'formacao' | 'casal' | 'menage' | 'troca' | 'grupo';
 }
 
 export interface PrefereCard {
@@ -90,7 +90,7 @@ export interface PrefereCard {
   penalty?: string;
   points: number;
   isLiberalOrLgbt?: boolean;
-  formationTag?: 'solo' | 'distancia' | 'formacao';
+  formationTag?: 'solo' | 'distancia' | 'formacao' | 'casal' | 'menage' | 'troca' | 'grupo';
 }
 
 export type FetishStatus = 'none' | 'quero' | 'curiosidade' | 'feito' | 'passo';

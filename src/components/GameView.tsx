@@ -135,10 +135,15 @@ export const GameView: React.FC<GameViewProps> = ({
 
   // Filtra desafios pelo modo da partida, tipo de sub-jogo e nível incremental
   const formationPool = formation === 'solo' || formation === 'distancia' ? formation : null;
+  // Cartas específicas por formação (22/12): casal/ménage/trisal/troca/grupo
+  // recebem genéricas do modo + as da formação; outra formação não vaza.
+  const specificTag = formation === 'casal' || formation === 'menage' || formation === 'troca' || formation === 'grupo'
+    ? formation : formation === 'trisal' ? 'menage' : null;
   const baseChallenges = challenges.filter((c) => {
     if (formationPool) {
       if (c.formationTag !== formationPool) return false;
-    } else if (c.mode !== gameMode || c.formationTag === 'solo' || c.formationTag === 'distancia') return false;
+    } else if (c.mode !== gameMode || c.formationTag === 'solo' || c.formationTag === 'distancia'
+      || (c.formationTag && c.formationTag !== 'formacao' && c.formationTag !== specificTag)) return false;
     if (hideLgbt && c.isLiberalOrLgbt) return false;
     if (selectedSubGame === 'eu_nunca') {
       return c.type === 'eu_nunca';
@@ -169,7 +174,7 @@ export const GameView: React.FC<GameViewProps> = ({
     [chosenType, gameMode, hideLgbt, effectiveLevel, challenges]
   );
   const deck = useShuffleDeck(
-    `vd-${formationPool ?? gameMode}-${chosenType ?? 'none'}-${hideLgbt ? 'trad' : 'livre'}`,
+    `vd-${formationPool ?? specificTag ?? gameMode}-${chosenType ?? 'none'}-${hideLgbt ? 'trad' : 'livre'}`,
     vdPool,
     { order: selectedLevel === 'todos' ? (c) => c.level : undefined }
   );
@@ -491,7 +496,7 @@ export const GameView: React.FC<GameViewProps> = ({
       {/* CASO 3: EU NUNCA COM BOTÃO DE REINICIAR */}
       {selectedSubGame === 'eu_nunca' && (
         <Suspense fallback={<SubGameLoading />}><EuNuncaView
-          challenges={formationPool ? challenges.filter((c) => c.formationTag === formationPool) : challenges.filter((c) => c.formationTag !== 'solo' && c.formationTag !== 'distancia')}
+          challenges={formationPool ? challenges.filter((c) => c.formationTag === formationPool) : challenges.filter((c) => c.formationTag !== 'solo' && c.formationTag !== 'distancia' && (!c.formationTag || c.formationTag === 'formacao' || c.formationTag === specificTag))}
           formationPool={formationPool}
           participants={participants}
           gameMode={gameMode}

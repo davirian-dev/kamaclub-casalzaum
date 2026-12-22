@@ -76,7 +76,7 @@ export const GarrafaView: React.FC<GarrafaViewProps> = ({
       c.mode === gameMode &&
       (c.type === 'garrafa' || c.type === 'desafio') &&
       c.formationTag !== 'solo' &&
-      c.formationTag !== 'distancia' &&
+      c.formationTag !== 'distancia' && !['casal','menage','troca','grupo'].includes(c.formationTag ?? '') &&
       c.level <= levelCap &&
       !(hideLgbt && c.isLiberalOrLgbt)
   );

@@ -243,6 +243,6 @@ html{scroll-padding-top:calc(env(safe-area-inset-top) + 124px);scroll-padding-bo
 .min-h-screen{min-height:100vh;min-height:100dvh}
 .max-h-\[90vh\]{max-height:90vh;max-height:90dvh}
 .max-h-\[92vh\]{max-height:92vh;max-height:92dvh}
-/* Guia com 251 posicoes: fora da tela nao renderiza (celular fraco).
+/* Guia com 263 posicoes: fora da tela nao renderiza (celular fraco).
    Navegador sem suporte ignora e renderiza tudo, como antes. */
 .kama-pos-card{content-visibility:auto;contain-intrinsic-size:auto 92px}

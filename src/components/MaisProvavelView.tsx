@@ -54,7 +54,7 @@ export const MaisProvavelView: React.FC<MaisProvavelViewProps> = ({
         (c) =>
           c.mode === gameMode &&
           c.formationTag !== 'solo' &&
-          c.formationTag !== 'distancia' &&
+          c.formationTag !== 'distancia' && !['casal','menage','troca','grupo'].includes(c.formationTag ?? '') &&
           (gameMode !== 'kama' || isVip) &&
           !(hideLgbt && c.isLiberalOrLgbt)
       ),
