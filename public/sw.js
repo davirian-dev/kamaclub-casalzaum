@@ -21,7 +21,7 @@
 // Ao mudar este arquivo de forma incompatível, suba o número da versão:
 // caches antigos são apagados no `activate`.
 
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `kama-shell-${VERSION}`;
 const ASSET_CACHE = `kama-assets-${VERSION}`;
 const PREFS_CACHE = 'kama-prefs-v1'; // sem versão: sobrevive a update do SW
