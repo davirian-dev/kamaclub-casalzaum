@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={onOpenConquistasModal}
-          className="kama-glass flex items-center gap-1 h-10 px-2 min-[400px]:px-2.5 rounded-full text-[13px] font-sans"
+          className="kama-glass flex items-center gap-1 h-11 px-2 min-[400px]:px-2.5 rounded-full text-[13px] font-sans"
           title="Ver Conquistas & Barra de Evolução da Noite"
           aria-label="Ver conquistas e pontuação"
         >
@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         <button
           onClick={onOpenVipModal}
-          className={`h-10 px-2.5 min-[400px]:px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
+          className={`h-11 px-2.5 min-[400px]:px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
             isVip
               ? 'kama-gold-btn'
               : 'bg-gradient-to-r from-[#6D1629] to-[#B2334D] text-white border border-[#E9C987]/55 hover:brightness-110'
@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="relative" ref={menuRef}>
           <button
             onClick={() => setMenuOpen((v) => !v)}
-            className="kama-glass w-10 h-10 rounded-full flex items-center justify-center text-[#FDF1EC]/90"
+            className="kama-glass w-11 h-11 rounded-full flex items-center justify-center text-[#FDF1EC]/90"
             aria-label="Mais opções: música, criar, modo discreto e PIN"
             aria-haspopup="menu"
             aria-expanded={menuOpen}

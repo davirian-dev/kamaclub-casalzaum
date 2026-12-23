@@ -343,7 +343,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
           > {canNavigate && (
               <button
                 type="button" onClick={handlePrevPosition}
-                aria-label="Posição anterior" title="Posição anterior" className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1D050B]/85 hover:bg-[#6D1629] border border-[#E9C987]/70 text-[#F3D9A0] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90" > <ChevronLeft className="w-5 h-5" /> </button> )}
+                aria-label="Posição anterior" title="Posição anterior" className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#1D050B]/85 hover:bg-[#6D1629] border border-[#E9C987]/70 text-[#F3D9A0] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90" > <ChevronLeft className="w-5 h-5" /> </button> )}
             <img
               src={selectedPosition.illustrationUrl}
               alt={selectedPosition.title}
@@ -352,7 +352,7 @@ export const PositionsView: React.FC<PositionsViewProps> = ({
             /> {canNavigate && (
               <button
                 type="button" onClick={handleNextPosition}
-                aria-label="Próxima posição" title="Próxima posição" className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#1D050B]/85 hover:bg-[#6D1629] border border-[#E9C987]/70 text-[#F3D9A0] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90" > <ChevronRight className="w-5 h-5" /> </button> )}
+                aria-label="Próxima posição" title="Próxima posição" className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-[#1D050B]/85 hover:bg-[#6D1629] border border-[#E9C987]/70 text-[#F3D9A0] flex items-center justify-center shadow-lg backdrop-blur-xs transition active:scale-90" > <ChevronRight className="w-5 h-5" /> </button> )}
             {isLocked && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 px-14 py-4 text-center"> <Lock className="w-8 h-8 text-yellow-400 mb-1" /> <span className="font-cinzel font-bold text-xs text-white">POSIÇÃO EXCLUSIVA VIP</span> <button
                   onClick={onOpenVipModal}

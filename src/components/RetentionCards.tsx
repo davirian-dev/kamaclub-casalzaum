@@ -247,7 +247,7 @@ export const ReminderBanner: React.FC<ReminderBannerProps> = ({ onOpenDaily, onD
       type="button"
       onClick={onDismiss}
       aria-label="Dispensar lembrete de hoje"
-      className="shrink-0 w-10 h-10 text-[#6D3542] font-bold"
+      className="shrink-0 w-11 h-11 text-[#6D3542] font-bold"
     >
       ✕
     </button>

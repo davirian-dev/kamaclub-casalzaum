@@ -457,7 +457,7 @@ export const GameView: React.FC<GameViewProps> = ({
               ? 'Antes de começar a partida, configure os nomes dos participantes na Roda para que as cartas e desafios sejam personalizados com pronomes e regras exatas.' : `Você adicionou apenas 1 participante (${participants[0].name}). Adicione pelo menos mais uma pessoa para começar a diversão em dupla ou em grupo!`}
           </p> <div className="pt-2"> <button
               onClick={onGoToSetup}
-              className="w-full py-3 bg-gradient-to-r from-[#6D1629] to-[#B2334D] hover:brightness-110 text-white font-cinzel font-bold text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2" > <UserPlus className="w-4 h-4" /> CONFIGURAR JOGADORES AGORA
+              className="w-full min-h-[44px] py-3 bg-gradient-to-r from-[#6D1629] to-[#B2334D] hover:brightness-110 text-white font-cinzel font-bold text-xs sm:text-sm rounded-xl shadow-lg transition flex items-center justify-center gap-2" > <UserPlus className="w-4 h-4" /> CONFIGURAR JOGADORES AGORA
             </button> </div> </div> </div> );
   }
 
@@ -551,7 +551,7 @@ export const GameView: React.FC<GameViewProps> = ({
               <span className="block text-[10px] font-extrabold tracking-[0.18em] text-[#E9C987]">RODADA {roundNumber} · CLIMA ATÉ N{effectiveLevel}</span>
             </p>
 {onResetGame && (
-              <button onClick={onResetGame} aria-label="Nova rodada / limpar jogadores" title="Nova rodada / limpar" className="kama-glass shrink-0 w-10 h-10 rounded-full grid place-items-center text-[#E6C2B8]">
+              <button onClick={onResetGame} aria-label="Nova rodada / limpar jogadores" title="Nova rodada / limpar" className="kama-glass shrink-0 w-11 h-11 rounded-full grid place-items-center text-[#E6C2B8]">
                 <RotateCcw className="w-4 h-4" />
               </button>)}
             <button onClick={spinTurn} disabled={isSpinningTurn} className="kama-gold-btn shrink-0 min-h-[40px] px-4 rounded-full font-bold text-xs flex items-center gap-1.5 disabled:opacity-50">
