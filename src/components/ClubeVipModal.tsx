@@ -39,11 +39,19 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   const [issueBusy, setIssueBusy] = useState(false);
   const [issueMsg, setIssueMsg] = useState<string | null>(null);
   const wasOpenRef = useRef(false);
+  const restoreMsgRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     if (isOpen && !wasOpenRef.current) track('vip_modal_open');
     wasOpenRef.current = isOpen;
   }, [isOpen]);
+
+  // Aviso de restauração precisa aparecer na tela: o modal rola e a
+  // mensagem nasce abaixo do botão (23/12/2026: código inválido parecia
+  // não responder). Rola até ela quando surge.
+  useEffect(() => {
+    if (restoreMsg) restoreMsgRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [restoreMsg]);
 
   if (!isOpen) return null;
 
@@ -260,7 +268,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
               </button>
             </div>
             {issueMsg && (
-              <p role="status" className="text-[11px] font-bold text-[#9C2740]">{issueMsg}</p>
+              <p role="status" className="text-[13px] font-bold leading-snug text-[#9C2740] bg-[#FBE9EC] border border-[#E8A7B4] rounded-xl p-2.5">{issueMsg}</p>
             )}
           </div>
         )}
@@ -294,8 +302,9 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
           </button>
           {restoreMsg && (
             <p
+              ref={restoreMsgRef}
               role="status"
-              className={`text-[11px] font-bold ${restoreMsg.ok ? 'text-emerald-800' : 'text-[#9C2740]'}`}
+              className={`text-[13px] font-bold leading-snug rounded-xl border p-2.5 ${restoreMsg.ok ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-[#9C2740] bg-[#FBE9EC] border-[#E8A7B4]'}`}
             >
               {restoreMsg.text}
             </p>

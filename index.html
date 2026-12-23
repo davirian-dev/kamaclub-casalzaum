@@ -86,7 +86,8 @@ h2{font-size:clamp(28px,5vw,42px);margin:48px 0 18px}
 .price{font-family:Fraunces,serif;font-size:40px;color:var(--gold)}.price small{font-size:15px;color:var(--mut);font-family:Manrope,sans-serif}
 .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:linear-gradient(135deg,#F3D9A0,#C99B4E);color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.14em}
 .foot{text-align:center;color:var(--mut);padding:44px 0 10px;font-size:14px;line-height:1.7}.foot a{text-decoration:underline;display:inline-flex;align-items:center;min-height:40px;padding:0 4px;vertical-align:middle}
-.fixed{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:16px;border-radius:999px;background:linear-gradient(135deg,#F3D9A0,var(--gold) 45%,#C99B4E);color:var(--ink);font-weight:800;font-size:17px;box-shadow:0 16px 40px -12px rgba(0,0,0,.6)}
+.fixed{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;font-size:16px;border-radius:999px;background:linear-gradient(135deg,#F3D9A0,var(--gold) 45%,#C99B4E);color:var(--ink);font-weight:800;font-size:17px;box-shadow:0 16px 40px -12px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:translateY(16px);transition:opacity .25s ease,transform .25s var(--spring)}
+.fixed.show{opacity:1;pointer-events:auto;transform:none}
 .fixed small{font-size:12px;border:1.5px solid var(--ink);border-radius:999px;padding:2px 8px}
 @media(min-width:760px){.fixed{display:none}.wrap{padding-bottom:40px}.hero{padding-top:56px}}
 .gate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));overflow-y:auto;background:rgba(19,3,8,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -247,6 +248,17 @@ html{scroll-behavior:smooth}
   });
   gate.addEventListener('click',function(ev){if(ev.target===gate)gate.classList.remove('open');});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')gate.classList.remove('open');});
+  // CTA fixo só aparece quando nenhum CTA da página está visível —
+  // antes ele duplicava o do hero e cobria o selo 18+ (23/12/2026).
+  var fixed=document.querySelector('.fixed'),ctas=document.querySelectorAll('.cta');
+  if(fixed&&ctas.length&&'IntersectionObserver' in window){
+    var visiveis=new Set();
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting)visiveis.add(en.target);else visiveis.delete(en.target);});
+      fixed.classList.toggle('show',visiveis.size===0);
+    },{threshold:.35});
+    ctas.forEach(function(c){io.observe(c);});
+  }else if(fixed){fixed.classList.add('show');}
 })();
 </script>
 <!-- ecossistema: funil entrou -> cta_click (GTM/dataLayer existente) -->

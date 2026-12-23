@@ -136,6 +136,11 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
   const card = deck.current;
   const [scored, setScored] = useState<string[]>(() => readScored());
   const [finished, setFinished] = useState(false);
+  // Hook junto dos outros, antes de qualquer retorno antecipado: o deck
+  // começa sem carta (sorteia no efeito) e o 1º render cai no retorno
+  // abaixo; hook depois dele mudava a ordem entre renders (React #310,
+  // tela branca ao abrir pacote — corrigido em 23/12/2026).
+  const doneLockRef = useRef(0);
 
   // Última carta do ciclo: mostra a tela de fim em vez de repetir em silêncio
   const advance = () => {
@@ -153,7 +158,6 @@ const PackPlayer: React.FC<PackPlayerProps> = ({ pack, isVip, onBack, onOpenVipM
   const alreadyScored = scored.includes(card.id);
   const lockedCount = pack.cards.length - FREE_CARDS_PER_PACK;
 
-  const doneLockRef = useRef(0);
   const handleDone = () => {
     const now = Date.now();
     if (now - doneLockRef.current < 800) return;
