@@ -9,6 +9,8 @@ import { injectNames, canParticipantsInteract } from '../utils/pronouns';
 import { ComoJogarBox } from './ComoJogarBox';
 import { useShuffleDeck, drawFromBag, shuffle, bagRemaining } from '../utils/deck';
 import { Formation } from '../utils/positionFilters';
+import { claimScored, hasScored } from '../utils/scoredOnce';
+import { clampCustomPoints } from '../utils/progressao';
 
 
 // Sub-jogos fora do bundle inicial (21/12/2026, celular fraco): o
@@ -322,7 +324,15 @@ export const GameView: React.FC<GameViewProps> = ({
       origin: { y: 0.7 },
       colors: ['#E9C987', '#6D1629', '#F3D9A0']
     });
-    onAddScore((currentChallenge?.points || 0) * (surprise?.includes('dobro') ? 2 : 1));
+    // VD pontua 1x por carta neste aparelho (igual aos outros modos):
+    // replay continua jogável, só não repaga — era o farm de ~3 min.
+    // Carta customizada tem teto mesmo se veio de backup editado.
+    if (currentChallenge && claimScored(`vd:${currentChallenge.id}`)) {
+      const base = currentChallenge.id.startsWith('custom-')
+        ? clampCustomPoints(currentChallenge.points)
+        : (currentChallenge.points || 0);
+      onAddScore(base * (surprise?.includes('dobro') ? 2 : 1));
+    }
     audioPlayer.playSuccessChime();
     setChosenType(null);
     setIsRevealPending(false);
@@ -657,7 +667,9 @@ export const GameView: React.FC<GameViewProps> = ({
             {/* Botão de Conclusão e Ações de Jogo */}
             <div className="space-y-2 mt-4"> <button
                 onClick={handleComplete}
-                className="kama-gold-btn w-full min-h-[54px] font-extrabold text-sm sm:text-base rounded-full flex items-center justify-center gap-2" > <CheckCircle className="w-4 h-4 text-[#6D1629]" /> {currentChallenge.type === 'verdade' ? `RESPONDI A VERDADE (+${currentChallenge.points} pts)`
+                className="kama-gold-btn w-full min-h-[54px] font-extrabold text-sm sm:text-base rounded-full flex items-center justify-center gap-2" > <CheckCircle className="w-4 h-4 text-[#6D1629]" /> {hasScored(`vd:${currentChallenge.id}`)
+                  ? (currentChallenge.type === 'verdade' ? 'RESPONDI A VERDADE (já pontuou)' : 'CUMPRI O DESAFIO (já pontuou)')
+                  : currentChallenge.type === 'verdade' ? `RESPONDI A VERDADE (+${currentChallenge.points} pts)`
                   : `CUMPRI O DESAFIO (+${currentChallenge.points} pts)`}
               </button>  {/* Opções de Recusa / Beber / Pagar Prenda / Pular */}
               <div className="grid grid-cols-3 gap-2"> <button

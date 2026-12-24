@@ -52,6 +52,7 @@ import { ContinueCard, DailyStrip, ReminderCard, ReminderBanner } from './compon
 import { PacksView } from './components/PacksView';
 import { ComoJogarBox } from './components/ComoJogarBox';
 import { isReminderDue, downloadReminderIcs } from './utils/reminder';
+import { applyDailyCaps, clampCustomPoints, coupleLevelFromXp, legacyLevelXp, type DailyGain } from './utils/progressao';
 import { hasValidAgeConfirmation } from './components/AgeGate';
 import {
   registerServiceWorker,
@@ -194,6 +195,14 @@ export const App: React.FC = () => {
   const [score, setScore] = useState(() => safeParseNumber('kama_score', 120));
   const [coringas, setCoringas] = useState(() => safeParseNumber('kama_coringas', 3));
   const [roundNumber, setRoundNumber] = useState(() => safeParseNumber('kama_round_number', 1));
+  // XP de nível separado do saldo e monotônico (utils/progressao.ts).
+  // Migração suave: sem kama_level_xp gravado, entra o XP da fórmula
+  // antiga — ninguém perde nível já ganho na correção de equilíbrio.
+  const [levelXp, setLevelXp] = useState(() => {
+    const stored = localStorage.getItem('kama_level_xp');
+    if (stored !== null) return Math.max(0, safeParseNumber('kama_level_xp', 0));
+    return legacyLevelXp(safeParseNumber('kama_score', 120), safeParseNumber('kama_streak', 0), safeParseNumber('kama_round_number', 1));
+  });
 
   // Retenção local: sequência de dias, carta do dia e cartas favoritas
   const [streak, setStreak] = useState(() => safeParseNumber('kama_streak', 0));
@@ -585,6 +594,10 @@ export const App: React.FC = () => {
   }, [roundNumber]);
 
   useEffect(() => {
+    localStorage.setItem('kama_level_xp', String(levelXp));
+  }, [levelXp]);
+
+  useEffect(() => {
     const doneIds = places.flatMap((cat) => cat.items.filter((it) => it.done).map((it) => it.id)
     );
     localStorage.setItem('kama_done_places', JSON.stringify(doneIds));
@@ -640,6 +653,7 @@ export const App: React.FC = () => {
           gameMode,
           hideLgbt,
           score,
+          levelXp,
           coringas,
           roundNumber,
           donePositionIds,
@@ -708,6 +722,8 @@ export const App: React.FC = () => {
       if (typeof d.score === 'number' && Number.isFinite(d.score)) setScore(Math.max(0, d.score));
       if (typeof d.coringas === 'number' && Number.isFinite(d.coringas)) setCoringas(Math.max(0, d.coringas));
       if (typeof d.roundNumber === 'number' && Number.isFinite(d.roundNumber)) setRoundNumber(Math.max(1, d.roundNumber));
+      // Nível nunca cai, nem importando backup antigo de outro aparelho.
+      if (typeof d.levelXp === 'number' && Number.isFinite(d.levelXp)) setLevelXp((prev) => Math.max(prev, Math.max(0, d.levelXp)));
       if (Array.isArray(d.donePositionIds)) setDonePositionIds(d.donePositionIds);
       if (Array.isArray(d.favoritePositionIds)) setFavoritePositionIds(d.favoritePositionIds);
       if (Array.isArray(d.todoPositionIds)) setTodoPositionIds(d.todoPositionIds);
@@ -736,8 +752,9 @@ export const App: React.FC = () => {
         );
       }
       if (Array.isArray(d.customChallenges)) {
-        setCustomChallenges(d.customChallenges);
-        localStorage.setItem('kama_custom_challenges', JSON.stringify(d.customChallenges));
+        const cleanChallenges = d.customChallenges.map((c: Challenge) => ({ ...c, points: clampCustomPoints(c?.points) }));
+        setCustomChallenges(cleanChallenges);
+        localStorage.setItem('kama_custom_challenges', JSON.stringify(cleanChallenges));
       }
       if (Array.isArray(d.customPositions)) {
         const cleanPositions = sanitizeImportedCustomPositions(d.customPositions as Position[]);
@@ -745,12 +762,14 @@ export const App: React.FC = () => {
         localStorage.setItem('kama_custom_positions', JSON.stringify(cleanPositions));
       }
       if (Array.isArray(d.customMaisProvavel)) {
-        setCustomMaisProvavel(d.customMaisProvavel);
-        localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(d.customMaisProvavel));
+        const cleanMais = d.customMaisProvavel.map((c: MostLikelyCard) => ({ ...c, points: clampCustomPoints(c?.points, 20) }));
+        setCustomMaisProvavel(cleanMais);
+        localStorage.setItem('kama_custom_mais_provavel', JSON.stringify(cleanMais));
       }
       if (Array.isArray(d.customPrefere)) {
-        setCustomPrefere(d.customPrefere);
-        localStorage.setItem('kama_custom_prefere', JSON.stringify(d.customPrefere));
+        const cleanPrefere = d.customPrefere.map((c: PrefereCard) => ({ ...c, points: clampCustomPoints(c?.points, 20) }));
+        setCustomPrefere(cleanPrefere);
+        localStorage.setItem('kama_custom_prefere', JSON.stringify(cleanPrefere));
       }
       if (Array.isArray(d.customIdeas)) {
         localStorage.setItem('kama_custom_ideas', JSON.stringify(d.customIdeas));
@@ -825,9 +844,29 @@ export const App: React.FC = () => {
     }
   };
 
-  // Pontuação & Coringas
+  // Pontuação & Coringas. Ganho positivo passa pelos tetos diários de
+  // equilíbrio (600 pts de saldo e 150 XP de nível por dia local):
+  // jogar continua valendo, farm de clique não vira nível/coringa.
   const handleAddScore = (pts: number) => {
-    setScore((prev) => prev + pts);
+    if (!Number.isFinite(pts) || pts <= 0) return;
+    const today = localDateKey();
+    let gain: DailyGain = { date: today, score: 0, xp: 0 };
+    try {
+      const raw = JSON.parse(localStorage.getItem('kama_daily_gain') || 'null');
+      if (raw && typeof raw === 'object') gain = raw as DailyGain;
+    } catch { /* segue zerado */ }
+    const { scoreGain, xpGain, next } = applyDailyCaps(gain, today, pts);
+    try { localStorage.setItem('kama_daily_gain', JSON.stringify(next)); } catch { /* vale nesta visita */ }
+    if (scoreGain > 0) setScore((prev) => prev + scoreGain);
+    if (xpGain > 0) setLevelXp((prev) => prev + xpGain);
+    if (scoreGain < pts) {
+      try {
+        if (localStorage.getItem('kama_daily_cap_toast') !== today) {
+          localStorage.setItem('kama_daily_cap_toast', today);
+          showToast('Teto de pontos de hoje atingido — o jogo continua, o nível volta a subir amanhã.');
+        }
+      } catch { /* sem aviso persistido */ }
+    }
   };
 
   const handleUseCoringa = (): boolean => {
@@ -865,19 +904,9 @@ export const App: React.FC = () => {
     }
   };
 
-  // Nível nomeado do casal (local, sem servidor): pontos + sequência + rodada.
-  const coupleLevel = (() => {
-    const xp = Math.max(0, score) + streak * 40 + Math.max(0, roundNumber - 1) * 25;
-    const levels = [
-      { name: 'Faísca', min: 0 }, { name: 'Brasa', min: 400 }, { name: 'Chama', min: 1000 },
-      { name: 'Fogueira', min: 2000 }, { name: 'Incêndio Bom', min: 3500 }, { name: 'Vulcão', min: 5500 },
-    ];
-    let idx = 0;
-    levels.forEach((l, i) => { if (xp >= l.min) idx = i; });
-    const next = levels[idx + 1] ?? null;
-    const progress = next ? Math.min(100, Math.round(((xp - levels[idx].min) / (next.min - levels[idx].min)) * 100)) : 100;
-    return { name: levels[idx].name, xp, nextName: next?.name ?? null, missing: next ? next.min - xp : 0, progress };
-  })();
+  // Nível nomeado do casal (local, sem servidor): XP próprio, monotônico,
+  // com teto diário — sequência/rodada são só contadores (progressao.ts).
+  const coupleLevel = coupleLevelFromXp(levelXp);
   const [sessionPlan, setSessionPlan] = useState<string | null>(() => { try { return localStorage.getItem('kama_session_plan'); } catch { return null; } });
   const applySession = (kind: 'rapida' | 'noite') => {
     handleChangeFormation('casal');
@@ -1504,7 +1533,7 @@ export const App: React.FC = () => {
         </LazyModal> {/* Modal de Confirmação: Nova Rodada */}
         {isResetConfirmOpen && (
           <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"> <div className="card-pergaminho max-w-xs w-full p-5 border-2 border-[#E9C987] text-center space-y-4"> <h3 className="font-cinzel font-bold text-base text-[#38101C]"> INICIAR NOVA RODADA?
-              </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1. Seus coringas e favoritos ficam como estão.
+              </h3> <p className="text-xs text-[#6D3542] font-serif leading-relaxed"> Isso vai limpar os jogadores configurados, zerar os pontos da rodada e reiniciar para a Rodada #1. Seus coringas, favoritos e o nível do casal ficam como estão — nível nunca cai.
               </p> <div className="grid grid-cols-2 gap-2 pt-1"> <button
                   onClick={() => setIsResetConfirmOpen(false)}
                   className="py-2 bg-[#EEDCAE] hover:bg-[#DEC79B] text-[#38101C] font-cinzel font-bold text-xs rounded-xl transition" > Cancelar

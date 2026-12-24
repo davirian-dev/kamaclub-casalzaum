@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { clampCustomPoints } from '../utils/progressao';
 import { Challenge, Position, GameMode, MostLikelyCard, PrefereCard } from '../types';
 import { PlusCircle, X, BookOpen, Flame, Lock, Camera, Trash2, Shuffle, Layers } from 'lucide-react';
 import { CRIAR_TEMPLATES } from '../data/extraContent6';
@@ -219,7 +220,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
         mode: chMode,
         optionA: chOptionA.trim(),
         optionB: chOptionB.trim(),
-        points: Number(chPoints) || 20
+        points: clampCustomPoints(chPoints, 20)
       });
       setChOptionA('');
       setChOptionB('');
@@ -235,7 +236,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
         id: 'custom-mp-' + Date.now(),
         mode: chMode,
         text: chText.trim(),
-        points: Number(chPoints) || 20
+        points: clampCustomPoints(chPoints, 20)
       });
       setChText('');
       onNotify?.('Pergunta de "Mais Provável" salva no baralho! (pontos nas 3 primeiras criações do dia)');
@@ -249,7 +250,7 @@ export const CriarPersonalizadoModal: React.FC<CriarPersonalizadoModalProps> = (
       mode: chMode,
       level: chLevel,
       text: chText.trim(),
-      points: Number(chPoints) || 40,
+      points: clampCustomPoints(chPoints, 40),
       timeSeconds: chTime ? Number(chTime) : undefined,
       refusalOption: 'Beber 1 gole ou pagar prenda' };
 
