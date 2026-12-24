@@ -158,7 +158,7 @@ export const ClubeVipModal: React.FC<ClubeVipModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm md:max-w-md w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
+    <div data-no-tap-sound className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md"> <div className="card-pergaminho p-5 border-2 border-[#E9C987] max-w-sm md:max-w-md w-full space-y-4 text-center relative max-h-[90vh] overflow-y-auto">
         <button type="button" onClick={onClose} aria-label="Fechar"
           className="sticky top-0 float-right -mr-2 -mt-2 z-10 w-11 h-11 rounded-full bg-[#38101C] text-[#F3D9A0] grid place-items-center shadow-lg border border-[#E9C987]/50">
           <X className="w-5 h-5" />

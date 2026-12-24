@@ -40,7 +40,7 @@ import { GameView } from './components/GameView';
 import type { PositionReview } from './components/PositionsView';
 import { RodaSetup } from './components/RodaSetup';
 import { PinModal } from './components/PinModal';
-import { audioPlayer } from './utils/audio';
+import { audioPlayer, isTapSoundEnabled, setTapSoundEnabled } from './utils/audio';
 import { track } from './utils/analytics';
 import { sanitizeImportedExtraLocal, sanitizeImportedCustomPositions } from './utils/backupImport';
 import { hashPin, verifyPin, isHashedPin } from './utils/pin';
@@ -115,6 +115,9 @@ export const App: React.FC = () => {
     return 'roda';
   });
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  // Som de toque de menu/botões: padrão DESLIGADO (discrição +18),
+  // ligado só pelo toggle no menu do Header e persistido (kama_tap_sound).
+  const [tapSoundOn, setTapSoundOn] = useState(() => isTapSoundEnabled());
   const [isPanicActive, setIsPanicActive] = useState(false);
   const [isPinModalOpen, setIsPinModalOpen] = useState(false);
   const [isVipModalOpen, setIsVipModalOpen] = useState(false);
@@ -825,6 +828,34 @@ export const App: React.FC = () => {
     setIsPlayingAudio(isPlaying);
   };
 
+  // Alternar som de toque (menu/botões). Ao ligar, um toque de prova
+  // bem baixinho; ao desligar, silêncio imediato (playTap relê a chave).
+  const handleToggleTapSound = () => {
+    const next = !tapSoundOn;
+    setTapSoundOn(next);
+    setTapSoundEnabled(next);
+    if (next) audioPlayer.playTap();
+    showToast(next ? 'Som de toque ligado (bem baixinho).' : 'Som de toque desligado.');
+  };
+
+  // Toque em botão/menu dentro do app. O gate +18 fica fora do App
+  // (main.tsx), então nunca recebe som. Checkout/VIP, PIN e modo
+  // discreto ficam de fora via data-no-tap-sound e pelas travas abaixo.
+  useEffect(() => {
+    if (!tapSoundOn) return;
+    const onClick = (e: MouseEvent) => {
+      if (isVipModalOpen || isPanicActive || isPinModalOpen || isPinLocked) return;
+      const el = e.target instanceof Element
+        ? e.target.closest('button, [role="button"], a[href]')
+        : null;
+      if (!el || el.closest('[data-no-tap-sound]')) return;
+      if (el instanceof HTMLButtonElement && el.disabled) return;
+      audioPlayer.playTap();
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [tapSoundOn, isVipModalOpen, isPanicActive, isPinModalOpen, isPinLocked]);
+
   // Modo Pânico / Discreto (Tela de notícias/calculadora falsa com 1 clique)
   const handlePanicMode = () => {
     if (isPlayingAudio) {
@@ -1206,6 +1237,8 @@ export const App: React.FC = () => {
         <Header
           isPlayingAudio={isPlayingAudio}
           onToggleAudio={handleToggleAudio}
+          tapSoundOn={tapSoundOn}
+          onToggleTapSound={handleToggleTapSound}
           onPanicMode={handlePanicMode}
           onOpenPinModal={() => setIsPinModalOpen(true)}
           onOpenVipModal={() => setIsVipModalOpen(true)}

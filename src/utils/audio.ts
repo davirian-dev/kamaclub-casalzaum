@@ -1,6 +1,29 @@
 // Player de Música Sexy Lounge
 // Combina arquivo de áudio real (MP3 de alta qualidade) com fallback sintetizado via Web Audio API
 
+// Som de toque (menu/botões) — pedido do Davi em 24/12/2026.
+// PADRÃO DESLIGADO por discrição (+18): só toca se a pessoa ligar no menu
+// do Header; a escolha persiste em localStorage. Gerado via WebAudio,
+// sem arquivo de áudio e sem peso extra. Independente da música ambiente
+// (que também nasce desligada e tem toggle próprio).
+const TAP_SOUND_KEY = 'kama_tap_sound';
+
+export function isTapSoundEnabled(): boolean {
+  try {
+    return localStorage.getItem(TAP_SOUND_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function setTapSoundEnabled(on: boolean) {
+  try {
+    localStorage.setItem(TAP_SOUND_KEY, String(on));
+  } catch {
+    // sem persistência: vale só nesta visita (playTap relê a chave)
+  }
+}
+
 class SexyLoungeAudioPlayer {
   private audioElement: HTMLAudioElement | null = null;
   private ctx: AudioContext | null = null;
@@ -8,6 +31,7 @@ class SexyLoungeAudioPlayer {
   private volume: number = 0.5; // 50%
   private gainNode: GainNode | null = null;
   private timer: number | null = null;
+  private lastSfxAt: number = 0;
 
   private ensureAudioElement() {
     if (!this.audioElement && typeof window !== 'undefined') {
@@ -156,6 +180,7 @@ class SexyLoungeAudioPlayer {
   }
 
   private withReadyContext(fn: (ctx: AudioContext) => void) {
+    this.lastSfxAt = Date.now();
     try {
       this.initContext();
       if (!this.ctx) return;
@@ -208,6 +233,29 @@ class SexyLoungeAudioPlayer {
       gain.connect(ctx.destination);
       osc.start(now);
       osc.stop(now + 0.07);
+    });
+  }
+
+  // Toque discreto de menu/botão: curtíssimo e bem baixinho (gain 0.035,
+  // contra 0.22 do clique de jogo). Silencioso se o toggle estiver
+  // desligado (padrão) e se um efeito de jogo acabou de tocar no mesmo
+  // clique (sem som duplicado nos botões que já têm playClick etc.).
+  public playTap() {
+    if (!isTapSoundEnabled()) return;
+    if (Date.now() - this.lastSfxAt < 250) return;
+    this.withReadyContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.04);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.06);
     });
   }
 

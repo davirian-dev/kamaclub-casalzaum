@@ -5,6 +5,8 @@ import { shareWithPartner } from '../utils/share';
 interface HeaderProps {
   isPlayingAudio: boolean;
   onToggleAudio: () => void;
+  tapSoundOn: boolean;
+  onToggleTapSound: () => void;
   onPanicMode: () => void;
   onOpenPinModal: () => void;
   onOpenVipModal: () => void;
@@ -23,6 +25,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   isPlayingAudio,
   onToggleAudio,
+  tapSoundOn,
+  onToggleTapSound,
   onPanicMode,
   onOpenPinModal,
   onOpenVipModal,
@@ -84,6 +88,7 @@ export const Header: React.FC<HeaderProps> = ({
 
 
         <button
+          data-no-tap-sound
           onClick={onOpenVipModal}
           className={`h-11 px-2.5 min-[400px]:px-3 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow-md ${
             isVip
@@ -124,6 +129,17 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 role="menuitem"
+                onClick={run(onToggleTapSound)}
+                aria-pressed={tapSoundOn}
+                className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
+              >
+                {tapSoundOn
+                  ? <Volume2 className="w-5 h-5 text-[#E9C987]" />
+                  : <VolumeX className="w-5 h-5 text-[#E9C987]" />}
+                {tapSoundOn ? 'Som de toque: ligado' : 'Som de toque: desligado'}
+              </button>
+              <button
+                role="menuitem"
                 onClick={run(() => void shareWithPartner())}
                 className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
               >
@@ -138,6 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 role="menuitem"
+                data-no-tap-sound
                 onClick={run(onPanicMode)}
                 className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
               >
@@ -145,6 +162,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <button
                 role="menuitem"
+                data-no-tap-sound
                 onClick={run(onOpenPinModal)}
                 className="w-full flex items-center gap-2.5 px-3 min-h-[48px] rounded-2xl text-left text-sm font-semibold hover:bg-white/10"
               >
