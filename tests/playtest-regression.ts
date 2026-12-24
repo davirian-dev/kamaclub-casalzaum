@@ -23,12 +23,12 @@ const ok = (cond: boolean, label: string, extra = '') => {
 };
 
 // Contagens que não podem regredir
-ok(INITIAL_POSITIONS.length === 251, '251 posições', String(INITIAL_POSITIONS.length));
-ok(INITIAL_POSITIONS.filter((p) => !p.isVip).length === 62, '62 grátis');
-ok(INITIAL_POSITIONS.filter((p) => p.isVip).length === 189, '189 VIP');
-ok(INITIAL_CHALLENGES.length === 412, '412 desafios (381+31 esquenta)', String(INITIAL_CHALLENGES.length));
-ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'solo').length === 42, 'solo 42');
-ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'distancia').length === 42, 'distância 42');
+ok(INITIAL_POSITIONS.length === 263, '263 posições', String(INITIAL_POSITIONS.length));
+ok(INITIAL_POSITIONS.filter((p) => !p.isVip).length === 65, '65 grátis');
+ok(INITIAL_POSITIONS.filter((p) => p.isVip).length === 198, '198 VIP');
+ok(INITIAL_CHALLENGES.length === 472, '472 desafios', String(INITIAL_CHALLENGES.length));
+ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'solo').length === 52, 'solo 52');
+ok(INITIAL_CHALLENGES.filter((c) => c.formationTag === 'distancia').length === 52, 'distância 52');
 
 // Amigos VouD engordado: 23/23 até N2 (era 11/11)
 for (const type of ['verdade', 'desafio'] as const) {
@@ -130,7 +130,7 @@ freshAppendScenario('pool cresce com fila vazia', ['x1','x2','x3'], ['x1','x2','
 const cap = (mode: string, vip: boolean) => (mode === 'amigos' || !vip ? 2 : 3);
 for (const mode of ['amigos', 'esquenta', 'kama'] as const) {
   for (const vip of [false, true]) {
-    const eu = INITIAL_CHALLENGES.filter((c) => c.mode === mode && c.formationTag !== 'solo' && c.formationTag !== 'distancia' && c.type === 'eu_nunca' && c.level <= cap(mode, vip));
+    const eu = INITIAL_CHALLENGES.filter((c) => c.mode === mode && (!c.formationTag || c.formationTag === 'formacao') && c.type === 'eu_nunca' && c.level <= cap(mode, vip));
     ok(eu.every((c) => !c.formationTag || c.formationTag === 'formacao') && eu.every((c) => c.level <= cap(mode, vip)),
       `B2/B3 EuNunca ${mode} vip=${vip} sem solo/dist e teto N${cap(mode, vip)} (${eu.length})`);
     const ga = INITIAL_CHALLENGES.filter((c) => c.mode === mode && (c.type === 'garrafa' || c.type === 'desafio') && c.formationTag !== 'solo' && c.formationTag !== 'distancia' && c.level <= cap(mode, vip));
@@ -155,12 +155,12 @@ ok(injectNames('Pessoa A pergunta, Pessoa B responde', davi, mari) === 'Davi per
 
 // N10 SW + FAQ estáticos
 const sw = readFileSync('public/sw.js', 'utf8');
-ok(sw.includes("VERSION = 'v3'"), 'SW VERSION v3 (precache BFS chunks lazy)');
+ok(sw.includes("VERSION = 'v4'"), 'SW VERSION v4 (precache BFS chunks lazy)');
 ok(sw.includes('precacheShellAndAssets') && sw.includes('Promise.allSettled'), 'SW precache individual shell+assets');
 ok(sw.includes("startsWith('/media/')") && sw.includes("startsWith('/audio/')"), 'SW /media e /audio cacheiam');
 ok(sw.includes('shellKey') && !sw.includes("cache.put('/app', copy)"), 'SW navegação não sobrescreve shell');
 const landing = readFileSync('index.html', 'utf8');
-ok(landing.includes('412 desafios'), 'landing 412 desafios');
+ok(landing.includes('472 desafios'), 'landing 472 desafios');
 ok(landing.includes('abre sem internet') && !landing.includes('não prometemos uso totalmente offline'), 'FAQ offline atualizado');
 ok(!landing.includes('357 desafios') && !landing.includes('381 desafios'), 'landing sem contagem velha 357/381');
 

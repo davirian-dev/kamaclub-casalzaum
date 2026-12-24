@@ -1,9 +1,20 @@
+// Retorno do checkout Mercado Pago (anti-replay, 24/12/2026).
+// payment_id aprovado sozinho NÃO libera VIP nem código: IDs são
+// sequenciais e o link de retorno pode vazar/ser compartilhado. Só libera
+// quem apresenta o nonce guardado no aparelho que iniciou a compra
+// (header x-kama-checkout-nonce, conferido contra o external_reference).
+// Aprovado sem prova: approved=false + status 'proof_required' — o cliente
+// orienta restaurar com código ou ID + e-mail do pagador no modal VIP.
+// Sondagem de payment_id alheio conta pro lockout progressivo do restore.
 import {
   applyCors,
-  checkoutNonceMatches,
+  decideVerifyPayment,
   fetchApprovedVipPayment,
   issueRestoreCode,
-  rateLimited
+  rateLimited,
+  registerRestoreFailure,
+  registerRestoreSuccess,
+  restoreLocked
 } from './_restore-lib.js';
 
 export default async function handler(req, res) {
@@ -22,7 +33,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ approved: false, error: 'payment_id inválido ou ausente.' });
   }
 
-  if (rateLimited(req, 'verify-payment', 30)) {
+  if (rateLimited(req, 'verify-payment', 30) || restoreLocked(req)) {
     return res.status(429).json({
       approved: false,
       error: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
@@ -38,23 +49,38 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { approved, status, payment_id, external_reference } =
-      await fetchApprovedVipPayment(rawPaymentId, accessToken);
+    const payment = await fetchApprovedVipPayment(rawPaymentId, accessToken);
+    const decision = decideVerifyPayment({
+      approved: payment.approved,
+      externalReference: payment.external_reference,
+      nonce: req.headers['x-kama-checkout-nonce']
+    });
 
-    // O código de restauração é uma chave ao portador: só sai pra quem
-    // prova que iniciou este checkout (nonce guardado no aparelho).
-    // Sem nonce, o retorno ainda libera o VIP local e o código pode ser
-    // emitido depois com payment_id + e-mail do pagador (modal VIP).
-    const nonce = req.headers['x-kama-checkout-nonce'];
-    const ownsCheckout = approved && checkoutNonceMatches(external_reference, nonce);
+    if (decision.approved) {
+      registerRestoreSuccess(req);
+      return res.status(200).json({
+        approved: true,
+        status: payment.status,
+        payment_id: payment.payment_id,
+        restore_code: issueRestoreCode(rawPaymentId, accessToken)
+      });
+    }
+
+    if (decision.proofRequired) {
+      // Pagamento existe e está aprovado, mas este aparelho não provou
+      // que comprou: não libera, não emite código, conta pro lockout.
+      registerRestoreFailure(req);
+      return res.status(200).json({
+        approved: false,
+        status: 'proof_required',
+        payment_id: payment.payment_id
+      });
+    }
 
     return res.status(200).json({
-      approved,
-      status,
-      payment_id,
-      ...(ownsCheckout
-        ? { restore_code: issueRestoreCode(rawPaymentId, accessToken) }
-        : {})
+      approved: false,
+      status: payment.status,
+      payment_id: payment.payment_id
     });
   } catch (error) {
     console.error('Erro ao verificar pagamento Mercado Pago:', error?.message || error);

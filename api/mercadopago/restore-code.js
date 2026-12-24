@@ -12,6 +12,7 @@
 // lockout progressivo (ver _restore-lib.js).
 import {
   applyCors,
+  decideIssueRestoreCode,
   fetchApprovedVipPayment,
   isCourtesyCode,
   issueRestoreCode,
@@ -69,9 +70,10 @@ export default async function handler(req, res) {
       }
       const { approved, payer_email } = await fetchApprovedVipPayment(paymentId, accessToken);
       // payment_id sozinho não emite código (ID sequencial sondável):
-      // exige o e-mail do pagador quando o MP o devolve utilizável.
+      // exige e-mail do pagador conferido. E-mail mascarado/ausente no
+      // MP ('unavailable') também rejeita — fail-closed (24/12/2026).
       const emailProof = payerEmailMatches(payer_email, body?.payer_email);
-      if (!approved || emailProof === false) {
+      if (!decideIssueRestoreCode({ approved, emailProof })) {
         registerRestoreFailure(req);
         return res.status(400).json({ ok: false, error: GENERIC_ERROR });
       }

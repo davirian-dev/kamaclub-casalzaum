@@ -1094,6 +1094,9 @@ export const App: React.FC = () => {
         .then((data) => {
           if (data?.approved) {
             localStorage.removeItem('kama_pending_pix');
+            // Nonce já cumpriu o papel (prova do retorno): não fica
+            // guardado à toa no aparelho depois do VIP liberado.
+            try { localStorage.removeItem('kama_checkout_nonce'); } catch { /* segue */ }
             setIsVip(true);
             localStorage.setItem('kama_vip', 'true');
             setVipSource('pago');
@@ -1104,6 +1107,10 @@ export const App: React.FC = () => {
             }
             track('vip_activated');
             showToast('Pagamento aprovado! VIP liberado — guarde seu código de restauração no botão VIP.');
+          } else if (data?.status === 'proof_required') {
+            // Pagamento aprovado, mas este aparelho não iniciou a compra
+            // (anti-replay): restaura com código ou ID + e-mail no modal.
+            showToast('Pagamento confirmado! Pra liberar neste aparelho, abra o botão VIP e restaure com seu código ou com o ID do pagamento + e-mail usado na compra.');
           } else if (showPendingToast) {
             showToast('Pagamento ainda em processamento. Assim que aprovar, seu VIP será liberado.');
           }

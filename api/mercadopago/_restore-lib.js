@@ -36,7 +36,7 @@ export function applyCors(req, res, methods) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', methods);
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Kama-Checkout-Nonce');
   // Resposta com código de restauração nunca pode ficar em cache.
   res.setHeader('Cache-Control', 'no-store');
 }
@@ -313,8 +313,9 @@ export function checkoutNonceMatches(externalReference, presentedNonce) {
  * Prova do pagador pra emitir código a partir do payment_id: o e-mail
  * usado no checkout precisa conferir com o payer do pagamento.
  * Se o Mercado Pago não devolver e-mail utilizável (ausente/mascarado),
- * retorna 'unavailable' e quem chama decide (hoje: aceita só com o
- * lockout/rate-limit já existentes, resíduo documentado no relatório).
+ * retorna 'unavailable' e quem chama REJEITA (fail-closed, 24/12/2026):
+ * payment_id sozinho nunca emite código. Quem comprou e perdeu o código
+ * sem e-mail conferível restaura pelo código guardado ou pelo suporte.
  */
 export function payerEmailMatches(payerEmail, presentedEmail) {
   const payer = String(payerEmail || '').trim().toLowerCase();
@@ -324,4 +325,39 @@ export function payerEmailMatches(payerEmail, presentedEmail) {
   const a = Buffer.from(payer);
   const b = Buffer.from(presented);
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+// ---------------------------------------------------------------------------
+// Decisões puras do paywall (testáveis sem rede, 24/12/2026 — matriz).
+//
+// Anti-replay: payment_id aprovado NÃO libera nada sozinho. IDs do Mercado
+// Pago são sequenciais e o link de retorno pode ser compartilhado/vazado;
+// quem libera é a prova de quem iniciou o checkout (nonce) ou, na emissão
+// de código pelo modal, o e-mail do pagador conferido. Sem banco novo: a
+// prova é o nonce de 128 bits que já viaja no external_reference.
+// Limite honesto: o conteúdo VIP segue no bundle do cliente (paywall
+// cosmético consciente até decisão de backend do Davi) — isto fecha o
+// replay pela API, não transforma o cliente em cofre.
+// ---------------------------------------------------------------------------
+
+/**
+ * Retorno do checkout: só aprova com nonce do aparelho que comprou.
+ * Pagamento aprovado sem prova = proofRequired (cliente orienta restaurar
+ * com código ou ID + e-mail no modal); não aprovado = pending/genérico.
+ */
+export function decideVerifyPayment({ approved, externalReference, nonce }) {
+  if (approved !== true) return { approved: false, proofRequired: false };
+  if (checkoutNonceMatches(externalReference, nonce)) {
+    return { approved: true, proofRequired: false };
+  }
+  return { approved: false, proofRequired: true };
+}
+
+/**
+ * Emissão de código a partir do payment_id: exige pagamento aprovado E
+ * e-mail do pagador conferido (true). 'unavailable' (mascarado/ausente)
+ * rejeita igual a e-mail errado — fail-closed.
+ */
+export function decideIssueRestoreCode({ approved, emailProof }) {
+  return approved === true && emailProof === true;
 }

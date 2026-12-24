@@ -16,7 +16,7 @@
       "destination": "/app.html"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/vip",
       "destination": "/app.html"
     }
   ],
